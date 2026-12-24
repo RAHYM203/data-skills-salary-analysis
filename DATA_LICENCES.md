@@ -13,3 +13,5 @@ The MIT licence in [LICENSE](LICENSE) covers the code only. The data keeps its o
 Files in `results/` that are computed from the Stack Overflow survey, and the survey figures in `docs/data.js`, contain information from the Stack Overflow Annual Developer Survey, which is made available under the Open Database License (ODbL) 1.0. These derived tables are offered under the same licence.
 
 Data was filtered, recoded, converted to June 2026 prices and aggregated. The publishers do not endorse this analysis.
+
+The charts use the Inter typeface by The Inter Project Authors, under the [SIL Open Font License 1.1](src/skillpay/fonts/OFL.txt).

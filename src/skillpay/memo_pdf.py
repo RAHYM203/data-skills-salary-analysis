@@ -10,10 +10,10 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate
 
-INK, BLUE = HexColor("#191919"), HexColor("#1b5fb0")
+INK, GREEN = HexColor("#1d1d1f"), HexColor("#0a7d4f")
 BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=10.5, leading=15, textColor=INK, spaceAfter=6)
 TITLE = ParagraphStyle("title", parent=BODY, fontName="Helvetica-Bold", fontSize=17, leading=21, spaceAfter=6)
-HEAD = ParagraphStyle("head", parent=BODY, fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=BLUE, spaceBefore=7, spaceAfter=3)
+HEAD = ParagraphStyle("head", parent=BODY, fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=GREEN, spaceBefore=7, spaceAfter=3)
 BULLET = ParagraphStyle("bullet", parent=BODY, leftIndent=12, bulletIndent=2, spaceAfter=3)
 HEAD_NOTE = ParagraphStyle("note", parent=BODY, fontSize=9.5, leading=13, spaceBefore=10)
 REPO = "github.com/RAHYM203/data-skills-salary-analysis"

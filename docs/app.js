@@ -178,8 +178,8 @@
     for (let v = 0; v <= top; v += top > 120 ? 40 : 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     t.weeks.forEach((w, i) => { if (i === 0 || w.slice(0, 4) !== t.weeks[i - 1].slice(0, 4)) g += `<text x="${x(i)}" y="${H - 6}">${w.slice(0, 4)}</text>`; });
     const band = [[x(m - 1), y(now)], ...t.high.map((v, i) => [x(m + i), y(v)]), ...t.low.map((v, i) => [x(m + i), y(v)]).reverse()];
-    g += `<path d="${line(band)}Z" fill="var(--blue)" opacity=".2"/><path d="${line(t.values.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
-    g += `<path d="${line([[x(m - 1), y(now)], ...t.forecast.map((v, i) => [x(m + i), y(v)])])}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g += `<path d="${line(band)}Z" fill="var(--accent)" opacity=".2"/><path d="${line(t.values.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+    g += `<path d="${line([[x(m - 1), y(now)], ...t.forecast.map((v, i) => [x(m + i), y(v)])])}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>`;
     g += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--zero)" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
     const monthly = t.weeks.map((w, i) => [w, t.values[i]]).filter((r, i, a) => i === a.length - 1 || r[0].slice(0, 7) !== a[i + 1][0].slice(0, 7)).slice(-13);
     $('trend').innerHTML = `<p><b>${esc(text)}</b> (${pct(t.year)}, average of the last four weeks). The forecast for 12 weeks from now is about ${Math.round(t.forecast[end])} (likely range ${Math.round(t.low[end])} to ${Math.round(t.high[end])}); it is ${Math.round(now)} now, which means ${Math.abs(Math.round(100 - now))}% ${now < 100 ? 'fewer' : 'more'} ads than in February 2020.</p>`
