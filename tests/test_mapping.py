@@ -46,6 +46,14 @@ def test_every_role_text_occurs(con):
         assert n > 0, row
 
 
+def test_every_survey_answer_is_mapped(con):
+    """An unmapped answer would fall into "not stated" without any warning."""
+    for question, column in (("education", "education_raw"), ("company_size", "company_size_raw"), ("work_setting", "work_setting_raw")):
+        known = {r["answer"] for r in read("survey_answers.csv") if r["question"] == question}
+        found = {r[0] for r in con.execute(f"SELECT DISTINCT {column} FROM stg.survey WHERE {column} IS NOT NULL").fetchall()}
+        assert found == known, question
+
+
 def test_ad_tokens_occur(con):
     found = {r[0] for r in con.execute("SELECT DISTINCT token FROM clean.ad_token").fetchall()}
     selected = {r[0] for r in con.execute("SELECT skill_id FROM clean.skill_selected").fetchall()}

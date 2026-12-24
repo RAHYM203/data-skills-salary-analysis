@@ -1,18 +1,18 @@
 # Pay ranges for hiring managers
 
-Use this page to check a range you already have in mind. Start with the row for your country and role, then the column for the experience you need. If that cell says "not enough data", use "all levels" and widen the range. Then check it against current local salary data, because many of these answers are two or three years old.
+Use this page to check a range you already have in mind. Find the row for your country and role, then the column for the experience you need. If a cell says "not enough data", use "all levels" and widen the range. Compare it with current local salary data as well, because many of these answers are two or three years old.
 
-Role, country and experience move pay far more than any single tool. In US ads, similar jobs that name AWS, Spark or Snowflake offer only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}} more. Going above that needs a further reason, such as a proven shortage in your own hiring.
+**Set the range by role, country and experience. Treat a single tool as a few percent at most.** Similar US jobs that name AWS, Spark or Snowflake offer only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}} more. Going above that needs another reason, such as a shortage you have seen in your own hiring.
 
 ## In US dollars
 
-Middle half of yearly pay before tax reported by employees (25th percentile - **median** - 75th percentile), in thousands of June 2026 US dollars. Rows with fewer than 30 people at all levels together are not shown.
+Yearly pay before tax reported by employees, in thousands of June 2026 US dollars. Each cell shows the 25th percentile, the **median** and the 75th percentile. Rows with fewer than 30 people are left out.
 
 {{block ranges}}
 
 ## In local currency
 
-Pay as reported in local currency, moved to June 2026 with local consumer prices, in thousands. It can differ from the dollar table above, which also contains exchange-rate changes. Australia has no monthly price index in the World Bank data, so US prices are used there. The last column says how recent the answers are.
+The same percentiles for pay as reported, in thousands, moved to June 2026 with local consumer prices. The figures can differ from the dollar table, which also contains exchange-rate changes. Australia has no monthly price index in the World Bank data, so US prices are used there.
 
 {{block ranges_local}}
 
@@ -20,5 +20,5 @@ Pay as reported in local currency, moved to June 2026 with local consumer prices
 
 - Self-reported totals from volunteers, including bonuses. Self-employed people are left out.
 - {{audit_survey_funnel | survey_year=2023 | usable | int}} of all {{survey_skill_gaps | skill_id=aws | n | int}} answers are from 2023 and {{audit_survey_funnel | survey_year=2026 | usable | int}} from 2026. Older pay is moved to June 2026 with consumer prices, not with wage growth.
-- Groups of 30 to 50 people are rough. Where a more experienced group shows lower pay, the groups are small or mixed; do not read it as a real drop.
+- Groups of 30 to 50 people are rough. If a more experienced group shows lower pay, blame the small groups before you believe it.
 - Survey country levels rank closely with official 2022 earnings of "Professionals" (rank correlation {{eurostat_cross_check | country=Germany | rank_correlation | num2}} over {{eurostat_cross_check | country=Germany | countries | int}} European countries). That official group is much wider than data roles.

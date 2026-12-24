@@ -6,8 +6,8 @@ KEYS = {
     "stg.ads": "raw_row",
     "clean.skill_years": "skill_id || '|' || survey_year",
     "clean.respondent": "respondent_id",
-    "clean.respondent_skill": "respondent_id || '|' || skill_id",
-    "clean.respondent_breadth": "respondent_id",
+    "clean.worker_skill": "respondent_id || '|' || skill_id",
+    "clean.worker_breadth": "respondent_id",
     "clean.ad": "ad_id",
     "clean.ad_skill": "ad_id || '|' || skill_id",
     "clean.ad_breadth": "ad_id",
@@ -38,12 +38,12 @@ def test_ad_cleaning_keeps_every_raw_ad_once(value):
 
 
 def test_skill_rows_belong_to_known_parents(value):
-    assert value("SELECT count(*) FROM clean.respondent_skill ANTI JOIN clean.respondent_wide USING (respondent_id)") == 0
+    assert value("SELECT count(*) FROM clean.worker_skill ANTI JOIN stg.worker USING (respondent_id)") == 0
     assert value("SELECT count(*) FROM clean.ad_skill ANTI JOIN clean.ad USING (ad_id)") == 0
 
 
 def test_no_skill_recorded_in_a_year_it_was_not_asked(value):
-    assert value("""SELECT count(*) FROM clean.respondent_skill s JOIN clean.respondent_wide r USING (respondent_id)
+    assert value("""SELECT count(*) FROM clean.worker_skill s JOIN clean.respondent_wide r USING (respondent_id)
                     JOIN clean.skill_years y ON y.skill_id = s.skill_id AND y.survey_year = r.survey_year
                     WHERE NOT y.asked""") == 0
 
@@ -64,7 +64,7 @@ def test_weeks_are_continuous(value):
 
 
 def test_breadth_is_never_negative(value):
-    assert value("SELECT min(other_tools) FROM clean.respondent_breadth") >= 0
+    assert value("SELECT min(other_tools) FROM clean.worker_breadth") >= 0
     assert value("SELECT min(other_tools) FROM clean.ad_breadth") >= 0
 
 

@@ -2,7 +2,7 @@ skill_id,label,skill_group,decision,evidence,gap,low,high,users,n,ads_gap,ads_lo
 aws,AWS,Cloud,Best supported for higher pay,Two sources agree,0.10835,0.074866,0.14288,2350,5101,0.023179,0.0016026,0.04522,13903,3301,0.21154,12,United States; United Kingdom; Germany; France; India; Canada; Spain; Brazil; Australia; Netherlands; Poland; Italy
 spark,Apache Spark,Data platform,Best supported for higher pay,Two sources agree,0.10276,0.058645,0.14871,889,3412,0.032616,0.013219,0.052385,13903,2926,0.2049,7,United States; United Kingdom; Germany; India; Spain; Netherlands
 snowflake,Snowflake,Data platform,Best supported for higher pay,Two sources agree,0.10018,0.059498,0.14243,704,5101,0.019794,0.0028439,0.037031,13903,1822,0.086157,3,United States; United Kingdom; Germany
-kubernetes,Kubernetes,DevOps,Supported in some countries or roles,Clear in one source only,0.086258,0.048529,0.12534,1089,5101,0.03329,-0.00096304,0.068718,13903,492,0.046204,8,France; India; Spain
+kubernetes,Kubernetes,DevOps,Supported in some countries or roles,Clear in one source only,0.086258,0.048529,0.12534,1089,5101,0.03329,-0.00096304,0.068718,13903,492,0.046204,8,Germany; France; India; Canada; Spain; Netherlands
 bigquery,BigQuery,Data platform,Supported in some countries or roles,Two sources agree,0.085749,0.037339,0.13642,870,5101,0.039562,0.0074826,0.072664,13903,422,0.036762,7,France
 azure,Microsoft Azure,Cloud,"Common requirement, no large pay advantage",No clear gap in either source,-0.013222,-0.04306,0.017547,1465,5101,-0.0040799,-0.019336,0.011413,13903,2342,0.1991,11,
 sql,SQL,Language,"Common requirement, no large pay advantage",Clear in one source only,-0.016798,-0.048427,0.015882,3629,5101,0.019854,0.0031004,0.036888,13903,9422,0.59368,11,

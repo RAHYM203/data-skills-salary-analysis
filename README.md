@@ -1,78 +1,73 @@
 # Which data skill goes with higher pay?
 
-If you work in data and can learn one new skill this year, which one is associated with the largest pay difference for someone like you? In which countries does that hold, and is demand there growing or shrinking?
+**AWS, Apache Spark and Snowflake: data professionals who use one of them earn about 10% more than similar people who do not.**
 
-The best-supported choices are **AWS, Apache Spark and Snowflake**. Data professionals who use one of them earn about 10% more than similar people who do not. US job ads show only 2% to 3% more, so treat 10% as the optimistic figure. The data cannot rank the three; pick the one that ads in your country and role ask for. Analysts who lack SQL or Python should start with those.
+US job ads show a smaller gap, 2% to 3%, so read 10% as the high end. For a typical US data employee the survey gap is worth $13,100 to $15,500 a year, the job-ad gap $3,100 to $5,100. Both describe groups of people. Neither proves that learning the tool changes your own pay.
 
-These are average differences between groups of people, not the effect of learning a skill.
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/pay_gap_phone_dark.png"><source media="(max-width: 600px)" srcset="docs/img/pay_gap_phone.png"><source media="(prefers-color-scheme: dark)" srcset="docs/img/pay_gap_dark.png"><img src="docs/img/pay_gap.png" width="760" alt="Pay gaps for nine skills. The Snowflake gap falls from +45% among all people to +10% among similar people, the AWS gap from +30% to +11%. SQL and Python show no clear gap, R a lower one."></picture>
 
-| Skill | Raw pay gap | Gap between similar people (95% interval) | Gap in US job ads (95% interval) |
-| --- | ---: | ---: | ---: |
-| AWS | +30% | +11% (+7.5% to +14.3%) | +2% (+0.2% to +4.5%) |
-| Apache Spark (asked 2023-2024) | +16% | +10% (+5.9% to +14.9%) | +3% (+1.3% to +5.2%) |
-| Snowflake | +45% | +10% (+5.9% to +14.2%) | +2% (+0.3% to +3.7%) |
+*How to read this: the pale bar compares everybody who uses a tool with everybody who does not. The solid bar compares only similar people. The thin line is the likely range; where it touches "same pay", there may be no gap at all.*
 
-![Raw and adjusted pay differences for 22 skills. The largest raw gaps shrink sharply after adjustment.](docs/img/raw_vs_adjusted.png)
+| Term | In everyday words |
+| --- | --- |
+| Raw gap | Average pay of all users against all non-users. Snowflake is popular in the United States, where pay is high, so its raw gap is mostly geography. |
+| Adjusted gap | The same comparison between similar people: same country, role, experience, education, company size and other skills. This is the figure to use. |
+| 95% interval | The likely range. A small group gives a wide range, and a range that includes zero means the gap is not clear. |
 
-![The dashboard for a data engineer in Germany with 5 to 9 years of experience](docs/img/dashboard.png)
+## What to do with it
 
-The picture shows the [dashboard](docs/index.html), where you can look up your own country, role and experience. GitHub only shows its source code, so download the repository and open `docs/index.html` in a browser. The [one-page memo](docs/executive_memo.md) ([PDF](docs/executive_memo.pdf)) has the recommendation, the [decision guide](docs/decision_guide.md) covers all 25 skills, and [findings](docs/findings.md) has the full evidence. Hiring managers may want the [pay ranges](docs/pay_ranges.md).
+The right choice depends on your role, mainly because employers ask analysts and engineers for different tools.
 
-## Main findings
+| If you are a | Look at | Pay gap in the survey, your role only | Pay gap in US ads for your role | Named in ads for your role |
+| --- | --- | ---: | ---: | ---: |
+| Data engineer | AWS or Spark | AWS +12% (+7% to +18%)<br>Spark +13% (+7% to +20%) | AWS +1%, not clear<br>Spark +2%, not clear | 38%<br>38% |
+| Data scientist or ML engineer | AWS | +11% (+6% to +16%) | +4% (+1% to +7%) | 20% |
+| Data analyst | SQL and Python first | no clear gap | SQL +5% (+3% to +8%)<br>Python +6% (+4% to +9%) | 57%<br>34% |
 
-1. Large raw gaps mostly reflect who uses a skill: their country, role, experience and other tools. Snowflake users earn 45% more in a raw comparison, but 10% more after adjusting for country, role, experience, company size and other skills. The sample is 5,101 answers from data professionals (3,412 for Spark).
-2. The three leading skills and BigQuery point the same way in a second source, 13,903 US job ads, with smaller gaps (BigQuery +4%, +0.7% to +7.3%). The ad evidence is fragile. Only Spark passes a strict correction for testing many skills, and only AWS stays clear when ads of the same company are compared. R goes with lower pay in both sources.
-3. The most requested skills are not the ones with the pay gap. SQL is in 59% of 2023 data-job ads and Python in 58%, yet neither shows a clear pay difference in the survey. US ads disagree in part: there Python goes with 6% higher pay (+4.7% to +8.0%) and SQL with 2% (+0.3% to +3.7%).
-4. Analysts should look at SQL and Python before cloud tools. In 4,707 US analyst ads the two go with 5% (+2.8% to +7.6%) and 6% (+3.8% to +9.2%) higher pay. Among analysts alone the survey shows no clear AWS gap (+6%, -3.7% to +16.6%), and only 6% of analyst ads worldwide name AWS, against 38% of data engineer ads. The analyst gap is clear for Snowflake (+17%, +3.8% to +31.1%) and BigQuery (+22%, +7.8% to +38.6%), but those figures rest on 89 and 101 users, and few analyst ads name either tool.
-5. Fewer data jobs are advertised than a year ago in Germany (-17%) and slightly fewer in the United Kingdom (-9%); the United States is about the same (+4%). A 12-week forecast beat a simple "no change" guess only in Germany, where it points slightly further down. For the other four countries the published forecast is "no change".
+For an analyst, AWS is a weak bet: only 6% of analyst ads name it, and analysts alone show no clear AWS gap (-4% to +17%).
 
-The two sources disagree on Databricks, so it is marked "not enough evidence". Excel, Power BI and Tableau are not in the survey, so only the US ads say anything about them.
+Do not try to rank the three tools. Their gaps cannot be told apart, so take the one that ads in your country ask for. The [decision guide](docs/decision_guide.md) has all 25 skills and three worked examples. If you set salaries, start with the [pay ranges](docs/pay_ranges.md).
 
-## By country
+**Try it for your own profile.** The dashboard asks for your country, role, experience and current skills, then suggests a next step. GitHub cannot run it, so download the repository and open `docs/index.html`.
 
-The table uses AWS because it has the most data. Each country's gap is estimated with help from the other countries; the fourth column says whether the country's own answers are enough. For the other skills see [findings](docs/findings.md#4-the-gap-looks-similar-across-countries-but-few-can-show-it-alone).
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dashboard_dark.png"><img src="docs/img/dashboard.png" width="760" alt="The dashboard for a data engineer in Germany who knows Python and SQL. It suggests looking at AWS next."></picture>
 
-| Country | AWS pay gap (95% interval) | AWS users | Clear on this country's data alone? | AWS in 2023 ads: analysts / engineers | Data jobs advertised, against a year ago |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| United States | +10% (+5% to +15%) | 746 of 1,389 | yes | 6% / 46% | about the same (+4%) |
-| United Kingdom | +13% (+6% to +20%) | 197 of 404 | weakly | 4% / 38% | slightly lower (-9%) |
-| Germany | +9% (+2% to +16%) | 149 of 387 | weakly | 5% / 32% | lower (-17%) |
-| France | +10% (+2% to +18%) | 95 of 250 | no | 5% / 31% | no index |
-| India | +10% (+2% to +18%) | 116 of 225 | no | 9% / 40% | no index |
-| Canada | +10% (+2% to +18%) | 80 of 175 | no | 6% / 37% | slightly lower (-6%) |
-| Spain | +12% (+4% to +21%) | 79 of 152 | no | 8% / 39% | no index |
-| Brazil | +11% (+3% to +20%) | 65 of 149 | no | 17% / 43% | no index |
-| Australia | +9% (+1% to +17%) | 68 of 145 | no | 10% / 42% | lower (-18%) |
-| Netherlands | +9% (+1% to +17%) | 53 of 135 | no | 4% / 24% | no index |
-| Poland | +14% (+5% to +23%) | 50 of 117 | no | 7% / 37% | no index |
-| Italy | +9% (+1% to +18%) | 43 of 103 | no | 4% / 33% | no index |
+## How far can you trust it?
 
-"Weakly" means that the interval is above zero, but not after correcting for testing 12 countries. "No index" means Indeed publishes no data-job index for that country. The last column compares the four weeks to 29 November 2026 with the same weeks a year earlier; under 5% counts as "about the same" and 5% to 10% as "slightly".
+I tried to break the main result in several ways. [Findings](docs/findings.md) has the details.
 
-## Two problems in the job-ads data
+- **Without a model.** A plain SQL comparison inside groups with the same country, role, experience level and year gives +16% for AWS. That is higher than the regression, partly because it ignores the other skills people have.
+- **With the median, and corrected for people who hide their pay.** AWS stays at +10% and +12%, Snowflake at +7% and +9%.
+- **In a second source.** Five of 22 skills point clearly the same way in the survey and in 13,903 US job ads; about 2.5 would do so by luck. Taken alone the ad evidence is thin: AWS, Spark and Snowflake each fail at least one of four stricter checks there.
+- **In each country.** The AWS gap is above zero in all 12 countries with enough answers, but only after they borrow information from each other. Alone, only the United States shows it firmly.
+- **Over time.** Spark was last asked about in 2024, so its gap today is unknown.
 
-The job-ads dataset is popular, and two of its quirks would have changed the results. It files 21,781 US ads under "Sudan". And 86% of its yearly pay figures outside the US come from one website and look like that site's own estimates, not employers' offers. Both are described in [data quality](docs/data_quality.md), along with what was left out and why.
+## Three traps in the data
 
-## Method
+1. **The job ads put 21,781 US jobs in Sudan.** The country column holds the search location. Left alone, Sudan would look like a leading data market.
+2. **Most advertised pay outside the US is not an offer.** 86% of it comes from one website and repeats the same dollar amounts in many countries. I left it out.
+3. **The forecast that won on past data lost later.** For job-ad demand, a trend model cut the error by 48% in the United States on forecasts before 2025. From 2025 on it was 19% worse than assuming no change, and it lost in the other four countries too. The published 12-week forecast is therefore "no change", with a range.
 
-| Step | What | Where |
+[Data quality](docs/data_quality.md) lists every problem, its size and what I did about it.
+
+## How it was built
+
+| Step | What it does | Where |
 | --- | --- | --- |
-| Clean and join | Four survey years, 785,741 job ads, price and exchange data, in DuckDB SQL | [sql/](sql) |
-| Choose skills | 25 skills by how common they are, before looking at pay | [sql/08_skill_selection.sql](sql/08_skill_selection.sql) |
-| Adjust | Regression on the logarithm of pay with robust errors and a correction for testing many skills | [src/skillpay/models.py](src/skillpay/models.py) |
-| Countries, roles, experience | Partial pooling, which pulls small groups towards the overall result | [src/skillpay/stats.py](src/skillpay/stats.py) |
-| Second source | The same skills in US ads with an employer's pay figure; never averaged with the survey | [src/skillpay/models.py](src/skillpay/models.py) |
-| Forecast | Four models, rolling backtests, 12 weeks ahead | [src/skillpay/forecast.py](src/skillpay/forecast.py) |
+| SQL | Twelve DuckDB files turn four survey years and 785,741 job ads into tested tables with one row per person, ad and skill | [sql/](sql), start with [04_survey_workers.sql](sql/04_survey_workers.sql) and [12_matched_groups.sql](sql/12_matched_groups.sql) |
+| Skills | 25 skills chosen by how common they are, before pay was looked at | [sql/09_skill_selection.sql](sql/09_skill_selection.sql) |
+| Models | Regression of log pay with robust errors, correction for testing many skills, partial pooling for small countries | [models.py](src/skillpay/models.py), [stats.py](src/skillpay/stats.py) |
+| Demand | Four forecast models, chosen on one period and tested on a later one | [forecast.py](src/skillpay/forecast.py) |
+| Tests | Unique keys, joins, a small sample with known answers, simulated data, and the headline numbers calculated a second time without the SQL or model code | [tests/](tests) |
 
-[method.md](docs/method.md) has the details, [findings.md](docs/findings.md#robustness-checks) the robustness checks, [metrics.md](docs/metrics.md) the definitions, and [decisions.md](docs/decisions.md) the choices and the reasons for them.
+[Method](docs/method.md) explains the data model, the statistics and every definition. [Decisions](docs/decisions.md) lists the choices that could have gone another way.
 
 ## Limits
 
-- Survey respondents are volunteers from Stack Overflow, not a random sample. The survey is anonymous, so some people may appear in more than one year. 2,259 of the 5,101 usable answers are from 2023.
-- The survey records use of a tool, not how well someone knows it. Ability, employer quality and city are not recorded and may explain part of the gaps. Industry and management role are recorded for some people; adding them changes little ([method](docs/method.md)).
-- Spark was only asked about in 2023 and 2024. Whether its gap still holds in 2026 is unknown.
-- Job ads give usable pay only for the United States in 2023. Skill demand is also from 2023 and may have changed.
-- The demand index covers the whole occupation in five countries, not single skills.
+- The survey answers come from Stack Overflow users who volunteered, not from a random sample. 2,259 of the 5,101 usable answers are from 2023.
+- The survey records that someone uses a tool, not how well. Ability, employer quality and city are missing and could explain part of the gap.
+- Usable pay in job ads exists only for the United States in 2023. The share of ads that name a skill is from 2023 as well.
+- Excel, Power BI and Tableau are not in the survey, so for them there is only the US ads figure.
 
 ## Rebuild it
 
@@ -85,10 +80,10 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-`run_all.py` downloads the pinned files, checks their checksums, builds the database, runs the tests and models, and rewrites the charts, documents and dashboard data. The estimates, intervals and sample sizes in the documents are filled in from [results/](results) by [src/skillpay/render.py](src/skillpay/render.py).
+This downloads the pinned files, checks their checksums, builds the database, runs the models and tests, and writes the charts, documents and dashboard. It takes about three minutes after the download. Every estimate in the text is filled in from [results/](results).
 
 ## Data and licences
 
-Stack Overflow Developer Survey 2023-2026 (ODbL 1.0) · Data jobs dataset by Luke Barousse (Apache-2.0) · Indeed Hiring Lab Job Postings Index (CC BY 4.0) · Eurostat and World Bank (CC BY 4.0). Addresses, dates and checksums are in [data/manifest.csv](data/manifest.csv), terms in [DATA_LICENCES.md](DATA_LICENCES.md). The code is under the [MIT licence](LICENSE).
+Stack Overflow Developer Survey 2023-2026 (ODbL 1.0) · Data jobs dataset by Luke Barousse (Apache-2.0) · Indeed Hiring Lab Job Postings Index (CC BY 4.0) · Eurostat and World Bank (CC BY 4.0). Addresses, dates and checksums are in [data/manifest.csv](data/manifest.csv), the terms in [DATA_LICENCES.md](DATA_LICENCES.md). The code is under the [MIT licence](LICENSE).
 
-Author: Rahym ([RAHYM203](https://github.com/RAHYM203))
+Rahym, [github.com/RAHYM203](https://github.com/RAHYM203)

@@ -7,8 +7,8 @@ import pandas as pd
 
 from .build import connect
 from .config import DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL
-from .models import save
 from .paths import RESULTS
+from .results import read, save
 
 LEARN = "Best supported for higher pay"
 SOME = "Supported in some countries or roles"
@@ -21,10 +21,6 @@ EXAMPLES = [
     {"who": "Data engineer in Germany, 7 years", "country": "Germany", "role": "engineer", "experience": "5-9", "knows": ["python", "sql", "docker"]},
     {"who": "Senior data scientist in the United States", "country": "United States", "role": "scientist", "experience": "10+", "knows": ["python", "sql", "r", "pandas", "sklearn"]},
 ]
-
-
-def read(name: str) -> pd.DataFrame:
-    return pd.read_csv(RESULTS / f"{name}.csv")
 
 
 def export_sql_tables(con) -> None:
@@ -96,11 +92,22 @@ def worked_examples(cells, demand, levels, decisions) -> list[dict]:
     return out
 
 
+def gaps_in_dollars(cells: pd.DataFrame, sources: pd.DataFrame, levels: pd.DataFrame) -> pd.DataFrame:
+    """What the gaps amount to on the median pay of US data employees."""
+    everyone = (levels["role"] == "all") & (levels["experience"] == "all")
+    median = levels.loc[everyone & (levels["country"] == "United States"), "median_usd"].iloc[0]
+    usa = cells[(cells["country"] == "United States") & (cells["role"] == "all") & (cells["experience"] == "all")]
+    out = usa.merge(sources[["skill_id", "label", "ads_gap"]])[["skill_id", "label", "gap", "ads_gap"]]
+    out = out[out["skill_id"].isin(["aws", "spark", "snowflake"])].assign(us_median=median)
+    return out.assign(survey_usd=out["gap"] * median, ads_usd=out["ads_gap"] * median)
+
+
 def main() -> None:
     con = connect()
     export_sql_tables(con)
     cells, sources, demand, levels = read("skill_gaps_by_group"), read("source_comparison"), read("demand_by_skill"), read("pay_levels")
     decisions = save(classify(sources, cells, demand), "decision_guide")
+    save(gaps_in_dollars(cells, sources, levels), "gaps_in_dollars")
     examples = worked_examples(cells, demand, levels, decisions)
     (RESULTS / "worked_examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8")
 

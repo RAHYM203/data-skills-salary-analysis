@@ -1,0 +1,12 @@
+position,source,one_row_per,rows,first,last,licence
+2023,Stack Overflow Developer Survey 2023,survey answers,89184,2023,2023,ODbL 1.0
+2024,Stack Overflow Developer Survey 2024,survey answers,65437,2024,2024,ODbL 1.0
+2025,Stack Overflow Developer Survey 2025,survey answers,49191,2025,2025,ODbL 1.0
+2026,Stack Overflow Developer Survey 2026,survey answers,30903,2026,2026,ODbL 1.0
+3001,"data_jobs, job ads collected by Luke Barousse",job ads,785741,2023-01-01,2023-12-31,Apache-2.0
+3002,"Indeed Hiring Lab job postings index, December 2026",daily index values,1344462,2020-02-01,2026-12-04,CC BY 4.0
+3003,"Indeed Hiring Lab, the same index one year earlier",daily index values,993888,2020-02-01,2025-12-12,CC BY 4.0
+3004,World Bank purchasing power parities,yearly factors,685,2022,2025,CC BY 4.0
+3005,World Bank consumer prices,monthly price index values,5526,2023M01,2026M08,CC BY 4.0
+3006,Eurostat online job ads for ICT specialists,quarterly values,8885,2019-Q4,2026-Q3,CC BY 4.0
+3007,Eurostat Structure of Earnings Survey 2022,yearly earnings values,648,2022,2022,CC BY 4.0

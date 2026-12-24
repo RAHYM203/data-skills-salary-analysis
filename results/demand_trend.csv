@@ -1,6 +1,6 @@
 country,last_week,index,change_52w,change_52w_last_week,change_52w_13_week_average,direction_past_year,peak,peak_week,published_model
-AU,2026-11-23,75.273,-0.1757,-0.15771,-0.13819,lower,237.95,2022-02-07,last value
-CA,2026-11-23,88.897,-0.055731,-0.07334,-0.0208,slightly lower,247.37,2022-05-23,last value
-DE,2026-11-23,66.28,-0.16953,-0.23252,-0.14321,lower,185.44,2022-05-16,damped smoothing
-GB,2026-11-23,47.95,-0.092991,-0.13523,-0.050715,slightly lower,193.92,2022-03-28,last value
-US,2026-11-23,63.399,0.043361,0.051012,0.053352,about the same,202.21,2022-03-28,last value
+AU,2026-11-23,75.273,-0.1757,-0.15771,-0.13819,lower,237.95,2022-02-07,no change
+CA,2026-11-23,88.897,-0.055731,-0.07334,-0.0208,slightly lower,247.37,2022-05-23,no change
+DE,2026-11-23,66.28,-0.16953,-0.23252,-0.14321,lower,185.44,2022-05-16,no change
+GB,2026-11-23,47.95,-0.092991,-0.13523,-0.050715,slightly lower,193.92,2022-03-28,no change
+US,2026-11-23,63.399,0.043361,0.051012,0.053352,about the same,202.21,2022-03-28,no change

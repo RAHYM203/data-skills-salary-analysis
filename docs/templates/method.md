@@ -1,81 +1,129 @@
 # Method
 
-## Pipeline
+How the raw files become the figures in the README, from data model to forecast. The last section defines every metric.
 
+- [Data model](#data-model)
+- [From raw to adjusted](#from-raw-to-adjusted)
+- [The same answer without a model](#the-same-answer-without-a-model)
+- [Could something unmeasured explain it?](#could-something-unmeasured-explain-it)
+- [Countries, roles and experience](#countries-roles-and-experience)
+- [Job ads](#job-ads)
+- [Who does not state pay](#who-does-not-state-pay)
+- [Forecast](#forecast)
+- [Definitions](#definitions)
+
+## Data model
+
+```mermaid
+flowchart LR
+  A[4 survey files] --> B[stg.survey<br>one answer]
+  M[(mapping/<br>names per year)] --> B
+  B --> C[stg.worker<br>one person who works]
+  B --> T[stg.worker_tool<br>person and tool]
+  P[prices, exchange rates,<br>purchasing power] --> D
+  C --> D[clean.respondent<br>one person with usable pay]
+  T --> S[clean.worker_skill<br>person and skill]
+  J[{{audit_ads_overview | item=All ads | n | int}} job ads] --> K[clean.ad<br>one ad, no repeats]
+  K --> L[clean.ad_skill<br>ad and skill]
+  D --> X([skill models])
+  S --> X
+  K --> X
+  L --> X
+  I[Indeed index] --> W[clean.demand_week<br>country and week] --> F([forecast])
+  X --> R[results/*.csv]
+  F --> R
+  R --> O[README, docs, dashboard, memo]
 ```
-data/raw, data/snapshots   pinned downloads, never edited
-        |  sql/01-02       load as text, give four survey years one set of columns
-        |  sql/03-07       clean respondents, ads, skills and weekly demand
-        |  sql/08          choose 25 skills from how common they are
-        |  sql/09-10       audit counts and summary tables
-        v
-src/skillpay/models.py     adjusted gaps, countries, ads, robustness
-src/skillpay/forecast.py   backtests and forecast
-src/skillpay/decide.py     decision classes and examples
-        v
-results/*.csv              published numbers
-        v
-render.py, dashboard.py    fill the documents and the dashboard from results/
-```
 
-## Files used
+People and skills are kept in separate tables, because one person has many skills and the survey asked different questions each year. `clean.skill_years` records what was asked, so that "does not use Spark" is never confused with "was not asked about Spark".
 
-{{block sources}}
-
-The year in a survey file's name is the survey year. `indeed_vintage2025_*` is the same index as published in December 2025, used only to measure revisions.
-
-## Main tables
-
-The SQL files build these tables in DuckDB. "Key" is what identifies one row, and [tests/test_tables.py](../tests/test_tables.py) checks that it is unique.
+The SQL runs in file order, in three layers: `stg` gives the sources common names and types, `clean` applies the rules, and `out` holds summary tables. Hand-written lists in [mapping/](../mapping) translate answers, countries, roles and skills. [tests/test_tables.py](../tests/test_tables.py) checks that every key is unique and that no join adds or loses rows.
 
 {{block model_tables}}
 
-## Adjusted gap
+## From raw to adjusted
 
-The adjusted gap comes from a linear regression of the logarithm of pay on all studied skills at once, with controls for country, year, experience (nine bands), role, education, company size, work setting, employment type and the number of other tools. Robust (HC3) standard errors allow pay to vary more in some groups than in others. Skills that were asked only in some years are estimated on those years.
+The adjusted gap comes from a linear regression of the logarithm of pay. All studied skills enter together, so that a gap is not counted once for AWS and again for Snowflake when the same person uses both. The controls are country, survey year, experience in nine bands, role, education, company size, work setting, employment type, and the number of other tools a person ticked. Standard errors are robust (HC3), which allows pay to vary more in some groups than in others. Skills that were asked only in some years are estimated on those years.
 
-This is how the gap changes as controls are added:
+Adding the controls one group at a time shows what the raw gap consists of:
 
 {{block ladder}}
 
-The steps work differently by skill. Country explains most of Snowflake's raw gap. For AWS, experience, role and job details together are the largest single step. For Spark and BigQuery the raw gap is too small, because many users live in lower-paying countries. The size of each step depends on the order in which controls are added.
+Country explains most of Snowflake's raw gap. For AWS the largest step is experience, role and job details. Spark and BigQuery move the other way, because many of their users live in lower-paid countries. The size of a step depends on the order of the steps.
 
-## Could an unmeasured factor explain the gap?
+## The same answer without a model
 
-It could. The table shows how strong such a factor would have to be: the share of the remaining variation in both pay and skill use that it must explain (method: Cinelli and Hazlett, 2020). The last columns give the same shares for things the survey does measure.
+A regression is easy to get wrong and hard to check by eye. So [sql/12_matched_groups.sql](../sql/12_matched_groups.sql) answers the question a second way. It compares users and non-users only inside the same country, role, experience group and survey year, then averages the differences. A group with many people on both sides counts for more:
+
+{{block matched_sql}}
+
+{{block matched}}
+
+The leading tools and R keep their direction. Python changes sign, but is unclear in both. Matched groups give larger gaps because they leave out the other skills, education and company. For the main result I use the regression, the more cautious of the two.
+
+## Could something unmeasured explain it?
+
+Yes. The table shows how strong such a factor would have to be: the share of the remaining variation that it must explain in both pay and skill use (the method of Cinelli and Hazlett, 2020). The last columns give the same shares for things the survey does measure.
 
 {{block hidden}}
 
-After the other controls, experience explains much of pay but hardly predicts who uses these tools. A hidden factor would need to be linked with both.
+Experience explains much of pay but hardly predicts who uses these tools, so it could not produce the gap. A hidden factor would need to be linked with both. Ability is the obvious candidate, and it cannot be tested here.
 
-Industry and people management are two candidates. Among the {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | n | int}} people who answered both questions, adding them moves the AWS gap from {{robustness | variant=Only people who stated industry and manager role,skill_id=aws | gap | pct1}} to {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | gap | pct1}}, so they explain little. Ability, quality of the employer and city remain untested.
+Industry and people management can be tested. Among the {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | n | int}} people who answered both questions, adding them moves the AWS gap from {{robustness | variant=Only people who stated industry and manager role,skill_id=aws | gap | pct1}} to {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | gap | pct1}}.
+
+Spark and the Python libraries were only asked about in 2023 and 2024, so the main AWS figure cannot adjust for them. In those two years it can: the AWS gap goes from {{robustness | variant=2023 and 2024,skill_id=aws | gap | pct1}} to {{robustness | variant=2023 and 2024, also adjusted for Spark and libraries,skill_id=aws | gap | pct1}}.
 
 ## Countries, roles and experience
 
-The model lets each skill's gap differ by country, role and experience group. It assumes that these differences are spread around the overall gap, and estimates from the data how wide that spread is. Small groups are pulled towards the overall gap, while large groups keep their own result (partial pooling). The effects of country, role and experience are added; the model does not look for special combinations of the three. The estimated spread between countries is small, about {{between_group_spread | years=2023-2026 | between_countries | num2}} on the log scale, or 4 percentage points.
+Splitting the data by country, role and experience leaves a handful of people per cell and gaps that are mostly noise. The model therefore lets each skill's gap differ by country, role and experience group, and pulls small groups towards the overall gap. This is called partial pooling. Large groups keep most of their own result. How strongly small groups are pulled depends on how much the groups really differ, which is estimated from the data. The typical difference between countries is about {{between_group_spread | years=2023-2026 | between_countries | num2}} on the log scale, or 3 percentage points.
 
-Four assumptions sit behind these estimates. Pay varies by the same amount around the model in every group, unlike in the main model, whose robust errors allow for differences. All skills share one spread per grouping. The spreads are tried on a grid from 0 to 0.14 on the log scale, and larger ones are made less likely in advance (a normal prior with scale 0.10). If pay in a country is noisier than average, its interval here is too narrow, so the country-only results are a useful second look.
+Unexplained pay differences are almost twice as large in India as in the Netherlands, so each country's answers are weighted by how noisy pay is there.
 
-The country-only results are also corrected for testing up to 12 countries (Holm).
+Assumptions worth knowing:
 
-The interval for "Poland, analyst, 0-4 years" is therefore an estimate for that group, built mostly from other groups. The dashboard says so.
+- Country, role and experience effects add up. Special combinations of the three are not modelled.
+- All skills share one spread per grouping.
+- Spreads are tried on a grid from 0 to 0.14 on the log scale, with larger ones made less likely in advance (a normal prior with scale 0.10). A finer grid gave the same results.
+
+The interval for "Poland, analyst, 0 to 4 years" is thus an estimate for that group built mostly from other groups, and the dashboard says so. Country-only results are published next to it and corrected for testing up to 12 countries (Holm).
 
 ## Job ads
 
-US ads with an employer's yearly pay get the same type of regression, on all 25 skills, short title, seniority words, month, state, remote, full-time and number of other tools. Standard errors are clustered by company, because one company posts many similar ads. Two checks are in [ad_gap_variants.csv](../results/ad_gap_variants.csv): the same model comparing only ads of the same company, and each role modelled alone.
+US ads with an employer's yearly pay get the same kind of regression, with all 25 skills and controls for short title, seniority words, month, state, remote work, full-time and number of other tools. Standard errors are grouped by company, because one company posts many similar ads. Results for hourly jobs, single roles, repeated ads and ads within one company are in [ad_gap_variants.csv](../results/ad_gap_variants.csv).
 
-## Robustness checks
+Survey pay and advertised pay are never averaged. One is what people earn in total, the other is an offer.
 
-The survey model is repeated with other outlier rules, periods, groups of people and controls. The full table is in [findings.md](findings.md#robustness-checks).
+## Who does not state pay
 
-In the ads, adding hourly jobs lowers the AWS gap to {{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=aws | ci}}), so it no longer clearly differs from zero. Spark stays clear.
+Many respondents skip the pay question, and AWS users skip it a little less often than others. To see whether that matters, a logistic regression estimates each data worker's chance of giving usable pay from country, role, experience, education, company, year and skills. People who resemble those who stay silent then count for more. The AWS gap moves from {{survey_skill_gaps | skill_id=aws | gap | pct1}} to {{robustness | variant=Weighted by how likely people are to state pay,skill_id=aws | gap | pct1}} and Snowflake from {{survey_skill_gaps | skill_id=snowflake | gap | pct1}} to {{robustness | variant=Weighted by how likely people are to state pay,skill_id=snowflake | gap | pct1}}. This corrects for what is known about people. It cannot correct for hiding pay because the pay itself is low or high.
 
 ## Forecast
 
-Four models are compared: last value (the baseline), last value plus the trend of the past 13 weeks, damped exponential smoothing, and an autoregressive model on weekly changes. From January 2022 each makes a forecast every second week using only earlier values, which is then compared with what followed over 12 weeks. A model replaces the baseline only if it clearly beats it over all dates and is not worse over the last 52 weeks. Ranges come from the size of past 12-week changes in the two years before each forecast.
+Four models forecast the Indeed index 12 weeks ahead: no change, the trend of the past 13 weeks, damped exponential smoothing, and an autoregressive model on weekly changes. From January 2022 each makes a forecast every second week, using only earlier values.
 
-{{block backtest}}
+Choosing the best of several models on the same dates that measure it makes the winner look better than it is. So the models are chosen on forecasts that end before 2025 and judged on forecasts made from 2025 on. The winner is published only if its error is at least 5% lower there and a bootstrap interval for the difference excludes zero. None passed, so the forecast is "no change" everywhere. The numbers are in [findings](findings.md#5-demand-is-lower-than-a-year-ago-outside-the-us).
 
-Backtests use today's revised history, so real-time errors would have been somewhat larger. In Australia the 95% range held slightly less often than it should. None of these models can foresee a sudden break, such as a recession.
+The ranges come from the size of past changes in the two years before each forecast. In Australia the 95% range held slightly less often than it should. Backtests use today's revised history, so real errors would have been somewhat larger, and no model here can foresee a sudden break such as a recession.
 
-Pay and single skills are not forecast, because the data has no usable time series for them.
+## Definitions
+
+| Metric | Definition | Main caveat |
+| --- | --- | --- |
+| Data professional, survey | Works for pay; main role is data or business analyst, data scientist, machine learning specialist, AI/ML engineer or data engineer ([wording per year](../mapping/survey_roles.csv)) | People choose their own role |
+| Data professional, ads | One of eight data titles assigned by the dataset's author ([list](../mapping/ad_roles.csv)) | Titles were assigned automatically |
+| Skill, survey | Worked with the tool in the past year | Use, not level |
+| Skill, ads | The tool's name was found in the ad | May be optional, or a list for the whole company |
+| Annual pay | Total yearly pay before tax in US dollars at Stack Overflow's rate, moved to June 2026 with US consumer prices. Kept if between 1,000 and 1,000,000 USD and within a factor of 8 of the country median | Self-reported, includes bonuses |
+| Advertised pay | Yearly pay in the ad, middle of a range, US employers only, 2023 dollars | About one US ad in eight shows any pay |
+| Typical pay | Median and middle half of employees' pay. Self-employed people are in the skill models but not here | Volunteers, small groups |
+| Purchasing-power pay | Pay in local currency ÷ World Bank factor for household consumption × US price change to June 2026 | The 2026 factor extends the 2025 one with local inflation |
+| Experience | Years of work; where missing, years of professional coding | Two slightly different questions |
+| Raw gap | exp(difference in mean log pay between users and non-users) − 1 | Mixes the skill with country and seniority |
+| Adjusted gap | exp(b) − 1, where b is the skill's coefficient in the regression above | Adjusts only for what the survey records |
+| 95% interval | exp(b ± 1.96 × robust standard error) − 1 | Covers sampling error, not bias in who answers |
+| Skill demand | Ads naming the skill ÷ ads that list at least one skill, 2023 | One year only |
+| Demand index | Indeed job ads, seasonally adjusted, 1 February 2020 = 100, weekly average | Change over time, not number of jobs |
+| Change in demand | Last four weeks ÷ the same four weeks a year earlier − 1. Under 5% is "about the same", 5% to 10% "slightly" | Covers the occupation, not a skill |
+| Not enough data | Fewer than 30 people for a pay median; fewer than 100 data professionals in a country; fewer than 30 users or non-users of a skill in the country, role or experience group | A missing value is not evidence of no gap |
+
+A skill is studied if at least 10% of data professionals use it or 10% of data-job ads name it, and at least 1% of ads name it. The 25 most common are kept. Pay plays no part in this. The full ranking is in [skill_selection.csv](../results/skill_selection.csv).

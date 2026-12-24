@@ -18,7 +18,8 @@ def test_document_matches_results(path):
 
 @pytest.mark.parametrize("path", [*FRESH, ROOT / "DATA_LICENCES.md"], ids=lambda p: p.name)
 def test_local_links_exist(path):
-    for link in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
+    text = path.read_text(encoding="utf-8")
+    for link in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text) + re.findall(r'src(?:set)?="([^"]+)"', text):
         if not link.startswith("http"):
             assert (path.parent / link).exists(), f"{path.name} links to missing {link}"
 

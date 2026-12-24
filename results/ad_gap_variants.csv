@@ -24,6 +24,31 @@ variant,skill_id,gap,low,high,users,n
 "Main: US, yearly pay, employer figure",snowflake,0.019794,0.0028439,0.037031,1822,13903
 "Main: US, yearly pay, employer figure",hadoop,0.0077271,-0.015292,0.031284,1548,13903
 "Main: US, yearly pay, employer figure",bigquery,0.039562,0.0074826,0.072664,422,13903
+"US; one ad per company, title and pay",python,0.066979,0.050638,0.083574,8192,12734
+"US; one ad per company, title and pay",sql,0.02131,0.0047857,0.038106,8611,12734
+"US; one ad per company, title and pay",pandas,0.0064899,-0.023323,0.037213,678,12734
+"US; one ad per company, title and pay",aws,0.015423,-0.0034489,0.034652,2932,12734
+"US; one ad per company, title and pay",docker,-0.039836,-0.070504,-0.0081566,508,12734
+"US; one ad per company, title and pay",postgresql,-0.021145,-0.052484,0.01123,359,12734
+"US; one ad per company, title and pay",azure,-0.0055628,-0.021456,0.010588,2029,12734
+"US; one ad per company, title and pay",bash,0.01173,-0.023428,0.048153,486,12734
+"US; one ad per company, title and pay",spark,0.031392,0.011898,0.051262,2569,12734
+"US; one ad per company, title and pay",sklearn,-0.023217,-0.057439,0.012247,415,12734
+"US; one ad per company, title and pay",deeplearning,0.036754,0.012775,0.061301,840,12734
+"US; one ad per company, title and pay",javascript,-0.025666,-0.052647,0.0020832,482,12734
+"US; one ad per company, title and pay",r,-0.033802,-0.049777,-0.017558,3668,12734
+"US; one ad per company, title and pay",excel,-0.084483,-0.10055,-0.068127,2710,12734
+"US; one ad per company, title and pay",tableau,0.0053067,-0.0093201,0.020149,3315,12734
+"US; one ad per company, title and pay",sqlserver,-0.019422,-0.041521,0.0031866,939,12734
+"US; one ad per company, title and pay",mysql,-0.025376,-0.057782,0.0081443,499,12734
+"US; one ad per company, title and pay",gcp,-0.013797,-0.040433,0.013578,657,12734
+"US; one ad per company, title and pay",powerbi,-0.017156,-0.03387,-0.0001538,1734,12734
+"US; one ad per company, title and pay",java,0.0082676,-0.0096604,0.02652,1547,12734
+"US; one ad per company, title and pay",databricks,-0.027373,-0.052777,-0.0012887,928,12734
+"US; one ad per company, title and pay",kubernetes,0.049216,0.013509,0.086181,451,12734
+"US; one ad per company, title and pay",snowflake,0.01931,0.0018157,0.037109,1568,12734
+"US; one ad per company, title and pay",hadoop,0.0071759,-0.014923,0.029771,1297,12734
+"US; one ad per company, title and pay",bigquery,0.042314,0.0094852,0.076211,394,12734
 US; hourly pay added at 2080 hours a year,python,0.054994,0.03788,0.072391,13435,22497
 US; hourly pay added at 2080 hours a year,sql,0.057199,0.035282,0.079581,14555,22497
 US; hourly pay added at 2080 hours a year,pandas,0.0064569,-0.023073,0.03688,1024,22497

@@ -2,29 +2,25 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from threadpoolctl import threadpool_limits
 
 from .build import connect
 from .config import MIN_COUNTRY, MIN_ROLE_CELL, MIN_USERS, Z95
-from .frames import ads_frame, pool_small, selected_skills, skill_blocks, survey_frame
-from .paths import RESULTS
-from .stats import PooledSlopes, design, holm, ols, percent, tidy
+from .frames import ads_frame, pool_small, response_weights, selected_skills, skill_blocks, survey_frame
+from .results import save
+from .stats import PooledSlopes, design, holm, median_regression, ols, percent, tidy
 
 CONTROLS = ["country_fe", "survey_year", "experience_band", "role_fe", "education", "company_size",
             "work_setting", "employment_type"]
 AD_CONTROLS = ["job_title_short", "month", "state", "full_time"]
 AD_FLAGS = ["remote", "title_senior", "title_lead", "title_junior", "log_other_tools"]
-
-
-def save(frame: pd.DataFrame, name: str) -> pd.DataFrame:
-    if np.isinf(frame.select_dtypes("number").to_numpy(float)).any():
-        raise ValueError(f"{name} contains an infinite value")
-    RESULTS.mkdir(exist_ok=True)
-    frame.to_csv(RESULTS / f"{name}.csv", index=False, float_format="%.5g", lineterminator="\n")
-    return frame
+ROLES = ("analyst", "scientist", "engineer")
+GROUPINGS = ["country_fe", "data_role", "experience_group"]
 
 
 def median_interval(values: np.ndarray) -> tuple[float, float]:
@@ -67,12 +63,12 @@ def pay_levels(everyone: pd.DataFrame) -> pd.DataFrame:
 # Survey: adjusted skill gaps
 
 def survey_gaps(frame: pd.DataFrame, blocks, breadth: bool = True, controls=CONTROLS,
-                together: bool = True) -> pd.DataFrame:
+                together: bool = True, fit=ols, **options) -> pd.DataFrame:
     """Adjusted gaps. Skills are modelled jointly, using the years in which each was asked."""
     results = []
     for years, available, reported in blocks:
         part = frame[frame["survey_year"].isin(years)]
-        if len(part) < 100 or part["survey_year"].nunique() == 0:
+        if len(part) < 100:
             continue
         usable = [s for s in available if part[s].notna().all()]
         # Very small category levels break the robust standard errors, so they are merged.
@@ -80,9 +76,9 @@ def survey_gaps(frame: pd.DataFrame, blocks, breadth: bool = True, controls=CONT
         extra = ["log_other_tools"] if breadth else []
         active = [c for c in controls if part[c].nunique() > 1]
         if together:
-            table = tidy(ols(part, usable + extra, active), [s for s in reported if s in usable])
+            table = tidy(fit(part, usable + extra, active, **options), [s for s in reported if s in usable])
         else:
-            table = pd.concat([tidy(ols(part, [s], active), [s]) for s in reported if s in usable])
+            table = pd.concat([tidy(fit(part, [s], active, **options), [s]) for s in reported if s in usable])
         table["users"] = [int(part[s].sum()) for s in table["skill_id"]]
         table["n"] = len(part)
         results.append(table)
@@ -162,41 +158,56 @@ def hidden_factor(frame: pd.DataFrame, blocks, skills: list[str]) -> pd.DataFram
 
 # Survey: gaps by country, role and experience
 
-def pooled_gaps(frame: pd.DataFrame, blocks, countries: list[str], group_role: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+def large_countries(frame: pd.DataFrame) -> list[str]:
+    counts = frame["country"].value_counts()
+    return [c for c in counts[counts >= MIN_COUNTRY].index if c != "Other countries"]
+
+
+def noise_by_country(part: pd.DataFrame, skills: list[str]) -> pd.Series:
+    """How much pay varies around the main model in each country, relative to the average.
+
+    Unexplained pay differences are almost twice as large in India as in the Netherlands. Countries
+    with fewer than 100 people share one value.
+    """
+    x, y = design(part, skills + ["log_other_tools"], CONTROLS).to_numpy(), part["log_pay"].to_numpy()
+    residual = pd.Series(y - x @ np.linalg.lstsq(x, y, rcond=None)[0], index=part.index)
+    group = part["country_fe"].where(part.groupby("country_fe")["log_pay"].transform("size") >= MIN_COUNTRY, "smaller countries")
+    spread = residual.groupby(group).transform("std")
+    return spread / np.sqrt((spread ** 2).mean())
+
+
+def pooled_gaps(data: pd.DataFrame, block, countries: list[str]) -> tuple[pd.DataFrame, dict]:
     """Skill gaps for every country, role and experience group that has enough people."""
-    rows, spreads = [], []
-    for years, available, reported in blocks:
-        part = frame[frame["survey_year"].isin(years)]
-        model = PooledSlopes(part, available, ["country_fe", group_role, "experience_group"], ["log_other_tools"], CONTROLS)
-        spreads.append({"years": f"{years[0]}-{years[-1]}", "n": len(part), "between_countries": model.tau["country_fe"],
-                        "between_roles": model.tau[group_role], "between_experience_groups": model.tau["experience_group"]})
-        data = part[part["is_data_role"]]
+    years, available, reported = block
+    part = data[data["survey_year"].isin(years)]
+    model = PooledSlopes(part, available, GROUPINGS, ["log_other_tools"], CONTROLS, noise=noise_by_country(part, available))
+    spread = {"years": f"{years[0]}-{years[-1]}", "n": len(part), "between_countries": model.tau["country_fe"],
+              "between_roles": model.tau["data_role"], "between_experience_groups": model.tau["experience_group"]}
 
-        def enough_in(group: pd.DataFrame, skill: str) -> bool:
-            return min(group[skill].sum(), len(group) - group[skill].sum()) >= MIN_USERS
+    def enough_in(group: pd.DataFrame, skill: str) -> bool:
+        return min(group[skill].sum(), len(group) - group[skill].sum()) >= MIN_USERS
 
-        block_rows, requests = [], []
-        for country in ["all"] + countries:
-            in_country = data if country == "all" else data[data["country"] == country]
-            for role in ("all", "analyst", "scientist", "engineer"):
-                in_role = data if role == "all" else data[data["data_role"] == role]
-                for exp in ("all", "0-4", "5-9", "10+"):
-                    in_exp = data if exp == "all" else data[data["experience_group"] == exp]
-                    cell = in_country[in_country.index.isin(in_role.index) & in_country.index.isin(in_exp.index)]
-                    levels = {k: v for k, v in (("country_fe", country), (group_role, role), ("experience_group", exp)) if v != "all"}
-                    for skill in reported:
-                        block_rows.append({
-                            "skill_id": skill, "country": country, "role": role, "experience": exp,
-                            "users": int(cell[skill].sum()), "n": len(cell),
-                            "country_users": int(in_country[skill].sum()), "country_n": len(in_country),
-                            "enough": all(enough_in(g, skill) for g in (in_country, in_role, in_exp))})
-                        requests.append((skill, levels))
-        log_gap, se = model.combinations(requests)
-        table = pd.DataFrame(block_rows).assign(gap=percent(log_gap), low=percent(log_gap - Z95 * se),
-                                                high=percent(log_gap + Z95 * se), log_gap=log_gap, se=se)
-        table.loc[~table["enough"], ["gap", "low", "high", "log_gap", "se"]] = np.nan
-        rows.append(table)
-    return pd.concat(rows, ignore_index=True), pd.DataFrame(spreads)
+    rows, requests = [], []
+    for country in ["all"] + countries:
+        in_country = part if country == "all" else part[part["country"] == country]
+        for role in ("all", *ROLES):
+            in_role = part if role == "all" else part[part["data_role"] == role]
+            for exp in ("all", "0-4", "5-9", "10+"):
+                in_exp = part if exp == "all" else part[part["experience_group"] == exp]
+                cell = in_country[in_country.index.isin(in_role.index) & in_country.index.isin(in_exp.index)]
+                levels = {k: v for k, v in zip(GROUPINGS, (country, role, exp)) if v != "all"}
+                for skill in reported:
+                    rows.append({
+                        "skill_id": skill, "country": country, "role": role, "experience": exp,
+                        "users": int(cell[skill].sum()), "n": len(cell),
+                        "country_users": int(in_country[skill].sum()), "country_n": len(in_country),
+                        "enough": all(enough_in(g, skill) for g in (in_country, in_role, in_exp))})
+                    requests.append((skill, levels))
+    log_gap, se = model.combinations(requests)
+    table = pd.DataFrame(rows).assign(gap=percent(log_gap), low=percent(log_gap - Z95 * se),
+                                      high=percent(log_gap + Z95 * se), log_gap=log_gap, se=se)
+    table.loc[~table["enough"], ["gap", "low", "high", "log_gap", "se"]] = np.nan
+    return table, spread
 
 
 def single_country_gaps(frame: pd.DataFrame, blocks, countries: list[str]) -> pd.DataFrame:
@@ -215,7 +226,7 @@ def single_country_gaps(frame: pd.DataFrame, blocks, countries: list[str]) -> pd
 def single_role_gaps(frame: pd.DataFrame, blocks) -> pd.DataFrame:
     """The survey model fitted inside one role at a time, without information from the other roles."""
     tables = []
-    for role in ("analyst", "scientist", "engineer"):
+    for role in ROLES:
         table = survey_gaps(frame[frame["data_role"] == role], blocks).assign(role=role)
         tables.append(table[(table["users"] >= MIN_USERS) & (table["n"] - table["users"] >= MIN_USERS)])
     return pd.concat(tables, ignore_index=True)[["role", "skill_id", "gap", "low", "high", "p_holm", "users", "n"]]
@@ -287,54 +298,55 @@ def compare_sources(survey: pd.DataFrame, survey_us: pd.DataFrame, ads: pd.DataF
 
 
 def robustness(con, frame: pd.DataFrame, blocks) -> pd.DataFrame:
+    """The main survey result again with other rules, periods, people, controls and estimators."""
     wide = survey_frame(con, "clean.respondent_wide")
     limits = wide["log_pay"].quantile([0.01, 0.99])
     winsorised = wide.assign(log_pay=wide["log_pay"].clip(*limits))
-    options = wide["tools_listed"] <= 60
     extra = con.execute("SELECT * FROM clean.respondent_industry").df()
     with_industry = frame.merge(extra, on="respondent_id")
     with_industry["people_manager"] = with_industry["people_manager"].map({True: "yes", False: "no"})
+    in_survey = blocks[0][1]
+    weighted = frame.assign(weight=frame["respondent_id"].map(response_weights(con, in_survey)))
+    libraries = next(available for years, available, _ in blocks if years == (2023, 2024))
+    year = frame["survey_year"]
     variants = {
         "Main result": (frame, {}),
+        "Median instead of average": (frame, {"fit": median_regression}),
+        "Weighted by how likely people are to state pay": (weighted, {"weights": "weight"}),
         "Outliers: only 1,000 to 1,000,000 USD": (wide, {}),
         "Outliers: pay within a factor of 4 of the country median": (frame[frame["pay_to_country_median"].between(1 / 4, 4)], {}),
         "Outliers: extreme 1% capped instead of removed": (winsorised, {}),
-        "Latest year only (2026)": (frame[frame["survey_year"] == 2026], {}),
-        "2023 only": (frame[frame["survey_year"] == 2023], {}),
-        "2024 only": (frame[frame["survey_year"] == 2024], {}),
-        "2025 only": (frame[frame["survey_year"] == 2025], {}),
-        "Latest two years (2025-2026)": (frame[frame["survey_year"] >= 2025], {}),
+        "2023 only": (frame[year == 2023], {}),
+        "2024 only": (frame[year == 2024], {}),
+        "2025 only": (frame[year == 2025], {}),
+        "2026 only": (frame[year == 2026], {}),
+        "2025 and 2026": (frame[year >= 2025], {}),
+        "2023 and 2024": (frame[year <= 2024], {}),
+        "2023 and 2024, also adjusted for Spark and libraries": (frame[year <= 2024], {"available": libraries}),
         "United States excluded": (frame[frame["country"] != "United States"], {}),
         "Full-time employees only": (frame[frame["full_time_employee"]], {}),
+        "Without AI/ML engineers (2025-2026)": (frame[frame["role_raw"] != "AI/ML engineer"], {}),
+        "Without people listing more than 60 tools": (frame[frame["tools_listed"] <= 60], {}),
         "Without the control for number of other tools": (frame, {"breadth": False}),
         "Without controls for role; company size and work setting": (
             frame, {"controls": [c for c in CONTROLS if c not in ("role_fe", "company_size", "work_setting")]}),
-        "Without AI/ML engineers (2025-2026)": (frame[frame["role_raw"] != "AI/ML engineer"], {}),
-        "Without people listing more than 60 tools": (wide[options & wide["pay_to_country_median"].between(1 / 8, 8)], {}),
         "Only people who stated industry and manager role": (with_industry, {}),
         "Same people, with industry and manager controls": (with_industry, {"controls": CONTROLS + ["industry_group", "people_manager"]}),
     }
     tables = []
-    for name, (data, kwargs) in variants.items():
-        present = set(data["survey_year"].unique())
-        usable = []
-        for years, available, reported in blocks:
-            kept = tuple(y for y in years if y in present)
-            if kept:
-                usable.append((kept, available, reported))
-        tables.append(survey_gaps(data, usable, **kwargs).assign(variant=name))
+    for name, (data, options) in variants.items():
+        present, more = set(data["survey_year"].unique()), options.pop("available", None)
+        usable = [(kept, more or available, reported) for years, available, reported in blocks
+                  if (kept := tuple(y for y in years if y in present))]
+        tables.append(survey_gaps(data, usable, **options).assign(variant=name))
     return pd.concat(tables, ignore_index=True)
 
 
-def main() -> None:
+# The work is split into independent tasks that run at the same time. Each opens its own read-only connection.
+
+def survey_task() -> pd.DataFrame:
     con = connect()
-    skills, blocks = selected_skills(con), skill_blocks(con)
-    data, everyone = survey_frame(con), survey_frame(con, data_roles_only=False)
-    start = time.time()
-
-    def note(text):
-        print(f"{text:46s} {time.time() - start:5.0f}s", flush=True)
-
+    skills, blocks, data = selected_skills(con), skill_blocks(con), survey_frame(con)
     save(pay_levels(data), "pay_levels")
     adjusted = survey_gaps(data, blocks)
     raw = raw_gaps(data, blocks)
@@ -346,38 +358,64 @@ def main() -> None:
     save(top_skill_differences(data, blocks, [("aws", "snowflake"), ("aws", "spark"), ("spark", "snowflake"), ("aws", "bigquery")]),
          "top_skill_differences")
     save(hidden_factor(data, blocks, ["aws", "spark", "snowflake", "bigquery", "kubernetes"]), "hidden_factor")
-    note("Adjusted survey gaps")
-
-    counts = data["country"].value_counts()
-    countries = [c for c in counts[counts >= MIN_COUNTRY].index if c != "Other countries"]
-    data["role_group"] = data["data_role"]
-    by_group, spread = pooled_gaps(data, blocks, countries, "role_group")
-    save(by_group, "skill_gaps_by_group")
-    save(spread, "between_group_spread")
-    save(single_country_gaps(data, blocks, countries), "skill_gaps_single_country")
+    save(single_country_gaps(data, blocks, large_countries(data)), "skill_gaps_single_country")
     save(single_role_gaps(data, blocks), "skill_gaps_single_role")
-    note("Pooled gaps, data roles")
-    save(data_role_interaction(everyone, blocks), "data_role_interaction")
-    note("All professionals with data-role interaction")
+    return adjusted
 
-    ads = ads_frame(con)
-    ad_skills = list(skills["skill_id"])
-    ad_table = ad_gaps(ads, ad_skills)
-    ad_raw = pd.concat([tidy(ols(ads, [s], [], cluster="company"), [s]) for s in ad_skills])
-    save(ad_table.merge(ad_raw[["skill_id", "gap", "low", "high"]].add_prefix("raw_").rename(columns={"raw_skill_id": "skill_id"})), "ad_skill_gaps")
+
+def robustness_task() -> None:
+    con = connect()
+    save(robustness(con, survey_frame(con), skill_blocks(con)), "robustness")
+
+
+def interaction_task() -> None:
+    con = connect()
+    save(data_role_interaction(survey_frame(con, data_roles_only=False), skill_blocks(con)), "data_role_interaction")
+
+
+def pooled_task(number: int) -> tuple[pd.DataFrame, dict]:
+    con = connect()
+    data, blocks = survey_frame(con), skill_blocks(con)
+    return pooled_gaps(data, blocks[number], large_countries(data))
+
+
+def ads_task() -> pd.DataFrame:
+    con = connect()
+    ads, skills = ads_frame(con), list(selected_skills(con)["skill_id"])
+    table = ad_gaps(ads, skills)
+    raw = pd.concat([tidy(ols(ads, [s], [], cluster="company"), [s]) for s in skills])
+    save(table.merge(raw[["skill_id", "gap", "low", "high"]].add_prefix("raw_").rename(columns={"raw_skill_id": "skill_id"})), "ad_skill_gaps")
+    once = ads.drop_duplicates(["company", "job_title", "pay_year"])
+    variants = {
+        "Main: US, yearly pay, employer figure": table,
+        "US; one ad per company, title and pay": ad_gaps(once, skills),
+        "US; hourly pay added at 2080 hours a year": ad_gaps(ads_frame(con, hourly=True), skills),
+        "US; ads compared within the same company": ad_gaps_within_company(ads, skills),
+        **{f"US; {role} ads only": ad_gaps(ads[ads["role"] == role], skills) for role in ROLES},
+        "All countries, country control": ad_gaps(ads_frame(con, us_only=False), skills, "country_fe"),
+    }
+    out = pd.concat([t.assign(variant=name) for name, t in variants.items()])
+    save(out[["variant", "skill_id", "gap", "low", "high", "users", "n"]], "ad_gap_variants")
+    return table
+
+
+def main() -> None:
+    start, con = time.time(), connect()
+    skills, blocks = selected_skills(con), skill_blocks(con)
+    with ProcessPoolExecutor(max_workers=4, initializer=threadpool_limits, initargs=(1,)) as pool:
+        pooled = [pool.submit(pooled_task, i) for i in range(len(blocks))]
+        survey, ads = pool.submit(survey_task), pool.submit(ads_task)
+        others = [pool.submit(interaction_task), pool.submit(robustness_task)]
+        adjusted, ad_table = survey.result(), ads.result()
+        for job in others:
+            job.result()
+        tables, spreads = zip(*(job.result() for job in pooled))
+    save(pd.concat(tables, ignore_index=True), "skill_gaps_by_group")
+    save(pd.DataFrame(spreads), "between_group_spread")
+    data = survey_frame(con)
     survey_us = survey_gaps(data[data["country"] == "United States"], blocks)
     save(compare_sources(adjusted, survey_us, ad_table, skills), "source_comparison")
-    more = pd.concat([
-        ad_table.assign(variant="Main: US, yearly pay, employer figure"),
-        ad_gaps(ads_frame(con, hourly=True), ad_skills).assign(variant="US; hourly pay added at 2080 hours a year"),
-        ad_gaps_within_company(ads, ad_skills).assign(variant="US; ads compared within the same company"),
-        *(ad_gaps(ads[ads["role"] == role], ad_skills).assign(variant=f"US; {role} ads only") for role in ("analyst", "scientist", "engineer")),
-        ad_gaps(ads_frame(con, us_only=False), ad_skills, "country_fe").assign(variant="All countries, country control"),
-    ])
-    save(more[["variant", "skill_id", "gap", "low", "high", "users", "n"]], "ad_gap_variants")
-    note("Job ads")
-    save(robustness(con, data, blocks), "robustness")
-    note("Robustness")
+    print(f"Models finished in {time.time() - start:.0f}s")
 
 
 if __name__ == "__main__":

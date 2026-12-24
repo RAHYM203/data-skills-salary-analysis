@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 
 from .config import MIN_COUNTRY_FE
+from .stats import design
 
 
 def selected_skills(con) -> pd.DataFrame:
@@ -15,10 +17,10 @@ def survey_frame(con, table: str = "clean.respondent", data_roles_only: bool = T
     """One row per respondent; one 0/1 column per skill (missing if not asked that year)."""
     where = "WHERE is_data_role" if data_roles_only else ""
     base = con.execute(f"""
-        SELECT r.*, b.other_tools FROM {table} r JOIN clean.respondent_breadth b USING (respondent_id) {where}
+        SELECT r.*, b.other_tools FROM {table} r JOIN clean.worker_breadth b USING (respondent_id) {where}
         ORDER BY respondent_id""").df()
     used = con.execute(f"""
-        SELECT s.respondent_id, s.skill_id FROM clean.respondent_skill s JOIN {table} r USING (respondent_id)
+        SELECT s.respondent_id, s.skill_id FROM clean.worker_skill s JOIN {table} r USING (respondent_id)
         JOIN clean.skill_selected USING (skill_id) {where}""").df()
     wide = pd.crosstab(used["respondent_id"], used["skill_id"]).clip(upper=1)
     base = base.join(wide, on="respondent_id")
@@ -31,6 +33,27 @@ def survey_frame(con, table: str = "clean.respondent", data_roles_only: bool = T
     base["country_fe"] = pool_small(base["country"], MIN_COUNTRY_FE, "Other countries")
     base["role_fe"] = pool_small(base["data_role"].fillna(base["role_raw"]), 50, "Small roles")
     return base
+
+
+def response_weights(con, skills: list[str]) -> pd.Series:
+    """Weights that undo who tends to state pay: 1 / probability that a data worker gave usable pay.
+
+    The probability comes from a logistic regression on everything else that is known about the person,
+    including the skills. The largest 1% of weights are capped.
+    """
+    people = con.execute("""
+        SELECT w.*, r.respondent_id IS NOT NULL AS usable
+        FROM stg.worker w LEFT JOIN clean.respondent r USING (respondent_id)
+        WHERE w.is_data_role AND w.answered_tools AND w.experience_years IS NOT NULL AND w.country IS NOT NULL
+        ORDER BY respondent_id""").df()
+    used = con.execute("SELECT s.* FROM clean.worker_skill s JOIN stg.worker w USING (respondent_id) WHERE w.is_data_role").df()
+    people = people.join(pd.crosstab(used["respondent_id"], used["skill_id"])[skills], on="respondent_id").fillna({s: 0 for s in skills})
+    people["country"] = pool_small(people["country"], 30, "Other countries")
+    x = design(people, skills, ["country", "survey_year", "experience_band", "data_role", "education", "company_size",
+                                "work_setting", "employment_type"])
+    chance = sm.GLM(people["usable"].astype(float), x, family=sm.families.Binomial()).fit().fittedvalues
+    weights = pd.Series((1 / chance).to_numpy(), index=people["respondent_id"])[people["usable"].to_numpy()]
+    return weights.clip(upper=weights.quantile(0.99))
 
 
 def pool_small(column: pd.Series, minimum: int, label: str) -> pd.Series:

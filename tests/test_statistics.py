@@ -5,10 +5,10 @@ import pytest
 from statsmodels.stats.multitest import multipletests
 
 from skillpay.config import MIN_COUNTRY, MIN_ROLE_CELL, MIN_USERS
-from skillpay.forecast import HORIZON, baseline_spread, block_bootstrap, predict
+from skillpay.forecast import HORIZON, MODELS, baseline_spread, block_bootstrap, predict, published_model, summarise
 from skillpay.models import median_interval
 from skillpay.paths import RESULTS
-from skillpay.stats import PooledSlopes, holm, ols, tidy
+from skillpay.stats import PooledSlopes, holm, median_regression, ols, tidy
 
 
 @pytest.fixture(scope="module")
@@ -40,6 +40,42 @@ def test_pooling_pulls_small_groups_towards_the_overall_gap(simulated):
     assert se_small > se_all
 
 
+def test_pooling_uses_the_noise_of_each_group():
+    """Two equal-sized groups with different gaps: the overall gap leans to the one with less noise."""
+    rng = np.random.default_rng(3)
+    n = 3000
+    frame = pd.DataFrame({"country": np.repeat(["quiet", "noisy"], n), "a": rng.integers(0, 2, 2 * n).astype(float)})
+    noise = np.where(frame["country"] == "quiet", 0.2, 0.8)
+    frame["log_pay"] = 10 + 0.05 * frame["a"] + rng.normal(0, noise)
+    (gap,), (se,) = PooledSlopes(frame, ["a"], ["country"], [], ["country"], noise=noise).combinations([("a", {"country": "quiet"})])
+    _, (equal_se,) = PooledSlopes(frame, ["a"], ["country"], [], ["country"]).combinations([("a", {"country": "quiet"})])
+    assert abs(gap - 0.05) < 3 * se
+    assert se < 0.7 * equal_se
+
+
+def test_weights_and_median_regression(simulated):
+    twice = pd.concat([simulated, simulated[simulated["country"] == "big"]])
+    weighted = ols(simulated.assign(w=np.where(simulated["country"] == "big", 2.0, 1.0)), ["a"], ["country"], weights="w")
+    assert weighted.params["a"] == pytest.approx(ols(twice, ["a"], ["country"]).params["a"])
+    outlier = simulated.copy()
+    outlier.loc[outlier.index[outlier["a"] == 1][:20], "log_pay"] += 10
+    average, median = (fit(outlier, ["a"], ["country"]).params["a"] - fit(simulated, ["a"], ["country"]).params["a"]
+                       for fit in (ols, median_regression))
+    assert average > 0.08 and abs(median) < 0.02
+
+
+def test_model_choice_and_test_use_different_periods():
+    """A model that wins before 2025 and loses afterwards must not be published."""
+    rows = []
+    for origin in pd.date_range("2024-01-01", "2025-12-29", freq="14D"):
+        for name in MODELS:
+            error = 1.0 if name == "no change" else 0.5 if origin < pd.Timestamp("2025-01-01") and name == "recent trend" else 2.0
+            rows += [{"country": "XX", "origin": origin, "model": name, "horizon": h, "abs_error": error, "in80": True, "in95": True} for h in (1, 12)]
+    summary = summarise(pd.DataFrame(rows))
+    assert summary.set_index("model").loc["recent trend", "chosen"]
+    assert published_model(summary, "XX") == "no change"
+
+
 def test_holm_matches_statsmodels():
     p = pd.Series([0.001, 0.04, 0.03, 0.2, 0.0004])
     assert np.allclose(holm(p), multipletests(p, method="holm")[1])
@@ -53,7 +89,7 @@ def test_median_interval_covers_the_true_median():
 
 def test_forecast_models():
     line = np.log(100) + 0.01 * np.arange(200)
-    assert np.allclose(predict("last value", line), line[-1])
+    assert np.allclose(predict("no change", line), line[-1])
     assert np.allclose(predict("recent trend", line), line[-1] + 0.01 * np.arange(1, HORIZON + 1))
     assert np.allclose(baseline_spread(line, 0.95), 0.01 * np.arange(1, HORIZON + 1))
     low, high = block_bootstrap(np.full(60, -0.2), 12)

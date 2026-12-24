@@ -1,4 +1,4 @@
-"""Draw the charts in docs/img from results/."""
+"""Draw the charts in docs/img from results/, each once for light and once for dark mode."""
 from __future__ import annotations
 
 import matplotlib
@@ -7,311 +7,287 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import FancyBboxPatch
-from matplotlib.ticker import FuncFormatter
 
-from .paths import IMG, RESULTS, ROOT
+from .paths import FONTS, IMG
+from .results import read
 
-# Green: higher pay or the main estimate. Orchid: lower pay. Grey: no clear difference.
-GREEN, ORCHID, GREY, INK, MUTED, GRID = "#0a7d4f", "#c0399f", "#8e8e93", "#1d1d1f", "#6a6a6f", "#e5e5ea"
-PAGE = "#f5f5f7"
-TINT = {GREEN: "#b4dcc8", ORCHID: "#efc3e5", GREY: "#dcdce1"}
-PCT = FuncFormatter(lambda v, _: "0%" if abs(v) < 1e-9 else f"{v:+.0%}")
+# Violet: higher pay. Gold: lower pay, or lower demand. Grey: no clear difference. Pale violet: the raw gap.
+# docs/style.css uses the same colours.
+LIGHT = {"card": "#ffffff", "ink": "#1e1a33", "soft": "#5e5878", "line": "#e4e0f2", "raw": "#dcd6f7", "demand": "#6d6789",
+         "up": "#5b46d9", "down": "#c77700", "flat": "#8d89a0", "up_text": "#4d39c6", "down_text": "#965a00", "flat_text": "#5e5878"}
+DARK = {"card": "#1d1a2b", "ink": "#f3f1fb", "soft": "#b0aac8", "line": "#352f50", "raw": "#3a3363", "demand": "#9d97b8",
+        "up": "#8f7ff2", "down": "#c98516", "flat": "#8d89a0", "up_text": "#b3a7fa", "down_text": "#e8ab4c", "flat_text": "#b0aac8"}
+WIDTH = 760     # drawing units; about the width of an image in a README
 COUNTRY = {"US": "United States", "GB": "United Kingdom", "DE": "Germany", "CA": "Canada", "AU": "Australia"}
-for font in sorted((ROOT / "src" / "skillpay" / "fonts").glob("*.otf")):
-    font_manager.fontManager.addfont(font)
-plt.rcParams.update({"font.family": "Inter", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
-                     "xtick.color": MUTED, "ytick.color": INK, "text.color": INK, "axes.spines.top": False, "axes.spines.bottom": False,
-                     "axes.spines.right": False, "axes.spines.left": False, "axes.axisbelow": True, "axes.facecolor": "none", "svg.hashsalt": "skillpay"})
+
+REGULAR, BOLD = (FontProperties(fname=str(FONTS / f"Inter-{name}.ttf")) for name in ("Regular", "SemiBold"))
 
 
-def read(name: str) -> pd.DataFrame:
-    return pd.read_csv(RESULTS / f"{name}.csv")
+def pct(value: float) -> str:
+    whole = round(abs(value) * 100)
+    return "0%" if whole == 0 else f"{'+' if value > 0 else '\u2212'}{whole}%"
 
 
-def card(fig, bottom: float, top: float) -> None:
-    """Add a white rounded panel behind the plot. Heights are in inches."""
-    width = fig.get_size_inches()[0]
-    fig.add_artist(FancyBboxPatch((0.18, bottom), width - 0.36, top - bottom, boxstyle="round,pad=0,rounding_size=0.14",
-                                  transform=fig.dpi_scale_trans, facecolor="white", edgecolor="none", zorder=-1))
+def span(low: float, high: float) -> str:
+    return f"{pct(low)} to {pct(high)}"
 
 
-def finish(fig, name: str, title: str, subtitle: str, source: str, one_card: bool = True) -> None:
-    """Add the title and source line, placed in inches so they never overlap the plot."""
-    width, height = fig.get_size_inches()
-    left = 0.2 / width
-    lines = title.count("\n") + 1
-    if one_card:
-        boxes = [ax.get_tightbbox(fig.canvas.get_renderer()) for ax in fig.axes]
-        card(fig, min(b.y0 for b in boxes) / fig.dpi - 0.14, max(b.y1 for b in boxes) / fig.dpi + 0.14)
-    fig.text(left, 1 - 0.2 / height, title, fontsize=16, fontweight="semibold", va="top", linespacing=1.2)
-    fig.text(left, 1 - (0.3 + 0.29 * lines) / height, subtitle, fontsize=9.5, color=MUTED, va="top", linespacing=1.35)
-    fig.text(left, 0.14 / height, source, fontsize=7.8, color=MUTED, va="bottom", linespacing=1.35)
-    IMG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(IMG / f"{name}.png", dpi=170, facecolor=PAGE, metadata={"Software": None})
-    plt.close(fig)
+def tone(low: float, high: float) -> str:
+    return "up" if low > 0 else "down" if high < 0 else "flat"
 
 
-def canvas(width, height, top, bottom, left=0.25, right=0.97, **kwargs):
-    fig, axes = plt.subplots(figsize=(width, height), **kwargs)
-    fig.subplots_adjust(left=left, right=right, top=1 - top / height, bottom=bottom / height)
-    return fig, axes
+def short(label: str) -> str:
+    return label.replace("Apache ", "").replace("Microsoft ", "")
 
 
-def percent(value: float) -> str:
-    return f"{value:+.1%}" if abs(value) < 0.005 else f"{value:+.0%}"
+class Canvas:
+    """One axes over the whole picture, measured from the top left in units of 1/100 inch."""
+
+    def __init__(self, height: int, colours: dict, width: int = WIDTH):
+        self.colours = colours
+        self.figure = plt.figure(figsize=(width / 100, height / 100))
+        self.ax = self.figure.add_axes([0, 0, 1, 1], xlim=(0, width), ylim=(height, 0))
+        self.ax.axis("off")
+        self.ax.add_patch(FancyBboxPatch((1, 1), width - 2, height - 2, boxstyle="round,pad=0,rounding_size=20",
+                                         facecolor=colours["card"], edgecolor=colours["line"], lw=1))
+
+    def text(self, x, y, words, size=18, colour="ink", bold=False, align="left", anchor="baseline") -> None:
+        self.ax.text(x, y, words, fontproperties=BOLD if bold else REGULAR, fontsize=size * 0.72, color=self.colours[colour], ha=align,
+                     va=anchor, linespacing=1.12)
+
+    def bar(self, start, end, y, height, colour) -> None:
+        left, width = min(start, end), max(abs(end - start), 1.5)
+        self.ax.add_patch(FancyBboxPatch((left, y - height / 2), width, height, facecolor=self.colours[colour], edgecolor="none",
+                                         boxstyle=f"round,pad=0,rounding_size={min(4, width / 2)}"))
+
+    def line(self, x, y, colour="soft", width=1.0, **style) -> None:
+        self.ax.plot(x, y, color=self.colours[colour], lw=width, **style)
+
+    def whisker(self, low, high, y, half=5) -> None:
+        self.line([low, high], [y, y], "ink", 1.3)
+        for x in (low, high):
+            self.line([x, x], [y - half, y + half], "ink", 1.3)
+
+    def title(self, words: str) -> None:
+        self.text(28, 24, words, size=25, bold=True, anchor="top")
+
+    def key(self, y: int, items: list[tuple[str, str]], x: float = 28, gap: float = 22) -> None:
+        """Colour swatches with their meaning, on one line."""
+        for colour, words in items:
+            if colour == "range":
+                self.whisker(x, x + 24, y - 6)
+            else:
+                self.bar(x, x + 24, y - 6, 13, colour)
+            self.text(x + 32, y, words, size=16, colour="soft")
+            box = self.ax.texts[-1].get_window_extent(self.figure.canvas.get_renderer())
+            x = box.x1 / self.figure.dpi * 100 + gap
+
+    def save(self, name: str) -> None:
+        IMG.mkdir(parents=True, exist_ok=True)
+        self.figure.savefig(IMG / f"{name}.png", dpi=200, transparent=True, metadata={"Software": None})
+        plt.close(self.figure)
 
 
-def direction(low, high) -> np.ndarray:
-    """Colour of an estimate: grey when its interval includes zero."""
-    return np.where(np.asarray(low) > 0, GREEN, np.where(np.asarray(high) < 0, ORCHID, GREY))
+def pay_gap(colours: dict) -> Canvas:
+    """The main chart: raw gap behind, gap among similar people in front."""
+    d = read("survey_skill_gaps").set_index("skill_id")
+    c = Canvas(640, colours)
+    c.title("Most of the raw pay gap disappears\nwhen similar people are compared")
+    c.key(116, [("raw", "All users against all others"), ("up", "Similar people"), ("range", "Likely range")])
+    scale = lambda v: 196 + v * 530
+    c.text(582, 158, "Similar people", 15, "soft", align="right")
+    c.text(596, 158, "Likely range", 15, "soft")
+    y = 184
+    axis = lambda top, bottom: c.line([scale(0)] * 2, [top, bottom], "soft", 1.2)
+    for group in (["aws", "spark", "snowflake", "kubernetes", "bigquery", "databricks"], ["sql", "python", "r"]):
+        if y > 200:
+            axis(160, y - 20)
+            c.text(28, y + 8, "Asked for in many ads, but no higher pay", 16, "soft", bold=True)
+            y += 40
+        for skill in group:
+            r = d.loc[skill]
+            kind = tone(r["low"], r["high"])
+            c.text(28, y + 6, short(r["label"]), 19, bold=True)
+            c.bar(scale(0), scale(r["raw_gap"]), y, 30, "raw")
+            c.bar(scale(0), scale(r["gap"]), y, 18, kind)
+            c.whisker(scale(r["low"]), scale(r["high"]), y)
+            if r["raw_gap"] > r["high"]:
+                c.text(scale(r["raw_gap"]) + 8, y + 6, pct(r["raw_gap"]), 17, "soft")
+            c.text(582, y + 8, pct(r["gap"]), 23, f"{kind}_text", bold=True, align="right")
+            c.text(596, y + 6, span(r["low"], r["high"]), 17, "soft")
+            y += 43
+    axis(y - 3 * 43 - 22, y - 18)
+    c.text(scale(0), y + 2, "same pay", 15, "soft", align="center")
+    return c
 
 
-def estimates(ax, y, low, value, high, colours, height=0.42, size=50) -> None:
-    """Draw each 95% interval as a light band and its estimate as a dot. Set the axis limits first."""
-    colours = np.broadcast_to(colours, len(y))
-    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
-    box = ax.get_window_extent()
-    x_per_y = (x1 - x0) / box.width / (abs(y1 - y0) / box.height)  # makes the rounded ends circular
-    for at, lo, hi, colour in zip(y, low, high, colours):
-        radius = min(height / 2 * x_per_y, (hi - lo) / 2)
-        ax.add_patch(FancyBboxPatch((lo, at - height / 2), hi - lo, height, boxstyle=f"round,pad=0,rounding_size={radius}",
-                                    mutation_aspect=1 / x_per_y, facecolor=TINT[colour], edgecolor="none", zorder=2))
-    ax.scatter(value, y, s=size, color=colours, edgecolor="white", lw=1.2, zorder=4)
+def pay_gap_phone(colours: dict) -> Canvas:
+    """The main chart for narrow screens: the name and number of each skill sit above its bar."""
+    d = read("survey_skill_gaps").set_index("skill_id")
+    c = Canvas(720, colours, width=400)
+    c.text(20, 22, "Most of the raw pay gap\ndisappears when similar\npeople are compared", 25, bold=True, anchor="top")
+    c.key(146, [("raw", "All users against all others")], x=20)
+    c.key(170, [("up", "Similar people"), ("range", "Likely range")], x=20)
+    scale = lambda v: 82 + v * 550
+    for row, skill in enumerate(["aws", "spark", "snowflake", "kubernetes", "sql", "python", "r"]):
+        y, r = 208 + row * 70, d.loc[skill]
+        kind = tone(r["low"], r["high"])
+        c.text(20, y, short(r["label"]), 18, bold=True)
+        c.text(272, y, pct(r["gap"]), 21, f"{kind}_text", bold=True, align="right")
+        c.text(282, y, span(r["low"], r["high"]), 15, "soft")
+        c.bar(scale(0), scale(r["raw_gap"]), y + 25, 26, "raw")
+        c.bar(scale(0), scale(r["gap"]), y + 25, 15, kind)
+        c.whisker(scale(r["low"]), scale(r["high"]), y + 25)
+        c.line([scale(0)] * 2, [y + 9, y + 41], "soft", 1.2)
+        if r["raw_gap"] > r["high"]:
+            c.text(scale(r["raw_gap"]) + 7, y + 31, pct(r["raw_gap"]), 15, "soft")
+    c.text(scale(0), 688, "same pay", 14, "soft", align="center")
+    return c
 
 
-def raw_vs_adjusted() -> None:
-    d = read("survey_skill_gaps").sort_values("gap", ascending=False)
-    d["colour"] = direction(d["low"], d["high"])
-    fig, ax = canvas(9.2, 11.4, 2.1, 1.15, left=0.27, right=0.71)
-    ax.set_xlim(-0.25, 0.48)
-    ax.set_ylim(len(d) + 4.2, -0.6)
-    right = ax.get_yaxis_transform()
-    y = 0.0
-    for colour, name in ((GREEN, "Higher pay"), (GREY, "No clear difference"), (ORCHID, "Lower pay")):
-        group = d[d["colour"] == colour]
-        ax.text(-0.5, y, name, transform=right, fontsize=11.5, fontweight="semibold", va="center")
-        rows = y + 1.15 + np.arange(len(group))
-        edges = ax.transData.transform([(0, rows[-1] + 0.55), (0, rows[0] - 0.55)])[:, 1] / fig.dpi
-        card(fig, *edges)
-        ax.hlines(rows[1:] - 0.5, -0.5, 1.56, transform=right, color=GRID, lw=0.8, clip_on=False, zorder=0)
-        ax.vlines(0, rows[0] - 0.5, rows[-1] + 0.5, color=MUTED, lw=1, zorder=1)
-        ax.hlines(rows, group["raw_gap"], group["gap"], color=GREY, lw=1.1, zorder=3)
-        ax.scatter(group["raw_gap"], rows, s=36, marker="D", facecolor="white", edgecolor=INK, lw=1.3, zorder=3)
-        estimates(ax, rows, group["low"], group["gap"], group["high"], colour)
-        for i, skill in zip(rows, group.itertuples()):
-            ax.text(-0.5, i, skill.label, transform=right, va="center")
-            ax.text(1.115, i, percent(skill.raw_gap), transform=right, va="center", ha="right", color=MUTED)
-            ax.text(1.28, i, percent(skill.gap), transform=right, va="center", ha="right", fontweight="semibold")
-            ax.text(1.31, i, f"{percent(skill.low)} to {percent(skill.high)}", transform=right, va="center", color=MUTED, fontsize=9)
-        y = rows[-1] + 1.3
-    for x, text, align in ((1.115, "Raw", "right"), (1.28, "Adjusted", "right"), (1.31, "95% interval", "left")):
-        ax.text(x, 0, text, transform=right, va="center", ha=align, fontsize=9, color=MUTED)
-    ax.set_yticks([])
-    ax.xaxis.set_major_formatter(PCT)
-    ax.tick_params(length=0)
-    ax.set_xlabel("Pay difference: people who use the skill compared with people who do not")
-    key = fig.add_axes([0.022, 1 - 1.86 / 11.4, 0.7, 0.3 / 11.4])
-    key.set(xlim=(0, 10), ylim=(-1, 1))
-    key.axis("off")
-    key.scatter(0.15, 0, s=36, marker="D", facecolor="white", edgecolor=INK, lw=1.3)
-    key.text(0.4, 0, "Raw difference", va="center")
-    estimates(key, [0], [2.9], [3.35], [3.8], GREEN, height=1.1)
-    key.text(4.0, 0, "After adjustment, with 95% interval", va="center")
-    finish(fig, "raw_vs_adjusted", "The largest raw pay gaps shrink sharply\nafter comparing similar people",
-           "Data analysts, data scientists and data engineers. Adjusted for country, year, experience, role, education,\n"
-           "company size, remote work, employment type, the other skills shown and the number of other tools listed.",
-           f"Stack Overflow Developer Survey 2023-2026, {d['n'].max():,} data professionals (3,412 for skills asked only in 2023-2024; 2,842 for Databricks).\n"
-           "Average differences between groups, not the effect of learning a skill. Pay in June 2026 US dollars.", one_card=False)
+def survey_vs_ads(colours: dict) -> Canvas:
+    d = read("source_comparison").set_index("skill_id")
+    skills = ["aws", "spark", "snowflake", "bigquery", "databricks", "python", "sql", "r"]
+    c = Canvas(560, colours)
+    c.title("US job ads mostly agree on the direction,\nbut show much smaller gaps")
+    c.key(116, [("up", "Higher pay"), ("down", "Lower pay"), ("flat", "Not clear"), ("range", "Likely range")])
+    panels = ((250, "survey", "What people say they earn"), (530, "ads", "What US employers offer"))
+    for zero, prefix, name in panels:
+        c.text(zero - 50, 160, name, 17, bold=True)
+        for row, skill in enumerate(skills):
+            y, r = 196 + row * 42, d.loc[skill]
+            gap, low, high = (r[f"{prefix}_{k}"] for k in ("gap", "low", "high"))
+            scale = lambda v: zero + v * 640
+            kind = tone(low, high)
+            c.bar(scale(0), scale(gap), y, 20, kind)
+            c.whisker(scale(low), scale(high), y)
+            c.text(zero + 178, y + 7, pct(gap), 19, f"{kind}_text", bold=True, align="right")
+            if prefix == "survey":
+                c.text(28, y + 6, short(r["label"]), 19, bold=True)
+        c.line([zero] * 2, [174, 512], "soft", 1.2)
+        c.text(zero, 532, "same pay", 15, "soft", align="center")
+    return c
 
 
-def survey_vs_ads() -> None:
-    d = read("source_comparison")
-    d = d[d["in_survey"]].sort_values("survey_gap").reset_index(drop=True)
-    fig, axes = canvas(9.2, 8.8, 1.9, 1.5, ncols=2, sharey=True, left=0.26, right=0.95)
-    y = np.arange(len(d))
-    confirmed = d["verdict"].str.startswith("confirmed")
-    colours = d["verdict"].map({"confirmed higher": GREEN, "confirmed lower": ORCHID}).fillna(GREY)
-    for ax, prefix, name in ((axes[0], "survey", "Survey: what people say they earn"), (axes[1], "ads", "Job ads: what US employers offer")):
-        ax.set(xlim=(-0.13, 0.165), ylim=(-0.7, len(d) - 0.3))
-        estimates(ax, y, d[f"{prefix}_low"], d[f"{prefix}_gap"], d[f"{prefix}_high"], colours)
-        ax.axvline(0, color=MUTED, lw=1)
-        ax.set_title(name, fontsize=10, loc="left", color=INK)
-        ax.xaxis.set_major_formatter(PCT)
-        ax.grid(axis="x", color=GRID, lw=0.8)
-        ax.tick_params(length=0)
-        ax.set_xlabel("Adjusted pay difference, 95% interval")
-    axes[0].set_yticks(y, d["label"])
-    for tick, on in zip(axes[0].get_yticklabels(), confirmed):
-        tick.set_fontweight("semibold" if on else "normal")
-    handles = [axes[0].scatter([], [], s=50, color=c, label=t) for c, t in ((GREEN, "Higher pay in both"), (ORCHID, "Lower pay in both"), (GREY, "Not confirmed"))]
-    axes[1].legend(handles=handles, loc="upper center", bbox_to_anchor=(-0.05, -0.075), ncol=3, frameon=False, fontsize=9)
-    up = d[d["verdict"] == "confirmed higher"].sort_values("survey_gap", ascending=False)["label"].tolist()
-    finish(fig, "survey_vs_ads", f"{', '.join(up[:-1])} and {up[-1]} go with higher pay\nin both sources, but the gap in job ads is much smaller",
-           "The same 22 skills in two independent sources. Bold: confirmed, so both sources agree and both intervals exclude zero.\n"
-           "Pay in ads outside the US is mostly a website's estimate, so only US ads with an employer's figure are used.",
-           f"Survey: {int(d['survey_n'].max()):,} data professionals worldwide, 2023-2026. Ads: {int(d['ads_n'].max()):,} US data-job ads with yearly pay, 2023.\n"
-           "The two sources measure different things (total pay of people in post; advertised pay) and are never averaged.")
+def demand_and_pay(colours: dict) -> Canvas:
+    d = read("decision_guide").set_index("skill_id")
+    skills = ["sql", "python", "aws", "spark", "r", "azure", "excel", "tableau", "snowflake"]
+    c = Canvas(560, colours)
+    c.title("The skills in most job ads are not\nthe ones that go with higher pay")
+    c.text(150, 122, "Share of data-job ads", 17, bold=True)
+    c.text(478, 122, "Pay gap, similar people", 17, bold=True)
+    for row, skill in enumerate(skills):
+        y, r = 156 + row * 41, d.loc[skill]
+        c.text(28, y + 6, short(r["label"]), 19, bold=True)
+        end = 150 + r["demand_share"] * 330
+        c.bar(150, end, y, 22, "demand")
+        c.text(end + 9, y + 7, f"{r['demand_share']:.0%}", 19)
+        if pd.isna(r["gap"]):
+            c.text(478, y + 6, "not in the survey", 17, "soft")
+            continue
+        kind, scale = tone(r["low"], r["high"]), lambda v: 552 + v * 640
+        c.bar(scale(0), scale(r["gap"]), y, 20, kind)
+        c.whisker(scale(r["low"]), scale(r["high"]), y)
+        c.text(732, y + 7, pct(r["gap"]), 19, f"{kind}_text", bold=True, align="right")
+    for bottom, top in ((134, 384), (462, 506)):       # the line stops where there is nothing to compare
+        c.line([552] * 2, [bottom, top], "soft", 1.2)
+    c.text(552, 526, "same pay", 15, "soft", align="center")
+    return c
 
 
-def pay_vs_demand() -> None:
-    d = read("decision_guide")
-    ads = int(read("demand_by_skill").query("country == 'All countries' and role == 'all'")["ads"].iloc[0])
-    d["x"], d["y"] = d["demand_share"], d["gap"]
-    d = d[d["y"].notna()]
-    fig, ax = canvas(8.6, 6.8, 1.7, 1.35, left=0.125, right=0.95)
-    high = d["decision"] == "Best supported for higher pay"
-    ax.axhline(0, color=MUTED, lw=1)
-    for m, colour, size, name in ((~high, GREY, 44, "Other skills"), (high, GREEN, 70, "Best supported for higher pay")):
-        ax.vlines(d.loc[m, "x"], d.loc[m, "low"], d.loc[m, "high"], color=TINT[colour], lw=4, capstyle="butt")
-        ax.scatter(d.loc[m, "x"], d.loc[m, "y"], color=colour, s=size, zorder=3, label=name, edgecolor="white", lw=1)
-    offsets = {"aws": (8, 6), "spark": (12, -12), "snowflake": (8, 4), "sql": (9, -3), "python": (-9, -3), "azure": (8, 4), "r": (8, -4),
-               "java": (8, 4), "bigquery": (-4, 34), "kubernetes": (3, 62), "databricks": (8, -4), "mysql": (6, -12), "hadoop": (8, 2)}
-    for r in d.itertuples():
-        if r.skill_id in offsets:
-            dx, dy = offsets[r.skill_id]
-            ax.annotate(r.label, (r.x, r.y), xytext=(dx, dy), textcoords="offset points", fontsize=9,
-                        arrowprops={"arrowstyle": "-", "color": MUTED, "lw": 0.7, "shrinkB": 3} if abs(dy) > 30 else None,
-                        ha="left" if dx > 0 else "right", color=INK, fontweight="semibold" if r.decision == "Best supported for higher pay" else "normal")
-    ax.set_xlim(-0.012, 0.66)
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0%}"))
-    ax.yaxis.set_major_formatter(PCT)
-    ax.grid(color=GRID, lw=0.8)
-    ax.tick_params(length=0)
-    ax.set_xlabel("Share of data-job ads that ask for the skill, 2023")
-    ax.set_ylabel("Adjusted pay difference in the survey")
-    ax.legend(loc="upper right", frameon=False)
-    finish(fig, "pay_vs_demand", "SQL and Python are requested most,\nbut survey pay is higher with AWS, Spark and Snowflake",
-           "Similar people compared. Bands are 95% intervals.\n"
-           "In US job ads, which are not shown here, Python also goes with higher pay.",
-           f"Survey 2023-2026 ({int(d['n'].max()):,} data professionals) and {ads:,} data-job ads worldwide that list skills, 2023.\n"
-           "Excel, Power BI and Tableau are not in the survey and are therefore not shown.")
+def aws_by_country(colours: dict) -> Canvas:
+    d = read("skill_gaps_by_group").query("skill_id == 'aws' and role == 'all' and experience == 'all' and country != 'all'")
+    alone = read("skill_gaps_single_country").query("skill_id == 'aws'").set_index("country")
+    c = Canvas(690, colours)
+    c.title("The AWS gap looks similar in 12 countries,\nbut only three can show it on their own data")
+    c.text(214, 122, "Pay gap, similar people", 16, "soft")
+    c.text(606, 122, "Alone?", 16, "soft")
+    c.text(732, 122, "People", 16, "soft", align="right")
+    scale = lambda v: 214 + v * 1050
+    for row, r in enumerate(d.sort_values("country_n", ascending=False).itertuples()):
+        y, own = 154 + row * 42, alone.loc[r.country]
+        c.text(28, y + 6, r.country, 18, bold=True)
+        c.bar(scale(0), scale(r.gap), y, 20, "up")
+        c.whisker(scale(r.low), scale(r.high), y)
+        c.text(584, y + 7, pct(r.gap), 21, "up_text", bold=True, align="right")
+        answer = "no" if own["low"] <= 0 else "yes" if own["p_holm_countries"] < 0.05 else "weakly"
+        c.text(606, y + 6, answer, 18, "soft" if answer == "no" else "ink", bold=answer != "no")
+        c.text(732, y + 6, f"{r.country_n:,}", 15, "soft", align="right")
+    c.line([scale(0)] * 2, [134, 634], "soft", 1.2)
+    c.text(scale(0), 656, "same pay", 15, "soft", align="center")
+    return c
 
 
-def countries() -> None:
-    pooled = read("skill_gaps_by_group").query("skill_id == 'aws' and role == 'all' and experience == 'all' and enough")
-    single = read("skill_gaps_single_country").query("skill_id == 'aws'").set_index("country")
-    d = pooled[pooled["country"] != "all"].sort_values("country_n").reset_index(drop=True)
-    overall = pooled[pooled["country"] == "all"].iloc[0]
-    fig, ax = canvas(8.6, 7.3, 1.95, 1.5, left=0.29, right=0.95)
-    y = np.arange(len(d))
-    own = single.loc[d["country"]]
-    ax.set(xlim=(-0.3, 0.7), ylim=(-0.6, len(d) - 0.4))
-    ax.axvline(0, color=MUTED, lw=1)
-    ax.axvline(overall["gap"], color=MUTED, lw=1.2, ls=(0, (4, 3)))
-    ax.hlines(y - 0.2, own["low"], own["high"], color=GREY, lw=1.4)
-    ax.scatter(own["gap"], y - 0.2, s=32, marker="D", facecolor="white", edgecolor=INK, lw=1.3, zorder=3, label="This country's data alone")
-    estimates(ax, y + 0.17, d["low"], d["gap"], d["high"], GREEN, height=0.34)
-    ax.scatter([], [], s=50, color=GREEN, label="Sharing information between countries")
-    ax.set_yticks(y, [f"{c}  (n = {n:,})" for c, n in zip(d["country"], d["country_n"])])
-    ax.xaxis.set_major_formatter(PCT)
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.tick_params(length=0)
-    ax.set_xlabel("Adjusted pay difference for AWS users, 95% interval")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.36, -0.11), ncol=2, frameon=False)
-    alone = own[own["low"] > 0].sort_values("p").index.tolist()
-    finish(fig, "aws_by_country", "Only three countries show the AWS difference\non their own data; the rest lean on shared data",
-           f"On its own data, the interval is above zero in: {', '.join(alone)} \n(only the first after correcting for testing 12 countries).\n"
-           "Green estimates lean on other countries, so they are similar. Dashed line: all countries.",
-           "Stack Overflow Developer Survey 2023-2026, data professionals. Countries with at least 100 respondents.")
+def demand_trend(colours: dict) -> Canvas:
+    weekly, trend, future = read("demand_index_weekly"), read("demand_trend").set_index("country"), read("forecast")
+    weekly = weekly[(weekly["sector"] == "Data & Analytics") & (weekly["week_start"] >= "2023-01-01")]
+    day = lambda column: pd.to_datetime(column).map(pd.Timestamp.toordinal).to_numpy()
+    first, last = day(weekly["week_start"]).min(), day(future["week_start"]).max()
+    c = Canvas(660, colours)
+    c.title("Fewer data jobs are advertised than a year ago,\nexcept in the United States")
+    for i, code in enumerate(["US", "GB", "DE", "CA", "AU"]):
+        left, top = 28 + (i % 2) * 362, 150 + (i // 2) * 172
+        t, h, f = trend.loc[code], weekly[weekly["country"] == code], future[future["country"] == code]
+        kind = "flat" if t["direction_past_year"] == "about the same" else "down"
+        c.text(left, top - 22, COUNTRY[code], 19, bold=True)
+        c.text(left + 342, top - 22, f"{pct(t['change_52w'])} in a year", 18, f"{kind}_text", bold=True, align="right")
+        x = lambda d: left + 34 + (day(d) - first) / (last - first) * 300
+        y = lambda v: top + 104 - np.asarray(v) / 200 * 104
+        for level in (0, 100, 200):
+            c.line([left + 34, left + 342], [y(level)] * 2, "line", 1)
+            c.text(left + 26, float(y(level)) + 5, str(level), 14, "soft", align="right")
+        c.ax.fill_between(x(f["week_start"]), y(f["low95"]), y(f["high95"]), color=colours[kind], alpha=0.28, lw=0)
+        c.line(x(h["week_start"]), y(h["index_value"]), kind, 2)
+        for year in (2023, 2024, 2025, 2026):
+            c.text(float(left + 34 + (pd.Timestamp(year, 1, 1).toordinal() - first) / (last - first) * 300), top + 124, str(year), 14, "soft")
+    c.text(424, 494, "100 is the level of February 2020", 16, "soft")
+    c.text(424, 520, "Line: job ads each week", 16, "soft")
+    c.text(424, 546, "Shaded end: likely range of the", 16, "soft")
+    c.text(424, 568, "next 12 weeks", 16, "soft")
+    return c
 
 
-def pay_levels() -> None:
-    d = read("pay_levels").query("role == 'all' and experience == 'all' and country != 'all' and n >= 100")
-    d = d.sort_values("median_usd").reset_index(drop=True)
-    fig, ax = canvas(8.6, 6.9, 1.2, 1.6, left=0.29, right=0.95)
-    y = np.arange(len(d))
-    ax.barh(y + 0.2, d["median_usd"], height=0.36, color=GREEN, label="US dollars at market exchange rates")
-    ax.barh(y - 0.2, d["median_ppp"], height=0.36, color=TINT[GREEN], label="What it buys (purchasing power, US prices)")
-    for side, unit in ((0.2, "usd"), (-0.2, "ppp")):
-        ax.hlines(y + side, d[f"low_{unit}"], d[f"high_{unit}"], color=INK, lw=1.1)
-    ax.set_yticks(y, [f"{c}  (n = {n:,})" for c, n in zip(d["country"], d["n"])])
-    ax.set_xlim(0, 175000)
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.tick_params(length=0)
-    ax.set_xlabel("Median yearly pay before tax, June 2026 dollars; black line: 95% interval")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.36, -0.11), ncol=2, frameon=False)
-    finish(fig, "pay_levels", "Purchasing power narrows the pay gap between countries",
-           "Median pay of employees: data analysts, data scientists and data engineers.",
-           "Stack Overflow Developer Survey 2023-2026; World Bank PPP (household consumption) and consumer prices.\n"
-           "Medians mix roles and experience levels, which differ between countries.")
+def robustness(colours: dict) -> Canvas:
+    checks, matched = read("robustness"), read("matched_gap").set_index("skill_id")
+    rows = [("Main result", "Main result"), ("Median instead of average", "Median, not average"),
+            ("Weighted by how likely people are to state pay", "Corrected for hidden pay"), ("Full-time employees only", "Full-time staff only"),
+            ("United States excluded", "Without the US"), ("2023 and 2024", "2023 and 2024 only"), ("2025 and 2026", "2025 and 2026 only"),
+            ("Same people, with industry and manager controls", "Industry, manager added"), (None, "Matched groups, no model")]
+    c = Canvas(600, colours)
+    c.title("The gap stays clear in all of these checks,\nbut its size moves between 7% and 16%")
+    for column, (skill, name) in enumerate((("aws", "AWS"), ("spark", "Spark"), ("snowflake", "Snowflake"))):
+        zero = 272 + column * 162
+        c.text(zero, 124, name, 18, bold=True)
+        for i, (variant, words) in enumerate(rows):
+            y = 156 + i * 43
+            if column == 0:
+                c.text(28, y + 6, words, 17, bold=variant == "Main result")
+            r = matched.loc[skill] if variant is None else None
+            if variant:
+                found = checks[(checks["variant"] == variant) & (checks["skill_id"] == skill)]
+                if found.empty:
+                    c.text(zero + 8, y + 6, "not asked", 15, "soft")
+                    continue
+                r = found.iloc[0]
+            scale, kind = (lambda v: zero + v * 440), tone(r["low"], r["high"])
+            c.bar(scale(0), scale(r["gap"]), y, 20, kind)
+            c.whisker(scale(r["low"]), scale(r["high"]), y)
+            c.text(zero + 144, y + 6, pct(r["gap"]), 17, f"{kind}_text", bold=True, align="right")
+        c.line([zero] * 2, [134, 528], "soft", 1.2)
+        c.text(zero, 552, "same pay", 14, "soft", align="center")
+    return c
 
 
-def forecast() -> None:
-    history, future = read("demand_index_weekly"), read("forecast")
-    trend = read("demand_trend").set_index("country")
-    history = history[history["sector"] == "Data & Analytics"]
-    fig, axes = canvas(9.6, 6.9, 2.2, 0.95, left=0.075, right=0.965, nrows=2, ncols=3, sharey=True)
-    fig.subplots_adjust(hspace=0.42, wspace=0.08)
-    names = {"last value": "last value (baseline)", "recent trend": "recent trend", "damped smoothing": "damped trend"}
-    for ax, code in zip(axes.flat, ["US", "GB", "DE", "CA", "AU"]):
-        h, f = history[history["country"] == code], future[future["country"] == code]
-        hd, fd = pd.to_datetime(h["week_start"]), pd.to_datetime(f["week_start"])
-        recent = hd >= "2023-01-01"
-        ax.axhline(100, color=MUTED, lw=0.8, ls=(0, (3, 3)))
-        ax.plot(hd[recent], h.loc[recent, "index_value"], color=INK, lw=1.6)
-        ax.fill_between(fd, f["low95"], f["high95"], color=GREEN, alpha=0.18, lw=0)
-        ax.fill_between(fd, f["low80"], f["high80"], color=GREEN, alpha=0.32, lw=0)
-        ax.plot(fd, f["forecast"], color=GREEN, lw=2)
-        t = trend.loc[code]
-        ax.set_title(f"{COUNTRY[code]}: {t['change_52w']:+.0%} in a year", fontsize=10, loc="left", fontweight="semibold")
-        ax.text(0.985, 0.95, f"Forecast: {names[t['published_model']]}", transform=ax.transAxes, fontsize=8, color=MUTED, ha="right", va="top")
-        ax.set_ylim(0, 190)
-        ax.set_xticks(pd.to_datetime(["2023-01-01", "2024-01-01", "2025-01-01", "2026-01-01", "2027-01-01"]), ["2023", "2024", "2025", "2026", "2027"])
-        ax.grid(axis="y", color=GRID, lw=0.8)
-        ax.tick_params(length=0)
-    key = axes.flat[5]
-    key.axis("off")
-    key.text(0.05, 0.98, "Reading the charts", fontweight="semibold", va="top", transform=key.transAxes)
-    key.text(0.05, 0.84, "100 = level of 1 February 2020\nBlack: weekly index\nGreen line: 12-week forecast\nGreen bands: 80% and 95% ranges\n"
-             "An index, not a number of jobs, so\ncountries' levels cannot be compared.", va="top", fontsize=9, color=MUTED,
-             linespacing=1.45, transform=key.transAxes)
-    falling = [COUNTRY[c] for c in ("DE", "GB", "CA", "US", "AU") if trend.loc[c, "direction_past_year"] == "lower"]
-    slightly = [COUNTRY[c] for c in ("DE", "GB", "CA", "US", "AU") if trend.loc[c, "direction_past_year"] == "slightly lower"]
-    flat = [COUNTRY[c] for c in ("DE", "GB", "CA", "US", "AU") if not trend.loc[c, "direction_past_year"].endswith("lower")]
-    finish(fig, "demand_forecast", f"Fewer data and analytics jobs are advertised than a year ago in {' and '.join(falling)},\nslightly fewer in {' and '.join(slightly)}",
-           f"About the same: {', '.join(flat)}. Average of the last four weeks against a year earlier.\n"
-           "Indeed job-postings index for the occupation group \"Data & Analytics\". The index covers an occupation, not single skills.\n"
-           "A model replaces the last-value baseline only where it clearly beat it, also in the last year.",
-           "Indeed Hiring Lab Job Postings Index, seasonally adjusted, weekly averages to the week of 23 November 2026. CC BY 4.0.")
-
-
-def robustness() -> None:
-    d = read("robustness")
-    skills = [("aws", "AWS"), ("spark", "Apache Spark"), ("snowflake", "Snowflake"), ("bigquery", "BigQuery"), ("r", "R")]
-    order = list(dict.fromkeys(d["variant"]))
-    fig, axes = canvas(11.6, 5.9, 1.4, 1.15, left=0.385, right=0.965, ncols=len(skills), sharey=True)
-    fig.subplots_adjust(wspace=0.1)
-    y = np.arange(len(order))[::-1]
-    for ax, (skill, label) in zip(axes, skills):
-        part = d[d["skill_id"] == skill].set_index("variant").reindex(order)
-        ax.axvline(0, color=MUTED, lw=1)
-        ax.set(xlim=(-0.28, 0.3), ylim=(-0.7, len(order) - 0.3))
-        for i, name in enumerate(order):
-            row = part.loc[name]
-            if pd.isna(row["gap"]):
-                ax.text(0, y[i], "not asked", fontsize=8, color=MUTED, ha="center", va="center", bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-                continue
-            estimates(ax, y[i:i + 1], [row["low"]], [row["gap"]], [row["high"]], direction([row["low"]], [row["high"]]), size=38)
-        ax.set_title(label, fontsize=10, loc="left", fontweight="semibold")
-        ax.set_xticks([-0.2, 0, 0.2])
-        ax.xaxis.set_major_formatter(PCT)
-        ax.grid(axis="x", color=GRID, lw=0.8)
-        ax.tick_params(length=0)
-    sizes = d.groupby("variant")["n"].max()
-    axes[0].set_yticks(y, [f"{v} (n = {sizes[v]:,})" for v in order], fontsize=8.5)
-    fig.text(0.68, 0.62 / 5.9, "Adjusted pay difference, 95% interval; grey when the interval includes zero", ha="center", fontsize=9, color=MUTED)
-    finish(fig, "robustness", "AWS stays positive in every check and in every survey year alone",
-           "The main survey result repeated with other outlier rules, periods and groups of people.",
-           "Stack Overflow Developer Survey, data professionals.")
+CHARTS = (pay_gap, pay_gap_phone, survey_vs_ads, demand_and_pay, aws_by_country, demand_trend, robustness)
 
 
 def main() -> None:
-    for draw in (raw_vs_adjusted, survey_vs_ads, pay_vs_demand, countries, pay_levels, forecast, robustness):
-        draw()
-    print(f"7 charts written to {IMG}")
+    for draw in CHARTS:
+        draw(LIGHT).save(draw.__name__)
+        draw(DARK).save(f"{draw.__name__}_dark")
+    print(f"{len(CHARTS)} charts written to {IMG}, light and dark")
 
 
 if __name__ == "__main__":

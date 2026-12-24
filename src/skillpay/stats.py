@@ -24,21 +24,27 @@ def percent(log_gap):
     return np.exp(log_gap) - 1
 
 
-def ols(frame: pd.DataFrame, numeric: list[str], categorical: list[str], cluster: str | None = None):
-    x = design(frame, numeric, categorical)
-    model = sm.OLS(frame["log_pay"].to_numpy(), x)
+def ols(frame: pd.DataFrame, numeric: list[str], categorical: list[str], cluster: str | None = None, weights: str | None = None):
+    x, y = design(frame, numeric, categorical), frame["log_pay"].to_numpy()
     if cluster:
-        return model.fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(frame[cluster])[0]})
+        return sm.OLS(y, x).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(frame[cluster])[0]})
+    if weights:
+        root = np.sqrt(frame[weights].to_numpy(float))
+        x, y = x.mul(root, axis=0), y * root
     # Someone alone in a category has leverage 1, which makes HC3 divide by zero. Dropping that row
     # does not change the coefficients.
-    values, y = x, frame["log_pay"].to_numpy()
     while True:
-        q, _ = np.linalg.qr(values.to_numpy())
+        q, _ = np.linalg.qr(x.to_numpy())
         keep = (q ** 2).sum(axis=1) < 1 - 1e-8
         if keep.all():
-            return sm.OLS(y, values).fit(cov_type="HC3")
-        values, y = values[keep], y[keep]
-        values = values.loc[:, (values != 0).any()]
+            return sm.OLS(y, x).fit(cov_type="HC3")
+        x, y = x[keep], y[keep]
+        x = x.loc[:, (x != 0).any()]
+
+
+def median_regression(frame: pd.DataFrame, numeric: list[str], categorical: list[str]):
+    """The same model for the median instead of the average, so extreme pay has little influence."""
+    return sm.QuantReg(frame["log_pay"].to_numpy(), design(frame, numeric, categorical)).fit(q=0.5, max_iter=5000)
 
 
 def tidy(fit, skills: list[str]) -> pd.DataFrame:
@@ -70,11 +76,14 @@ class PooledSlopes:
     skills). Groups with few people are pulled towards the overall gap; large groups keep their own
     estimate. The spreads are averaged over a grid, weighted by restricted likelihood, so their
     uncertainty is included in the intervals.
+
+    noise: relative size of the unexplained pay differences for each row. Rows from groups where pay
+    varies more count for less.
     """
 
     GRID = (0.0, 0.02, 0.04, 0.06, 0.09, 0.14)
 
-    def __init__(self, frame, skills, groupings, numeric, categorical, prior_scale=0.10):
+    def __init__(self, frame, skills, groupings, numeric, categorical, noise=None, prior_scale=0.10):
         self.skills, self.groupings = skills, groupings
         x = design(frame, numeric, categorical)
         fixed = np.column_stack([frame[skills].to_numpy(float), x.to_numpy(float)])
@@ -91,6 +100,9 @@ class PooledSlopes:
         y = frame["log_pay"].to_numpy(float)
         n, p, q = len(y), fixed.shape[1], random.shape[1]
         w = np.column_stack([fixed, random])
+        if noise is not None:
+            scale = 1 / np.asarray(noise, float)
+            w, y = w * scale[:, None], y * scale
         cross, wy, yy = w.T @ w, w.T @ y, y @ y
         self.p = p
         self.shares = {name: frame[name].value_counts(normalize=True) for name in groupings}

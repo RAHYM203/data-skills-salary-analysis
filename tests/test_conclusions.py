@@ -5,14 +5,7 @@ import pytest
 from skillpay.decide import LEARN, SOME, classify
 from skillpay.models import compare_sources
 from skillpay.paths import DOCS, RESULTS
-
-
-def read(name):
-    return pd.read_csv(RESULTS / f"{name}.csv")
-
-
-def clear(frame):
-    return frame[(frame["low"] > 0) | (frame["high"] < 0)]
+from skillpay.results import read
 
 
 def test_aws_spark_snowflake_are_best_supported_and_cannot_be_ranked():
@@ -26,7 +19,7 @@ def test_aws_holds_in_12_countries_and_alone_only_in_three():
     g = read("skill_gaps_by_group")
     g = g[(g["skill_id"] == "aws") & (g["role"] == "all") & (g["experience"] == "all") & (g["country"] != "all")]
     assert len(g) == 12 and (g["low"] > 0).all()
-    assert g.loc[g["gap"].idxmin(), "country"] == "Australia" and g.loc[g["gap"].idxmax(), "country"] == "Poland"
+    assert g.loc[g["gap"].idxmin(), "country"] == "Italy" and g.loc[g["gap"].idxmax(), "country"] == "Poland"
     alone = read("skill_gaps_single_country").query("skill_id == 'aws'")
     assert set(alone.loc[alone["low"] > 0, "country"]) == {"Germany", "United Kingdom", "United States"}
     assert set(alone.loc[alone["p_holm_countries"] < 0.05, "country"]) == {"United States"}
@@ -48,6 +41,8 @@ def test_which_ad_gaps_survive_stricter_checks():
     analyst = v[v["variant"].str.contains("analyst")].set_index("skill_id")
     assert (analyst.loc[["python", "sql", "tableau"], "low"] > 0).all() and analyst.loc["aws", "low"] < 0
     hourly = v[v["variant"].str.contains("hourly")].set_index("skill_id")
+    once = v[v["variant"].str.contains("one ad per company")].set_index("skill_id")
+    assert once.loc["aws", "low"] < 0 < once.loc[["spark", "snowflake", "bigquery"], "low"].min()
     assert hourly.loc["aws", "low"] < 0 and hourly.loc["bigquery", "low"] < 0 < hourly.loc["spark", "low"]
 
 
@@ -76,16 +71,37 @@ def test_which_robustness_checks_are_unclear():
     d["clear"] = (d["low"] > 0) | (d["high"] < 0)
     unclear = {s: set(d.loc[(d["skill_id"] == s) & ~d["clear"], "variant"]) for s in ("aws", "spark", "snowflake", "bigquery", "kubernetes", "r")}
     assert unclear["aws"] == set() and unclear["spark"] == set()
-    assert unclear["snowflake"] == {"2025 only", "Latest year only (2026)"}
-    assert unclear["bigquery"] == {"Full-time employees only", "2024 only", "Latest year only (2026)"}
-    assert unclear["kubernetes"] == {"Latest year only (2026)"}
-    assert unclear["r"] == {"2023 only", "Latest year only (2026)"}
+    assert unclear["snowflake"] == {"2025 only", "2026 only"}
+    assert unclear["bigquery"] == {"Full-time employees only", "2024 only", "2026 only"}
+    assert unclear["kubernetes"] == {"2026 only"}
+    assert unclear["r"] == {"2023 only", "2026 only"}
+
+
+def test_matched_groups_and_median_agree_on_the_direction():
+    matched = read("matched_gap").set_index("skill_id")
+    assert (matched.loc[["aws", "spark", "snowflake"], "low"] > 0.10).all() and matched.loc["r", "high"] < 0
+    checks = read("robustness")
+    for name in ("Median instead of average", "Weighted by how likely people are to state pay"):
+        row = checks[checks["variant"] == name].set_index("skill_id")
+        assert (row.loc[["aws", "spark", "snowflake"], "low"] > 0.03).all()
+
+
+def test_role_advice():
+    """Engineers and scientists show the AWS gap on their own answers. Only scientist ads confirm it."""
+    d = read("skill_gaps_single_role").set_index(["role", "skill_id"])
+    assert d.loc[("engineer", "aws"), "p_holm"] < 0.05 and d.loc[("engineer", "spark"), "p_holm"] < 0.05
+    assert d.loc[("scientist", "aws"), "p_holm"] < 0.05
+    v = read("ad_gap_variants").set_index(["variant", "skill_id"])
+    assert v.loc[("US; scientist ads only", "aws"), "low"] > 0 > v.loc[("US; engineer ads only", "spark"), "low"]
 
 
 def test_demand_direction_and_published_models():
     t = read("demand_trend").set_index("country")
     assert t["direction_past_year"].to_dict() == {"AU": "lower", "CA": "slightly lower", "DE": "lower", "GB": "slightly lower", "US": "about the same"}
-    assert set(t.index[t["published_model"] != "last value"]) == {"DE"}
+    assert set(t["published_model"]) == {"no change"}
+    tests = read("forecast_backtest")
+    chosen = tests[tests["chosen"]].set_index("country")
+    assert (chosen["model"] == "recent trend").all() and (chosen["change_after"] > 0.10).all()
 
 
 def test_no_published_number_is_infinite():
@@ -102,8 +118,9 @@ def test_low_analyst_demand_in_four_countries():
 
 def test_dashboard_quotes_the_us_ads_range():
     main = read("ad_skill_gaps").set_index("skill_id")["gap"]
-    assert "about 2% to 3% for AWS, Spark and Snowflake" in (DOCS / "index.html").read_text(encoding="utf-8")
+    assert "US job ads show a smaller gap, about 2% to 3%" in (DOCS / "index.html").read_text(encoding="utf-8")
     assert {round(main[s] * 100) for s in ("aws", "spark", "snowflake")} == {2, 3}
+    assert {round(read("survey_skill_gaps").set_index("skill_id")["gap"][s] * 100) for s in ("aws", "spark", "snowflake")} == {10, 11}
 
 
 def source_row(**change):

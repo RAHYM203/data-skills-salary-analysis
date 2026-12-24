@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 STEPS = [
-    ["-m", "skillpay.download"], ["-m", "skillpay.build"], ["-m", "skillpay.profile"],
+    ["-m", "skillpay.download"], ["-m", "skillpay.build"],
     ["-m", "pytest", "-q", "tests/test_mapping.py", "tests/test_tables.py", "tests/test_conversion.py"],
     ["-m", "skillpay.models"], ["-m", "skillpay.forecast"], ["-m", "skillpay.decide"], ["-m", "skillpay.figures"],
     ["-m", "skillpay.render"], ["-m", "skillpay.dashboard"],

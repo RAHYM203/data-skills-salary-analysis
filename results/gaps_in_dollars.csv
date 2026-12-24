@@ -1,0 +1,4 @@
+skill_id,label,gap,ads_gap,us_median,survey_usd,ads_usd
+aws,AWS,0.099686,0.023179,1.552e+05,15471,3597.4
+snowflake,Snowflake,0.095531,0.019794,1.552e+05,14826,3072
+spark,Apache Spark,0.084703,0.032616,1.552e+05,13146,5062

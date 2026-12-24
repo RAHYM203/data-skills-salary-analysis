@@ -1,21 +1,36 @@
 # Data quality
 
+What the data can answer, what was wrong with it, and what I did about it. Counts come from [sql/10_audit.sql](../sql/10_audit.sql).
+
+## The five problems that mattered most
+
+| Problem | Size | What I did | Effect if ignored |
+| --- | --- | --- | --- |
+| US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States by their city or state | Sudan would look like a leading, well-paid data market |
+| Advertised pay outside the US is mostly calculated by one website, not offered by employers | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads from that site | A website's guesses would count as employers' offers |
+| Monthly pay entered as yearly pay | All roles: 1,027 answers in 2023, 423 in 2026 | Removed when pay is more than 8 times below the country median. Not multiplied by 12, because nobody can tell which are monthly | Tested: gaps stay clear with a factor of 4 or no rule |
+| Many people do not state pay | See the table below | Not filled in. Checked by giving more weight to people like those who stay silent | AWS moves from +10.8% to +11.6% |
+| Library question dropped in 2025 (Spark, pandas, PyTorch, scikit-learn, Hadoop) | No data for 2025-2026 | Modelled on 2023-2024 and labelled | Missing answers would look like "nobody uses Spark" |
+
+### How do I know the pay outside the US is calculated?
+
+It is my inference; the dataset does not say so. The ten most common values cover 54% of the site's yearly figures outside the US. The same amounts turn up everywhere: exactly 147,500 USD in 59 countries. Employers in India, Poland and Portugal do not offer identical dollar salaries.
+
 ## What the data can answer
 
-| Question | Can the data answer it? |
+| Question | Answer |
 | --- | --- |
-| Do people who use skill X earn more than similar people who do not? | Yes, for data roles worldwide, as an association among Stack Overflow respondents. |
-| Does this hold in my country? | Partly. 12 countries have at least 100 usable data-role answers. Most still need help from the other countries' data. |
-| Does it hold for my exact country, role and experience? | Only roughly. These cells hold a few to a few dozen people. |
-| Do employers advertise more pay for skill X? | Yes for the United States in 2023. Not elsewhere, because pay in ads outside the US is mostly not the employer's figure. |
-| Which skills do ads ask for? | Yes, for 2023, by role and country. |
-| Is demand for data roles rising or falling? | Yes for five countries, as an index. Not for a single skill, and not for Poland, India, France or others. |
-| Does learning a skill raise pay? | No. This needs data that follows the same people over time. |
-| Do Excel, Power BI, Tableau or Airflow go with higher pay across countries? | No. The survey does not ask about them. Only US ads mention them. |
+| Do people who use a skill earn more than similar people who do not? | Yes, as an association among Stack Overflow respondents in data roles |
+| Does it hold in my country? | Partly. 12 countries have at least 100 usable answers, and most still need help from the others |
+| Does it hold for my exact country, role and experience? | Only roughly. Such a group holds a few to a few dozen people |
+| Do employers offer more for a skill? | Only for the United States in 2023 |
+| Which skills do ads ask for? | Yes, by role and country, for 2023 |
+| Is demand for data jobs rising or falling? | Yes for five countries, as an index for the whole occupation |
+| Does learning a skill raise pay? | No. That needs data that follows the same people over time |
 
 ## Survey
 
-Data roles are a small part of the survey, and many people do not state pay. This is how many answers remain after each step:
+From all responses to usable data professionals:
 
 | Year | All responses | Data roles | Working | State pay | Pay 1k to 1m USD | Within a factor of 8 of country median | Usable (experience and tools known) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -34,9 +49,7 @@ Share of working respondents who do not state pay:
 | 2025 | 43% | 39% | 34% | 45% |
 | 2026 | 45% | 42% | 38% | 50% |
 
-By country the share among data roles runs from 24% in France to 55% in India ([full table](../results/audit_pay_missing_by_country.csv)).
-
-AWS users leave out their pay slightly less often than others:
+Among data roles this runs from 24% in France to 55% in India ([all countries](../results/audit_pay_missing_by_country.csv)). AWS users leave pay out a little less often than others:
 
 | Year | Data professionals who answered the tool questions | AWS users without pay | Others without pay |
 | --- | ---: | ---: | ---: |
@@ -45,35 +58,23 @@ AWS users leave out their pay slightly less often than others:
 | 2025 | 1,553 | 18% | 23% |
 | 2026 | 709 | 19% | 23% |
 
-| Problem | Size | Treatment | Could it change a conclusion? |
-| --- | --- | --- | --- |
-| Pay not stated | See table above | Left out, not filled in | Possibly. Who answers differs a little by skill (table above). Whether people hide pay because it is low or high cannot be tested. |
-| Pay under 1,000 or over 1,000,000 USD | 2026: 365 and 25 of 12,557 workers with pay, all roles | Removed | No, see robustness checks |
-| Pay more than 8 times below the country median, typical of monthly pay entered as yearly | 2023: 1,027; 2026: 423, all roles | Removed, not multiplied by 12, because there is no way to know which are monthly | No. A factor of 4, no country rule, and capping give the same picture |
-| Pay in a currency other than the country's | 50 data-role answers in 2023, 13 in 2026 | Kept. Stack Overflow's USD figure is used; for purchasing power it is turned into the country's own currency at the survey's rate | No |
-| Library question removed in 2025 (pandas, Spark, PyTorch, scikit-learn, Hadoop) | No data for 2025-2026 | Modelled on 2023-2024 only and labelled | Yes: whether these gaps still hold is unknown |
-| Databricks first asked in 2024 | 2024-2026 only | Modelled on those years | Smaller sample |
-| Experience question changed: "years coding professionally" dropped in 2025 | All years | Total work experience is used when stated, otherwise professional coding years | Little: among 2024 respondents who gave both, the median difference is zero |
-| Full-time and part-time no longer separated from 2025 | 2025-2026 | Employees who are not full-time students and report no paid work under 30 hours count as full-time | Little, see robustness checks |
-| "AI/ML engineer" became its own role in 2025 | 2025-2026 | Joined with data scientist, because the 2023-2024 option was "Data scientist or machine learning specialist" | No, tested by leaving them out |
-| Tool questions not reached by everyone in 2025-2026 | Difference between the last two columns of the first table | Left out: a blank is "unknown", not "does not use it" | Possibly, if people who stop early differ |
-| The same person may answer in several years; the survey is anonymous | Unknown | Answers are treated as independent; every year is also modelled alone | Intervals may be slightly too narrow. AWS is clear in each year alone |
-| Respondents are volunteers | All | Named as a limit everywhere | Yes, for pay levels; less for gaps between similar people |
+<details><summary>Smaller survey problems</summary>
+
+| Problem | Treatment | Could it change a conclusion? |
+| --- | --- | --- |
+| Pay under 1,000 or over 1,000,000 USD (2026: 365 and 25 of 12,557 workers with pay, all roles) | Removed | No, see the [checks](findings.md#does-it-depend-on-how-it-is-measured) |
+| Paid in another currency than the country's (50 data-role answers in 2023, 13 in 2026) | Kept, with Stack Overflow's dollar figure. For purchasing power it is turned into local currency at the survey's rate | No |
+| Databricks first asked in 2024 | Modelled on 2024-2026 | Smaller sample |
+| "Years coding professionally" dropped in 2025 | Total work experience where stated, otherwise professional coding years | Little: for 2024 respondents who gave both, the median difference is zero |
+| Full-time and part-time no longer separated from 2025 | Employees who are not full-time students and report no paid work under 30 hours count as full-time | Little |
+| "AI/ML engineer" became its own role in 2025 | Joined with data scientist, as in the 2023-2024 option | No, tested by leaving them out |
+| Some people stop before the tool questions in 2025-2026 | Left out: a blank is "unknown", not "does not use it" | Possibly, if people who stop early differ |
+| The same person may answer in several years | Cannot be detected. Each year is also modelled alone | Intervals may be slightly too narrow |
+| Exact copies of an answer in data roles | None found | No |
+
+</details>
 
 ## Job ads
-
-| Problem | Size | Treatment | Could it change a conclusion? |
-| --- | --- | --- | --- |
-| US ads filed under "Sudan". The country column copies the search location | 21,781 ads; their locations are US cities and states or remote | Moved to the United States | Yes: Sudan would look like a leading, high-paying data market |
-| Pay outside the US comes mostly from one site, Ai-Jobs.net | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads | Yes: it would present a website's estimates as employers' offers |
-| Few ads state pay | Only 12.3% of US ads and under 4% elsewhere (countries with 2,000 or more ads) | Pay analysis limited to the US | Yes: ads with pay are a selected group, led by states with pay-disclosure laws |
-| Repeated ads | 111,337 in data roles | One copy kept per company, title, place and skill list | Little |
-| No skills listed, all ads | 117,037 ads | Left out of skill shares | Little |
-| Remote ads without a clear place | 70,597 ads | Kept in worldwide figures, left out of country figures | Little |
-| US ads with an employer's yearly pay that list no skills | 13,903 of 15,234 remain | The rest are left out of the pay model, because an empty list may mean that no skill was recognised | Little |
-| Hourly pay | 10,662 ads | Left out; added at 2,080 hours a year as a check | Yes for the smaller gaps: AWS and BigQuery in ads are no longer clearly above zero, Spark is, see [ad_gap_variants.csv](../results/ad_gap_variants.csv) |
-
-Ai-Jobs.net figures are treated as estimates for this reason. Outside the US, the ten most common values cover 54% of its yearly pay figures, and the same amounts appear in many countries: exactly 147,500 USD is shown in 59 countries. Employers in India, Poland and Portugal do not offer identical dollar salaries. That the site calculates them is my inference; the dataset does not say so.
 
 | Country | Ads | Share with any pay | Yearly pay | of which from Ai-Jobs.net | of which other sites |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -90,20 +91,47 @@ Ai-Jobs.net figures are treated as estimates for this reason. Outside the US, th
 | Mexico | 15,139 | 0.8% | 111 | 99 | 12 |
 | Poland | 14,793 | 1.4% | 200 | 189 | 11 |
 
-## Demand index (Indeed)
+<details><summary>Smaller problems in the ads</summary>
+
+| Problem | Size | Treatment |
+| --- | --- | --- |
+| Few ads state pay | 12.3% of US ads, under 4% elsewhere (countries with 2,000 or more ads) | Pay analysis limited to the US. Ads with pay are a selected group, led by states with pay-disclosure laws |
+| Repeated ads | 111,337 in data roles | One copy kept per company, title, place and skill list |
+| No skills listed | 117,037 ads | Left out of skill shares and the pay model, because an empty list may mean that no skill was recognised |
+| No clear place, mostly remote | 70,597 ads | Kept in worldwide figures, left out of country figures |
+| Hourly pay | 10,662 ads | Left out, then added at 2,080 hours a year as a check. The AWS and BigQuery gaps are no longer clear, Spark and Snowflake are |
+
+</details>
+
+## Demand index
 
 | Check | Result |
 | --- | --- |
-| Gaps | None: every day from 1 February 2020 to 4 December 2026 is present in all series |
-| Coverage | "Data & Analytics" for US, GB, DE, CA and AU. France only has "Software Development", so France gets no data-role forecast |
-| Breaks | Largest weekly move: Australia 0.27 on the log scale, about a quarter, during 2020-2026; Germany 0.07 |
-| Revisions | Compared with the file published in December 2025, past values moved by 5.5 points on average in Australia, 3.9 in Canada and 0.5 in the US |
+| Gaps | None: every day from 1 February 2020 to 4 December 2026 is present |
+| Coverage | "Data & Analytics" for the US, UK, Germany, Canada and Australia. France only has "Software Development", so it gets no forecast |
+| Largest weekly move | Australia 0.27 on the log scale, about a quarter; Germany 0.07 |
+| Revisions | Against the file published a year earlier, past values moved by 5.5 points on average in Australia, 3.9 in Canada and 0.5 in the US, so backtests on today's file look slightly too good |
 
-Because of these revisions, backtests on today's revised file look slightly better than real-time forecasts would have been, most of all in Australia and Canada.
+## Prices and official statistics
 
-## Eurostat and World Bank
-
-- ICT specialists' share of online ads is labelled "statistics under development", its set of job sites changes, and ICT specialists are a much wider group than data professionals. It is shown as context only.
-- Official earnings are for "Professionals" in 2022, a broad group. Used only to check that country levels rank sensibly.
 - Purchasing-power factors end in 2025. For 2026 they are moved forward with monthly consumer prices. Australia, New Zealand, Serbia and Ukraine have no such prices, so their 2025 factor is kept.
-- 49 countries are mapped by name. Everyone else is kept as "Other countries" and has no purchasing-power figure.
+- 49 countries are mapped by name. Everyone else is kept as "Other countries" without a purchasing-power figure.
+- Survey pay ranks 16 European countries almost as official earnings do (rank correlation 0.94). The official figure is Eurostat's average for all "Professionals" in 2022, a much wider group.
+
+## Sources
+
+| Source | Size | Period | Licence |
+| --- | --- | --- | --- |
+| Stack Overflow Developer Survey 2023 | 89,184 survey answers | 2023 | ODbL 1.0 |
+| Stack Overflow Developer Survey 2024 | 65,437 survey answers | 2024 | ODbL 1.0 |
+| Stack Overflow Developer Survey 2025 | 49,191 survey answers | 2025 | ODbL 1.0 |
+| Stack Overflow Developer Survey 2026 | 30,903 survey answers | 2026 | ODbL 1.0 |
+| data_jobs, job ads collected by Luke Barousse | 785,741 job ads | 2023-01-01 to 2023-12-31 | Apache-2.0 |
+| Indeed Hiring Lab job postings index, December 2026 | 1,344,462 daily index values | 2020-02-01 to 2026-12-04 | CC BY 4.0 |
+| Indeed Hiring Lab, the same index one year earlier | 993,888 daily index values | 2020-02-01 to 2025-12-12 | CC BY 4.0 |
+| World Bank purchasing power parities | 685 yearly factors | 2022 to 2025 | CC BY 4.0 |
+| World Bank consumer prices | 5,526 monthly price index values | 2023M01 to 2026M08 | CC BY 4.0 |
+| Eurostat online job ads for ICT specialists | 8,885 quarterly values | 2019-Q4 to 2026-Q3 | CC BY 4.0 |
+| Eurostat Structure of Earnings Survey 2022 | 648 yearly earnings values | 2022 | CC BY 4.0 |
+
+Addresses, download dates and checksums are in [data/manifest.csv](../data/manifest.csv), licence terms in [DATA_LICENCES.md](../DATA_LICENCES.md). The older Indeed file is used only to measure revisions, the Eurostat job-ad share only as background in the dashboard.

@@ -37,8 +37,6 @@ INDEED_COUNTRIES = ["US", "GB", "DE", "CA", "AU", "FR"]
 PINNED = {
     **{f"survey_{y}.csv": (f"{SURVEY_BASE}/{y}/results.csv", ODBL) for y in (2023, 2024, 2025)},
     "survey_2026.csv": (f"{SURVEY_BASE}/2026/survey_results_public.csv", ODBL),
-    **{f"survey_schema_{y}.csv": (f"{SURVEY_BASE}/{y}/schema.csv", ODBL) for y in (2023, 2024, 2025)},
-    "survey_schema_2026.csv": (f"{SURVEY_BASE}/2026/survey_results_schema.csv", ODBL),
     "data_jobs.csv": (
         f"https://huggingface.co/datasets/lukebarousse/data_jobs/resolve/{JOBS_REVISION}/data_jobs.csv",
         "Apache-2.0",
@@ -61,7 +59,6 @@ API = {
     "worldbank_cpi_monthly.csv": (
         f"{WORLD_BANK}/CPTOTSAXN?source=15&format=json&date=2023M01:2026M11&per_page=20000", CCBY),
     "eurostat_oja1.csv": (f"{EUROSTAT}/isoc_sk_oja1/?format=SDMX-CSV", CCBY),
-    "eurostat_oja2.csv": (f"{EUROSTAT}/isoc_sk_oja2/?format=SDMX-CSV", CCBY),
     "eurostat_ses22_annual.csv": (f"{EUROSTAT}/earn_ses22_28/?format=SDMX-CSV", CCBY),
 }
 
@@ -115,9 +112,6 @@ def extract_api(name: str, content: requests.Response) -> list[list]:
     if name == "eurostat_ses22_annual.csv":
         keep = ["sex", "indic_se", "isco08", "age", "sizeclas", "unit", "geo", "TIME_PERIOD", "OBS_VALUE", "OBS_FLAG"]
         rows = [r for r in reader if r["sex"] == "T" and r["age"] == "TOTAL" and r["isco08"] in ("TOTAL", "OC2")]
-    elif name == "eurostat_oja2.csv":
-        keep = ["isco08", "unit", "geo", "TIME_PERIOD", "OBS_VALUE", "OBS_FLAG"]
-        rows = list(reader)
     else:
         keep = ["unit", "geo", "TIME_PERIOD", "OBS_VALUE", "OBS_FLAG"]
         rows = list(reader)

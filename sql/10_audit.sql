@@ -1,6 +1,22 @@
 -- Data quality checks, exported to results/audit_*.csv.
 CREATE SCHEMA IF NOT EXISTS audit;
 
+-- Every source with its size, period and licence.
+CREATE OR REPLACE TABLE audit.sources AS
+WITH survey AS (
+    SELECT survey_year AS position, 'Stack Overflow Developer Survey ' || survey_year AS source, 'survey answers' AS one_row_per,
+           count(*) AS rows, survey_year::VARCHAR AS first, survey_year::VARCHAR AS last, 'ODbL 1.0' AS licence
+    FROM stg.survey GROUP BY survey_year
+)
+FROM survey
+UNION ALL SELECT 3001, 'data_jobs, job ads collected by Luke Barousse', 'job ads', count(*), min(posted_at)::DATE::VARCHAR, max(posted_at)::DATE::VARCHAR, 'Apache-2.0' FROM stg.ads
+UNION ALL SELECT 3002, 'Indeed Hiring Lab job postings index, December 2026', 'daily index values', count(*), min(date), max(date), 'CC BY 4.0' FROM raw.indeed
+UNION ALL SELECT 3003, 'Indeed Hiring Lab, the same index one year earlier', 'daily index values', count(*), min(date), max(date), 'CC BY 4.0' FROM raw.indeed_2025
+UNION ALL SELECT 3004, 'World Bank purchasing power parities', 'yearly factors', count(*), min(period), max(period), 'CC BY 4.0' FROM raw.ppp
+UNION ALL SELECT 3005, 'World Bank consumer prices', 'monthly price index values', count(*), min(period), max(period), 'CC BY 4.0' FROM raw.cpi
+UNION ALL SELECT 3006, 'Eurostat online job ads for ICT specialists', 'quarterly values', count(*), min(TIME_PERIOD), max(TIME_PERIOD), 'CC BY 4.0' FROM raw.eurostat_oja1
+UNION ALL SELECT 3007, 'Eurostat Structure of Earnings Survey 2022', 'yearly earnings values', count(*), min(TIME_PERIOD), max(TIME_PERIOD), 'CC BY 4.0' FROM raw.eurostat_ses;
+
 -- How many data-role responses remain after each step.
 CREATE OR REPLACE TABLE audit.survey_funnel AS
 WITH all_data AS (
@@ -128,17 +144,18 @@ GROUP BY 1 ORDER BY ads DESC, pay_year LIMIT 10;
 -- Share without pay among AWS users and others. Data roles, tool questions answered.
 CREATE OR REPLACE TABLE audit.pay_missing_by_aws AS
 SELECT w.survey_year, count(*) AS people,
-       round(avg((pay_usd_nominal IS NULL)::INT) FILTER (list_contains(string_split(tools_text, ';'), m.option_text)), 4) AS users_without_pay,
-       round(avg((pay_usd_nominal IS NULL)::INT) FILTER (NOT list_contains(string_split(tools_text, ';'), m.option_text)), 4) AS others_without_pay
-FROM stg.worker w JOIN map.survey_skill_options m ON m.survey_year = w.survey_year AND m.skill_id = 'aws'
-WHERE w.is_data_role AND w.answered_tools GROUP BY 1;
+       round(avg((pay_usd_nominal IS NULL)::INT) FILTER (s.respondent_id IS NOT NULL), 4) AS users_without_pay,
+       round(avg((pay_usd_nominal IS NULL)::INT) FILTER (s.respondent_id IS NULL), 4) AS others_without_pay
+FROM stg.worker w LEFT JOIN clean.worker_skill s ON s.respondent_id = w.respondent_id AND s.skill_id = 'aws'
+WHERE w.is_data_role AND w.answered_tools
+GROUP BY 1;
 
 -- What one row is in each main table; shown in docs/method.md.
 CREATE OR REPLACE TABLE audit.model_tables AS
 SELECT 1 AS position, 'stg.survey' AS table_name, 'survey answer, all roles and years' AS one_row_per, 'survey_year, response_id' AS key, count(*) AS rows FROM stg.survey
 UNION ALL SELECT 2, 'stg.worker', 'person who works for pay, any role', 'respondent_id', count(*) FROM stg.worker
 UNION ALL SELECT 3, 'clean.respondent', 'worker with usable pay, experience and tools', 'respondent_id', count(*) FROM clean.respondent
-UNION ALL SELECT 4, 'clean.respondent_skill', 'person and skill used', 'respondent_id, skill_id', count(*) FROM clean.respondent_skill
+UNION ALL SELECT 4, 'clean.worker_skill', 'worker and skill used', 'respondent_id, skill_id', count(*) FROM clean.worker_skill
 UNION ALL SELECT 5, 'clean.skill_years', 'skill and survey year, with a flag if it was asked', 'skill_id, survey_year', count(*) FROM clean.skill_years
 UNION ALL SELECT 6, 'stg.ads', 'job ad as published, country repaired', 'raw_row', count(*) FROM stg.ads
 UNION ALL SELECT 7, 'clean.ad', 'data-job ad without repeats', 'ad_id', count(*) FROM clean.ad

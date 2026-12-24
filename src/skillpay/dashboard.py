@@ -6,11 +6,8 @@ import json
 import pandas as pd
 
 from .config import DEMAND_USEFUL, GAP_WORTHWHILE, MIN_COUNTRY, MIN_ROLE_CELL, MIN_USERS
-from .paths import DOCS, MAPPING, RESULTS
-
-
-def read(name: str) -> pd.DataFrame:
-    return pd.read_csv(RESULTS / f"{name}.csv")
+from .paths import DOCS, MAPPING
+from .results import read
 
 
 def number(value, digits=6):
@@ -55,7 +52,7 @@ def main() -> None:
         t = trend[trend["country"] == code].iloc[0]
         h = weekly[(weekly["country"] == code) & (weekly["sector"] == "Data & Analytics") & (weekly["week_start"] >= "2023-01-01")]
         f = forecast[forecast["country"] == code]
-        index[name] = {"direction": t["direction_past_year"], "year": number(t["change_52w"]), "model": t["published_model"],
+        index[name] = {"direction": t["direction_past_year"], "year": number(t["change_52w"]),
                        "weeks": h["week_start"].tolist(), "values": [number(v, 1) for v in h["index_value"]],
                        "f_weeks": f["week_start"].tolist(), "forecast": [number(v, 1) for v in f["forecast"]],
                        "low": [number(v, 1) for v in f["low95"]], "high": [number(v, 1) for v in f["high95"]]}
@@ -64,15 +61,15 @@ def main() -> None:
         part = part.sort_values("quarter")
         if part["quarter"].iloc[-1] == "2026-Q3" and (part["quarter"] == "2025-Q3").any():
             ict_share[name] = [number(part["ict_share_of_ads_pct"].iloc[-1], 1), number(part.loc[part["quarter"] == "2025-Q3", "ict_share_of_ads_pct"].iloc[0], 1)]
+    raw = read("survey_skill_gaps").set_index("skill_id")["raw_gap"]
     payload = {
         "rules": {"min_country": MIN_COUNTRY, "min_users": MIN_USERS, "min_pay": MIN_ROLE_CELL, "useful": DEMAND_USEFUL, "worthwhile": GAP_WORTHWHILE},
         "countries": [{"name": c, "n": int(counts.get(c, 0))} for c in sorted(known)],
-        "skills": [{"id": r.skill_id, "label": r.label, "decision": r.decision, "evidence": r.evidence, "ads_gap": number(r.ads_gap),
-                    "ads_low": number(r.ads_low), "ads_high": number(r.ads_high), "in_survey": bool(pd.notna(r.gap))} for r in decisions.itertuples()],
+        "skills": [{"id": r.skill_id, "label": r.label, "decision": r.decision, "evidence": r.evidence, "raw": number(raw.get(r.skill_id))} for r in decisions.itertuples()],
         "gaps": gaps, "clear_alone": alone, "us_ads": role_ads, "demand": shares, "pay": pay, "index": index, "ict": ict_share,
         "survey_n": int(decisions["n"].max()), "ads_n": int(decisions["ads_n"].max()),
     }
-    single = pd.read_csv(RESULTS / "skill_gaps_single_role.csv")            # skills clear on one role's own answers
+    single = read("skill_gaps_single_role")            # skills clear on one role's own answers
     payload["role_alone"] = {role: list(g.loc[g["low"] > 0, "skill_id"]) for role, g in single.groupby("role")}
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     (DOCS / "data.js").write_text(f"window.SKILLPAY={text};\n", encoding="utf-8")

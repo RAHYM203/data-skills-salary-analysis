@@ -45,6 +45,8 @@ def sample(tmp_path_factory):
         if year == 2023:
             people += [person(6, year, pay=9_000), person(7, year, pay=500), person(8, year, pay=""), person(9, year, Employment="Retired"),
                        person(10, year, MiscTechHaveWorkedWith="Apache Spark")]
+        if year == 2024:    # neither knows Python; the second has nobody comparable
+            people += [person(6, year, pay=50_000, LanguageHaveWorkedWith="SQL"), person(7, year, pay=50_000, WorkExp=20, LanguageHaveWorkedWith="SQL")]
         write(raw / f"survey_{year}.csv", SURVEY, people)
 
     usa = {"job_country": "United States", "job_location": "Austin, TX"}
@@ -83,7 +85,7 @@ def test_pay_is_moved_to_2026_prices(sample):
 
 
 def test_skills_are_read_only_in_years_they_were_asked(sample):
-    assert sample("SELECT respondent_id FROM clean.respondent_skill WHERE skill_id = 'spark'") == [("2023-10",)]
+    assert sample("SELECT respondent_id FROM clean.worker_skill WHERE skill_id = 'spark'") == [("2023-10",)]
     assert sample("SELECT survey_year FROM clean.skill_years WHERE skill_id = 'spark' AND asked ORDER BY 1") == [(2023,), (2024,)]
 
 
@@ -102,3 +104,8 @@ def test_demand_leaves_unclear_places_out_of_country_rows(sample):
 def test_weekly_index_uses_full_weeks_only(sample):
     assert sample("SELECT week_start, index_value FROM clean.demand_week ORDER BY 1") == [
         (dt.date(2024, 1, 8), 108.0), (dt.date(2024, 1, 15), 115.0)]
+
+
+def test_matched_groups_compare_only_inside_a_group(sample):
+    """Five Python users earn 100,000 and one other person with the same experience earns 50,000."""
+    assert sample("SELECT groups, users, others, round(gap, 6) FROM out.matched_gap WHERE skill_id = 'python'") == [(1, 5, 1, 1.0)]

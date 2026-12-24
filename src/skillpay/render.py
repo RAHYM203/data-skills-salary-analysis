@@ -1,8 +1,9 @@
 """Fill docs/templates with numbers from results/ and write the README, the docs and the memo PDF.
 
 {{survey_skill_gaps | skill_id=aws | gap | pct1}}   file, row filter, column, format
-{{survey_skill_gaps | skill_id=aws | ci}}           interval from the low and high columns
+{{survey_skill_gaps | skill_id=aws | ci}}           interval from the low and high columns ("range" rounds it)
 {{block countries}}                                 table built by block_countries()
+{{chart pay_gap | description}}                     chart in light and dark, with a text description
 """
 from __future__ import annotations
 
@@ -13,17 +14,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from .paths import DOCS, RESULTS, ROOT
+from .paths import DOCS, IMG, RESULTS, ROOT, SQL
+from .results import read
 
-TARGETS = {"README.md": ROOT / "README.md", "executive_memo.md": DOCS / "executive_memo.md",
-           "findings.md": DOCS / "findings.md", "decision_guide.md": DOCS / "decision_guide.md",
-           "data_quality.md": DOCS / "data_quality.md", "method.md": DOCS / "method.md", "pay_ranges.md": DOCS / "pay_ranges.md",
-           "metrics.md": DOCS / "metrics.md", "decisions.md": DOCS / "decisions.md"}
-
-
-@lru_cache
-def table(name: str) -> pd.DataFrame:
-    return pd.read_csv(RESULTS / f"{name}.csv")
+TARGETS = {"README.md": ROOT / "README.md", **{name: DOCS / name for name in (
+    "executive_memo.md", "findings.md", "decision_guide.md", "data_quality.md", "method.md", "pay_ranges.md", "decisions.md")}}
+table = lru_cache(read)
 
 
 def signed(value: float, digits: int) -> str:
@@ -36,7 +32,7 @@ def signed(value: float, digits: int) -> str:
 FORMATS = {
     "pct": lambda v: signed(v, 0), "pct1": lambda v: signed(v, 1), "share": lambda v: f"{v:.0%}", "share1": lambda v: f"{v:.1%}",
     "int": lambda v: f"{int(round(v)):,}", "abs": lambda v: f"{abs(v):.0%}",
-    "num1": lambda v: f"{v:.1f}", "num2": lambda v: f"{v:.2f}", "num3": lambda v: f"{v:.3f}",
+    "usd": lambda v: f"${round(v, -2):,.0f}", "num1": lambda v: f"{v:.1f}", "num2": lambda v: f"{v:.2f}", "num3": lambda v: f"{v:.3f}",
 }
 ROLE_NAMES = {"analyst": "Data analyst", "scientist": "Data scientist / ML", "engineer": "Data engineer"}
 
@@ -58,10 +54,18 @@ def ci(low: float, high: float, digits: int = 1) -> str:
 def cell(expression: str) -> str:
     parts = [p.strip() for p in expression.split("|")]
     row = pick(parts[0], parts[1])
-    if parts[2].startswith("ci"):
-        prefix = parts[2][2:].strip()
-        return ci(row[f"{prefix}low"], row[f"{prefix}high"])
+    kind, _, prefix = parts[2].partition(" ")
+    if kind in ("ci", "range"):
+        return ci(row[f"{prefix}low"], row[f"{prefix}high"], 1 if kind == "ci" else 0)
     return FORMATS[parts[3]](row[parts[2]])
+
+
+def chart(name: str, description: str, folder: str) -> str:
+    phone = "(max-width: 600px)"
+    narrow = (f'<source media="{phone} and (prefers-color-scheme: dark)" srcset="{folder}/{name}_phone_dark.png">'
+              f'<source media="{phone}" srcset="{folder}/{name}_phone.png">') if (IMG / f"{name}_phone.png").exists() else ""
+    return (f'<picture>{narrow}<source media="(prefers-color-scheme: dark)" srcset="{folder}/{name}_dark.png">'
+            f'<img src="{folder}/{name}.png" width="760" alt="{description}"></picture>')
 
 
 def markdown(header: list[str], rows: list[list[str]], right: int = 1) -> str:
@@ -75,10 +79,9 @@ def block_decisions() -> str:
         rows = []
         for r in d[d["decision"] == name].itertuples():
             survey = f"{signed(r.gap, 0)} ({ci(r.low, r.high, 0)})" if pd.notna(r.gap) else "not asked"
-            rows.append([r.label, survey, f"{int(r.users):,} of {int(r.n):,}" if pd.notna(r.users) else "-",
-                         f"{signed(r.ads_gap, 0)} ({ci(r.ads_low, r.ads_high, 0)})", f"{r.demand_share:.0%}", r.evidence])
-        out.append(f"### {name}\n\n" + markdown(
-            ["Skill", "Survey: adjusted gap (95% interval)", "Survey users", "US job ads: adjusted gap", "Asked for in ads", "Evidence"], rows).replace("---: |\n", "--- |\n", 1))
+            people = f"{int(r.users):,} of {int(r.n):,}" if pd.notna(r.users) else "-"
+            rows.append([r.label, survey, people, f"{signed(r.ads_gap, 1)} ({ci(r.ads_low, r.ads_high)})", f"{r.demand_share:.0%}"])
+        out.append(f"**{name}**\n\n" + markdown(["Skill", "Survey gap (95% interval)", "Users", "US ads gap (95% interval)", "In data-job ads"], rows))
     return "\n\n".join(out)
 
 
@@ -139,26 +142,24 @@ def block_examples() -> str:
     known = {"excel": "Excel", "sql": "SQL", "python": "Python", "docker": "Docker", "r": "R", "pandas": "pandas", "sklearn": "scikit-learn"}
     verdicts = table("source_comparison").set_index("skill_id")["verdict"]
     lower = set(verdicts[verdicts == "confirmed lower"].index)
-    for e in json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8")):
+    for number, e in enumerate(json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8")), 1):
         best, pay = e["paying"][0], e["pay"]
-        others = ", ".join(f"{o['label']} ({signed(o['gap'], 0)}, in {o['demand']:.0%} of ads)" for o in e["paying"][1:])
+        others = ", ".join(f"{o['label']} ({signed(o['gap'], 0)}, {o['demand']:.0%} of ads)" for o in e["paying"][1:])
         asked = ", ".join(f"{r['label']} ({r['demand']:.0%})" for r in e["requested"])
         group = f"{names[pay['role']]}s" + (f" with {pay['experience']} years" if pay["experience"] != "all" else " of all levels")
-        # Same rule as supported() and answer() in docs/app.js.
-        first = [r for r in e["requested"] if r["demand"] >= max(0.25, 2 * best["demand"]) and r["skill_id"] not in lower]
-        text = [f"### {e['who']}", "",
-                f"Already knows {', '.join(known[k] for k in e['knows'])}. Typical pay is a median of {pay['median'] / 1000:.0f}k USD a year "
-                f"({pay['low'] / 1000:.0f}k to {pay['high'] / 1000:.0f}k), based on {pay['n']} {group}.", "",
-                f"- Most requested in ads, beyond what they know: {asked}."]
+        # Same rule as in docs/app.js.
+        first = [r["label"] for r in e["requested"] if r["demand"] >= max(0.25, 2 * best["demand"]) and r["skill_id"] not in lower]
+        text = [f"### {e['who']}", "", f"Knows {', '.join(known[k] for k in e['knows'])}. Median pay is {pay['median'] / 1000:.0f}k USD a year "
+                f"({pay['low'] / 1000:.0f}k to {pay['high'] / 1000:.0f}k, from {pay['n']} {group}).", ""]
         if first:
-            text.append(f"- Learn first: {', '.join(r['label'] for r in first)}. Ads ask for {'them' if len(first) > 1 else 'it'} far more often than for {best['label']}.")
-        text.append(f"- {'Consider later' if first else 'Next'}, for pay: {best['label']}. Users earn {best['gap']:.0%} more than similar people "
-                    f"(95% interval {ci(best['low'], best['high'], 0)}), and {best['demand']:.0%} of {names[e['role']]} ads in the country name it.")
+            text.append(f"- **First {' or '.join(first)}.** Ads ask for {'them' if len(first) > 1 else 'it'} far more often than for {best['label']}.")
+        text.append(f"- **{'Later' if first else 'Next'} {best['label']}.** Users earn {best['gap']:.0%} more than similar people "
+                    f"({ci(best['low'], best['high'], 0)}), and {best['demand']:.0%} of {names[e['role']]} ads in the country name it.")
         if others:
-            text.append(f"- Also supported: {others}. These gaps cannot be told apart, so the order follows demand.")
-        text += ["", f"The estimate rests on {best['users_country']} {best['label']} users among {best['n_country']} data professionals in the country. "
-                 f"Only {best['n_cell']} match country, role and experience at once, so it leans on other countries and groups. "
-                 "{{note " + str(len(out) + 1) + "}}"]
+            text.append(f"- Also supported: {others}. These gaps cannot be told apart.")
+        text += [f"- Most requested beyond what they know: {asked}.", "",
+                 f"The {best['label']} figure rests on {best['users_country']} users among {best['n_country']} data professionals in the country. "
+                 f"{best['n_cell']} of those {best['n_country']} match role and experience as well, so it leans on other groups. " + "{{note " + str(number) + "}}"]
         out.append("\n".join(text))
     return "\n\n".join(out)
 
@@ -177,17 +178,27 @@ def block_robustness() -> str:
 
 
 def block_backtest() -> str:
-    d = table("forecast_backtest")
-    names = {"US": "United States", "GB": "United Kingdom", "DE": "Germany", "CA": "Canada", "AU": "Australia"}
-    trend, rows = table("demand_trend").set_index("country"), []
-    for code in names:
+    d, rows = table("forecast_backtest"), []
+    for code, name in (("US", "United States"), ("GB", "United Kingdom"), ("DE", "Germany"), ("CA", "Canada"), ("AU", "Australia")):
         part = d[d["country"] == code].set_index("model")
-        published = trend.loc[code, "published_model"]
-        best = part.drop("last value")["mae"].idxmin()
-        p = part.loc[published]
-        rows.append([names[code], f"{part.loc['last value', 'mae']:.1f}", f"{best}: {part.loc[best, 'mae']:.1f}", published,
-                     f"{p['mae']:.1f}", f"{p['coverage_80']:.0%}", f"{p['coverage_95']:.0%}", signed(p["error_vs_baseline_last_year"], 0) if published != "last value" else "-"])
-    return markdown(["Country", "Baseline error (index points)", "Lowest-error model", "Published", "Its error", "80% range held", "95% range held", "Error against baseline, last 52 weeks"], rows)
+        best, base = part[part["chosen"]].iloc[0], part.loc["no change"]
+        rows.append([name, best.name, signed(best["change_before"], 0), signed(best["change_after"], 0), f"{base['error']:.1f}",
+                     f"{base['coverage_80']:.0%}", f"{base['coverage_95']:.0%}"])
+    return markdown(["Country", "Best model before 2025", "Its error against \"no change\", before 2025", "The same from 2025 on",
+                     "Error of \"no change\", index points", "80% range held", "95% range held"], rows, right=2)
+
+
+def block_matched_sql() -> str:
+    text = (SQL / "12_matched_groups.sql").read_text(encoding="utf-8")
+    return "```sql\n" + text[text.index("), averaged AS (") + 3:text.index("SELECT skill_id, groups, users, others, exp")].rstrip() + "\n```"
+
+
+def block_matched() -> str:
+    d, adjusted = table("matched_gap").set_index("skill_id"), table("survey_skill_gaps").set_index("skill_id")
+    rows = [[adjusted.loc[s, "label"], f"{signed(d.loc[s, 'gap'], 0)} ({ci(d.loc[s, 'low'], d.loc[s, 'high'], 0)})", f"{int(d.loc[s, 'groups']):,}",
+             f"{int(d.loc[s, 'users']):,} and {int(d.loc[s, 'others']):,}", f"{signed(adjusted.loc[s, 'gap'], 0)} ({ci(adjusted.loc[s, 'low'], adjusted.loc[s, 'high'], 0)})"]
+            for s in ("aws", "spark", "snowflake", "bigquery", "sql", "python", "r")]
+    return markdown(["Skill", "Matched groups, SQL only", "Groups", "Users and others", "Regression"], rows)
 
 
 def block_funnel() -> str:
@@ -222,9 +233,9 @@ def block_ladder() -> str:
 
 
 def block_sources() -> str:
-    d = table("source_log")
-    rows = [[f"`{r.file}`", f"{r.rows:,}", str(r.columns), str(r.first)[:10], str(r.last)[:10], r.licence] for r in d.itertuples()]
-    return markdown(["File", "Rows", "Columns", "From", "To", "Licence"], rows)
+    rows = [[r.source, f"{r.rows:,} {r.one_row_per}", r.first if r.first == r.last else f"{r.first} to {r.last}", r.licence]
+            for r in table("audit_sources").sort_values("position").itertuples(index=False)]
+    return markdown(["Source", "Size", "Period", "Licence"], rows, right=4)
 
 
 CODES = {"United States": "US", "United Kingdom": "GB", "Germany": "DE", "Canada": "CA", "Australia": "AU"}
@@ -285,17 +296,19 @@ def block_hidden() -> str:
 BLOCKS = {k[6:]: v for k, v in globals().items() if k.startswith("block_")}
 
 
-def render(text: str) -> str:
+def render(text: str, images: str = "img") -> str:
     notes = re.findall(r"<!-- note (\d+): (.*?) -->\n?", text, flags=re.S)
     text = re.sub(r"<!-- note \d+: .*? -->\n?", "", text, flags=re.S)
     text = re.sub(r"\{\{block (\w+)\}\}", lambda m: BLOCKS[m[1]](), text)
     for number, note in notes:
         text = text.replace("{{note " + number + "}}", note.strip())
-    return re.sub(r"\{\{(.+?)\}\}", lambda m: cell(m[1]), text)
+    text = re.sub(r"\{\{(?!chart)([^{}]+)\}\}", lambda m: cell(m[1]), text)
+    return re.sub(r"\{\{chart (\w+) \| ([^{}]+)\}\}", lambda m: chart(m[1], m[2], images), text)
 
 
 def rendered() -> dict[Path, str]:
-    return {target: render((DOCS / "templates" / name).read_text(encoding="utf-8")) for name, target in TARGETS.items()}
+    return {target: render((DOCS / "templates" / name).read_text(encoding="utf-8"), "docs/img" if target.parent == ROOT else "img")
+            for name, target in TARGETS.items()}
 
 
 def main() -> None:

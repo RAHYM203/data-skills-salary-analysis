@@ -1,71 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Which data skill goes with higher pay?</title>
-<meta name="description" content="Pick a country, role and experience to see which data skills are associated with higher pay, how certain the figures are, and how often job ads ask for them.">
+<meta name="description" content="Choose your country, role and skills to see which data skill goes with higher pay, how sure that is, and how often job ads ask for it.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Which data skill goes with higher pay?</h1>
-  <p class="lead">Choose your country, role and experience. The answer below updates as you go.</p>
+  <h1>AWS, Spark and Snowflake go with <em>about 10% higher pay</em></h1>
+  <p class="lead">That compares similar people who work in data. US job ads show a smaller gap, about 2% to 3%.</p>
 </header>
 <main>
-  <form id="controls" aria-label="About you">
-    <label>Country <select id="country"></select></label>
-    <label>Role <select id="role">
-      <option value="all">All data roles</option>
-      <option value="analyst">Data or business analyst</option>
-      <option value="scientist">Data scientist or ML engineer</option>
-      <option value="engineer">Data engineer</option>
-    </select></label>
-    <label>Work experience <select id="exp">
-      <option value="all">Any</option>
-      <option value="0-4">0 to 4 years (junior)</option>
-      <option value="5-9">5 to 9 years</option>
-      <option value="10+">10 years or more (senior)</option>
-    </select></label>
-    <details id="knowbox"><summary>Skills I already know <span id="knowcount"></span></summary><div id="know" class="chips"></div></details>
-  </form>
+  <div class="steps">
+    <form id="profile" class="card" aria-labelledby="step1">
+      <h2 id="step1"><span class="number">1</span>Choose your profile</h2>
+      <label><span>Country</span><select id="country"></select></label>
+      <label><span>Role</span><select id="role">
+        <option value="all">All data roles</option>
+        <option value="analyst">Data analyst</option>
+        <option value="scientist">Data scientist or ML</option>
+        <option value="engineer">Data engineer</option>
+      </select></label>
+      <label><span>Experience</span><select id="exp">
+        <option value="all">Any</option>
+        <option value="0-4">0 to 4 years</option>
+        <option value="5-9">5 to 9 years</option>
+        <option value="10+">10 years or more</option>
+      </select></label>
+    </form>
+    <section class="card" aria-labelledby="step2">
+      <h2 id="step2"><span class="number">2</span>Mark the skills you have</h2>
+      <div id="know" class="chips"></div>
+    </section>
+    <section id="answer" class="card" aria-labelledby="step3">
+      <h2 id="step3"><span class="number">3</span>Decide what to do next</h2>
+      <div id="advice" aria-live="polite"></div>
+    </section>
+  </div>
 
-  <section id="answer" aria-live="polite"></section>
+  <section class="card" id="why"></section>
 
-  <section>
-    <h2>Pay difference by skill</h2>
-    <p id="gapsub" class="sub"></p>
-    <p class="how">The dot is the pay difference between people who use the skill and people who do not, after adjusting for the factors above. The light band is the likely range (95% interval). If the band touches zero, there may be no difference at all. Under each skill is a summary of both sources: the survey for all roles together, and US job ads for the role you chose. User counts cover all roles in the country, because one role alone is often too small.</p>
+  <section class="card">
+    <h2 id="gaptitle"></h2>
+    <p class="how" id="gaphow"></p>
     <div id="gaps"></div>
   </section>
 
-  <section>
-    <h2>Typical pay</h2>
-    <div id="pay"></div>
-  </section>
+  <div class="pair">
+    <section class="card"><h2>Typical pay</h2><div id="pay"></div></section>
+    <section class="card"><h2>Data jobs advertised</h2><div id="trend"></div></section>
+  </div>
 
-  <section>
-    <h2>Is demand growing?</h2>
-    <div id="trend"></div>
-  </section>
-
-  <section id="limits">
+  <section class="card" id="limits">
     <h2>Before you rely on this</h2>
     <ul>
-      <li>These are average differences between groups. People who use a tool may also differ in ability or employer. Learning the tool may not bring the same difference.</li>
-      <li>A minus sign means that people or ads with this skill show lower pay on average. The data does not say why, and it does not mean that learning the skill lowers pay.</li>
-      <li>Pay and skills come from people who chose to answer the Stack Overflow survey in 2023 to 2026.</li>
-      <li>US job ads show smaller differences, about 2% to 3% for AWS, Spark and Snowflake. Your own result may be closer to that.</li>
-      <li>Spark, pandas, scikit-learn, PyTorch and Hadoop were only asked about in 2023 and 2024.</li>
-      <li>Ads are from 2023. How often a skill is asked for may have changed.</li>
-      <li>Results for one country, role and experience group are estimated partly from the other groups.</li>
+      <li>These are average gaps between groups, not a forecast for one person. People who use a tool may also differ in ability or employer.</li>
+      <li>A minus sign does not mean that learning the skill lowers pay. The data does not say why the gap exists.</li>
+      <li>Pay and skills come from volunteers who answered the Stack Overflow survey in 2023 to 2026. Spark, Hadoop and the Python libraries were last asked about in 2024.</li>
+      <li>Job ads are from 2023, so demand for a skill may have changed.</li>
     </ul>
-    <p><a href="https://github.com/RAHYM203/data-skills-salary-analysis#readme">Method and code</a> · <a href="https://github.com/RAHYM203/data-skills-salary-analysis/blob/main/docs/decision_guide.md">Decision guide</a> · <a href="executive_memo.pdf">One-page memo (PDF)</a></p>
+    <p><a href="https://github.com/RAHYM203/data-skills-salary-analysis#readme">Method and code</a><a href="https://github.com/RAHYM203/data-skills-salary-analysis/blob/main/docs/decision_guide.md">Decision guide</a><a href="executive_memo.pdf">One-page memo (PDF)</a></p>
   </section>
 </main>
 <footer>
-  <p>Contains information from the <a href="https://survey.stackoverflow.co">Stack Overflow Annual Developer Survey</a> (2023-2026), made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Job ads: data jobs dataset by Luke Barousse (Apache-2.0), 2023. Demand: Indeed Hiring Lab (CC BY 4.0). ICT share: Eurostat (CC BY 4.0). Prices: World Bank (CC BY 4.0). Data was filtered and aggregated.</p>
+  <p>Contains information from the <a href="https://survey.stackoverflow.co">Stack Overflow Annual Developer Survey</a> (2023-2026), made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Job ads: data jobs dataset by Luke Barousse (Apache-2.0), 2023. Demand: Indeed Hiring Lab (CC BY 4.0). ICT share: Eurostat (CC BY 4.0). Prices: World Bank (CC BY 4.0). Data was filtered and aggregated. Typeface: Inter (SIL Open Font License).</p>
 </footer>
 <div id="tip" role="status" hidden></div>
 <script src="data.js"></script>
