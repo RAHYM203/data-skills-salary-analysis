@@ -16,7 +16,7 @@ Neither figure proves that learning a tool changes your own pay.
 | Term | In everyday words |
 | --- | --- |
 | Raw gap | Pay of all users against all non-users, averaged so that a few huge salaries count less. Snowflake is popular in the United States, where pay is high, so its raw gap is mostly geography. |
-| Adjusted gap | The gap that is left after accounting for country, role, experience, education, company size and other skills. In short: similar people compared. This is the figure to use. |
+| Adjusted gap | The gap that is left after accounting for country, role, experience, education, company size and other skills. In short: similar people compared. When this page quotes the survey, it means this gap. |
 | 95% interval | The likely range. A small group gives a wide range, and a range that includes zero means the gap is not clear. |
 
 ## What to do with it
