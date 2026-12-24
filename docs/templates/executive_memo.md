@@ -1,6 +1,6 @@
 # AWS, Spark and Snowflake go with about 10% higher pay
 
-**Data engineers who know SQL and Python should look at AWS or Spark next, data scientists at AWS. Analysts should cover SQL and Python; no tool is worth learning for pay alone.**
+**Data engineers and data scientists who know SQL and Python should look at AWS or Spark next. Analysts should cover SQL and Python first, because few analyst ads name the better-paid tools.**
 
 {{chart pay_gap | Pay gaps for nine skills among all people and among similar people}}
 
@@ -9,9 +9,9 @@
 ## Why
 
 - Most of the raw gap is about who uses a tool. AWS users earn {{survey_skill_gaps | skill_id=aws | raw_gap | abs}} more than others, but {{survey_skill_gaps | skill_id=aws | gap | abs}} more than similar people (likely {{survey_skill_gaps | skill_id=aws | low | abs}} to {{survey_skill_gaps | skill_id=aws | high | abs}}; {{survey_skill_gaps | skill_id=aws | n | int}} survey answers, 2023-2026).
-- US job ads from 2023 point the same way but show only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}}, and only Spark's survives a correction for testing many skills. Read 10% as the high end.
-- Role decides which tool is useful. AWS is named in {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} of data engineer ads and {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads.
-- US analyst ads that name SQL or Python offer {{ad_gap_variants | variant=US; analyst ads only,skill_id=sql | gap | abs}} and {{ad_gap_variants | variant=US; analyst ads only,skill_id=python | gap | abs}} more.
+- US job ads from 2023 point the same way but show only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}}. They show offers, the survey shows earnings, so the true size stays open.
+- The advice depends on demand in your role. AWS is named in {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} of data engineer ads and {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads.
+- US analyst ads that name SQL or Python offer {{ad_gap_variants | variant=US; analyst ads only,skill_id=sql | gap | abs}} and {{ad_gap_variants | variant=US; analyst ads only,skill_id=python | gap | abs}} more. The survey does not confirm this.
 
 ## What could be wrong
 

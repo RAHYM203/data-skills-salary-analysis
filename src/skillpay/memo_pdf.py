@@ -45,7 +45,7 @@ def build(source: Path, target: Path) -> None:
         elif paragraph.startswith("<picture>"):
             path = IMG / re.search(r'src="img/(\w+\.png)"', paragraph)[1]
             pixels_wide, pixels_high = ImageReader(str(path)).getSize()
-            shown = width * 0.84
+            shown = width * 0.76
             story.append(Image(str(path), width=shown, height=shown * pixels_high / pixels_wide, hAlign="LEFT"))
         elif paragraph.startswith("- "):
             for item in re.split(r"\n(?=- )", paragraph):

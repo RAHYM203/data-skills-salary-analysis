@@ -5,7 +5,7 @@ import json
 
 import pandas as pd
 
-from .config import DEMAND_USEFUL, GAP_WORTHWHILE, MIN_COUNTRY, MIN_ROLE_CELL, MIN_USERS
+from .config import DEMAND_COMMON, GAP_WORTHWHILE, MIN_COUNTRY, MIN_ROLE_CELL, MIN_USERS
 from .paths import DOCS, MAPPING
 from .results import read
 
@@ -63,13 +63,14 @@ def main() -> None:
             ict_share[name] = [number(part["ict_share_of_ads_pct"].iloc[-1], 1), number(part.loc[part["quarter"] == "2025-Q3", "ict_share_of_ads_pct"].iloc[0], 1)]
     raw = read("survey_skill_gaps").set_index("skill_id")["raw_gap"]
     payload = {
-        "rules": {"min_country": MIN_COUNTRY, "min_users": MIN_USERS, "min_pay": MIN_ROLE_CELL, "useful": DEMAND_USEFUL, "worthwhile": GAP_WORTHWHILE},
+        "rules": {"min_country": MIN_COUNTRY, "min_users": MIN_USERS, "min_pay": MIN_ROLE_CELL, "common": DEMAND_COMMON, "worthwhile": GAP_WORTHWHILE},
         "countries": [{"name": c, "n": int(counts.get(c, 0))} for c in sorted(known)],
         "skills": [{"id": r.skill_id, "label": r.label, "decision": r.decision, "evidence": r.evidence, "raw": number(raw.get(r.skill_id))} for r in decisions.itertuples()],
         "gaps": gaps, "clear_alone": alone, "us_ads": role_ads, "demand": shares, "pay": pay, "index": index, "ict": ict_share,
         "survey_n": int(decisions["n"].max()), "ads_n": int(decisions["ads_n"].max()),
     }
-    payload["clear_in_role"] = {role: list(g.loc[g["clear_in_role"], "skill_id"]) for role, g in read("role_advice").groupby("role")}
+    payload["role_alone"] = {role: {r.skill_id: [number(r.gap), number(r.low), number(r.high)] for r in g.itertuples()}
+                             for role, g in read("role_advice").groupby("role")}
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     (DOCS / "data.js").write_text(f"window.SKILLPAY={text};\n", encoding="utf-8")
     (DOCS / ".nojekyll").touch()

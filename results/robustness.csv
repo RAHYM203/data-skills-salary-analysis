@@ -290,6 +290,28 @@ spark,0.10286,0.026112,0.10834,0.053042,0.16654,8.1745e-05,666,2481,0.0016349,Un
 sklearn,0.048008,0.029073,0.049179,-0.0089349,0.1107,0.098685,1033,2481,1,United States excluded
 deeplearning,-0.048325,0.028923,-0.047176,-0.099687,0.0083986,0.094762,963,2481,1,United States excluded
 hadoop,0.031202,0.036582,0.031694,-0.039687,0.10838,0.39369,294,2481,1,United States excluded
+python,-0.031744,0.022557,-0.031245,-0.073141,0.012544,0.15934,4199,4817,1,Without countries that share one pay limit
+sql,-0.013207,0.016252,-0.013121,-0.044062,0.018822,0.41643,3428,4817,1,Without countries that share one pay limit
+aws,0.088511,0.015325,0.092546,0.060219,0.12586,7.663e-09,2246,4817,1.6859e-07,Without countries that share one pay limit
+docker,0.016585,0.016529,0.016723,-0.015688,0.050201,0.3157,2556,4817,1,Without countries that share one pay limit
+postgresql,0.019378,0.014789,0.019567,-0.0095617,0.049552,0.19009,2341,4817,1,Without countries that share one pay limit
+azure,-0.018582,0.015095,-0.01841,-0.047026,0.011065,0.21833,1395,4817,1,Without countries that share one pay limit
+bash,0.0096009,0.014208,0.0096471,-0.01808,0.038158,0.4992,2124,4817,1,Without countries that share one pay limit
+javascript,-0.0080107,0.015434,-0.0079787,-0.037537,0.022488,0.60373,1838,4817,1,Without countries that share one pay limit
+r,-0.072224,0.016788,-0.069678,-0.099791,-0.038557,1.6921e-05,1003,4817,0.00028766,Without countries that share one pay limit
+sqlserver,-0.051733,0.015609,-0.050418,-0.079028,-0.020919,0.00091847,1508,4817,0.014695,Without countries that share one pay limit
+mysql,-0.079729,0.015734,-0.076633,-0.10467,-0.047714,4.0368e-07,1481,4817,8.0736e-06,Without countries that share one pay limit
+gcp,-0.0016015,0.019766,-0.0016002,-0.03954,0.037838,0.93543,1305,4817,1,Without countries that share one pay limit
+java,0.0071738,0.019759,0.0071996,-0.031061,0.046971,0.71656,876,4817,1,Without countries that share one pay limit
+kubernetes,0.096056,0.017546,0.10082,0.063606,0.13934,4.3901e-08,1042,4817,9.2192e-07,Without countries that share one pay limit
+snowflake,0.091644,0.018693,0.095974,0.056547,0.13687,9.4608e-07,683,4817,1.7976e-05,Without countries that share one pay limit
+bigquery,0.07675,0.023354,0.079772,0.031461,0.13035,0.0010151,826,4817,0.015226,Without countries that share one pay limit
+databricks,0.07525,0.024297,0.078154,0.028014,0.13074,0.0019541,484,2686,0.027357,Without countries that share one pay limit
+pandas,-0.031122,0.023346,-0.030642,-0.073998,0.014744,0.18252,2197,3212,1,Without countries that share one pay limit
+spark,0.092475,0.01996,0.096886,0.054804,0.14065,3.6016e-06,839,3212,6.4828e-05,Without countries that share one pay limit
+sklearn,0.012113,0.022229,0.012187,-0.030966,0.057261,0.58582,1300,3212,1,Without countries that share one pay limit
+deeplearning,-0.031789,0.021665,-0.031289,-0.071563,0.010732,0.14231,1166,3212,1,Without countries that share one pay limit
+hadoop,0.035879,0.029422,0.03653,-0.021552,0.098061,0.22268,347,3212,1,Without countries that share one pay limit
 python,-0.010261,0.023283,-0.010208,-0.054361,0.036006,0.65943,3565,4074,1,Full-time employees only
 sql,-0.020095,0.017043,-0.019894,-0.052092,0.013397,0.23837,2912,4074,1,Full-time employees only
 aws,0.079433,0.016012,0.082673,0.049224,0.11719,7.0155e-07,1881,4074,1.5434e-05,Full-time employees only

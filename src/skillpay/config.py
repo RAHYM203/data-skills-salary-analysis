@@ -1,4 +1,4 @@
-"""Minimum group sizes and decision thresholds, set before any skill result was seen. Reasons: docs/decisions.md."""
+"""Minimum group sizes and decision thresholds. Reasons: docs/decisions.md."""
 
 MIN_ROLE_CELL = 30          # respondents needed to show a median for a country and role
 MIN_COUNTRY = 100           # data-role respondents needed to show skill gaps for a country

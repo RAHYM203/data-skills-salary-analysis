@@ -1,16 +1,16 @@
-skill_id,label,role,gap,low,high,p_holm,users,n,demand,clear_in_role,suggested
-aws,AWS,analyst,0.059877,-0.036818,0.16628,1,224,866,0.0591,False,False
-snowflake,Snowflake,analyst,0.16621,0.037547,0.31082,0.2087,89,866,0.0424,False,False
-spark,Apache Spark,analyst,0.0021304,-0.20033,0.25585,1,47,623,0.0394,False,False
-bigquery,BigQuery,analyst,0.22215,0.077877,0.38574,0.038454,101,866,0.0216,True,False
-kubernetes,Kubernetes,analyst,0.083099,-0.091396,0.29111,1,44,866,0.0051,False,False
-aws,AWS,engineer,0.12314,0.070814,0.17802,4.0357e-05,1093,2018,0.3832,True,True
-spark,Apache Spark,engineer,0.13229,0.068861,0.19947,0.00050347,546,1415,0.3761,True,True
-snowflake,Snowflake,engineer,0.060104,0.0091481,0.11363,0.38413,396,2018,0.1699,False,False
-kubernetes,Kubernetes,engineer,0.062152,0.0082906,0.11889,0.41673,568,2018,0.0907,False,False
-bigquery,BigQuery,engineer,0.025344,-0.044581,0.10039,1,442,2018,0.0638,False,False
-aws,AWS,scientist,0.10862,0.056995,0.16276,0.00045029,1033,2217,0.1966,True,True
-spark,Apache Spark,scientist,0.064283,-0.0071619,0.14087,1,296,1374,0.2059,False,False
-kubernetes,Kubernetes,scientist,0.12022,0.064221,0.17916,0.00030059,477,2217,0.0442,True,False
-snowflake,Snowflake,scientist,0.12166,0.045184,0.20374,0.027363,219,2217,0.0423,True,False
-bigquery,BigQuery,scientist,0.092998,0.017121,0.17454,0.27753,327,2217,0.0239,False,False
+skill_id,label,evidence,role,gap,low,high,p_holm,users,n,demand,suggested
+aws,AWS,Two sources agree,analyst,0.059877,-0.036818,0.16628,1,224,866,0.0591,False
+snowflake,Snowflake,Two sources agree,analyst,0.16621,0.037547,0.31082,0.2087,89,866,0.0424,False
+spark,Apache Spark,Two sources agree,analyst,0.0021304,-0.20033,0.25585,1,47,623,0.0394,False
+bigquery,BigQuery,Two sources agree,analyst,0.22215,0.077877,0.38574,0.038454,101,866,0.0216,False
+kubernetes,Kubernetes,Clear in one source only,analyst,0.083099,-0.091396,0.29111,1,44,866,0.0051,False
+aws,AWS,Two sources agree,engineer,0.12314,0.070814,0.17802,4.0357e-05,1093,2018,0.3832,True
+spark,Apache Spark,Two sources agree,engineer,0.13229,0.068861,0.19947,0.00050347,546,1415,0.3761,True
+snowflake,Snowflake,Two sources agree,engineer,0.060104,0.0091481,0.11363,0.38413,396,2018,0.1699,True
+kubernetes,Kubernetes,Clear in one source only,engineer,0.062152,0.0082906,0.11889,0.41673,568,2018,0.0907,False
+bigquery,BigQuery,Two sources agree,engineer,0.025344,-0.044581,0.10039,1,442,2018,0.0638,False
+spark,Apache Spark,Two sources agree,scientist,0.064283,-0.0071619,0.14087,1,296,1374,0.2059,True
+aws,AWS,Two sources agree,scientist,0.10862,0.056995,0.16276,0.00045029,1033,2217,0.1966,True
+kubernetes,Kubernetes,Clear in one source only,scientist,0.12022,0.064221,0.17916,0.00030059,477,2217,0.0442,False
+snowflake,Snowflake,Two sources agree,scientist,0.12166,0.045184,0.20374,0.027363,219,2217,0.0423,False
+bigquery,BigQuery,Two sources agree,scientist,0.092998,0.017121,0.17454,0.27753,327,2217,0.0239,False

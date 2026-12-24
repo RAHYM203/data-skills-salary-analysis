@@ -31,7 +31,7 @@ def test_four_skills_confirmed_higher_and_r_lower():
     s = read("source_comparison").set_index("skill_id")["verdict"]
     assert set(s[s == "confirmed higher"].index) == {"aws", "spark", "snowflake", "bigquery"}
     assert set(s[s == "confirmed lower"].index) == {"r"}
-    assert set(s[s == "sources disagree"].index) == {"databricks"}
+    assert set(s[s == "sources disagree"].index) == {"databricks", "python"}
 
 
 def test_which_ad_gaps_survive_stricter_checks():
@@ -99,19 +99,28 @@ def test_role_advice():
 
 def test_every_page_gives_the_same_advice_per_role():
     advice = read("role_advice").query("suggested").groupby("role")["label"].agg(list).to_dict()
-    assert advice == {"engineer": ["AWS", "Apache Spark"], "scientist": ["AWS"]}        # nothing for analysts
+    assert advice == {"engineer": ["AWS", "Apache Spark", "Snowflake"], "scientist": ["Apache Spark", "AWS"]}        # nothing for analysts
     text = {name: (DOCS.parent / name).read_text(encoding="utf-8") for name in ("README.md", "docs/executive_memo.md", "docs/decision_guide.md")}
-    assert "| Data engineer | AWS or Spark |" in text["README.md"] and "| Data scientist or ML engineer | AWS |" in text["README.md"]
-    assert "should look at AWS or Spark next, data scientists at AWS. Analysts should cover SQL and Python" in text["docs/executive_memo.md"]
-    assert "Engineers: AWS or Spark. Data scientists and ML engineers: AWS. Analysts: none." in text["docs/decision_guide.md"]
+    order = [text["README.md"].index(row) for row in ("| Data engineer | AWS |", "| | or Spark |", "| | then Snowflake |", "| Data scientist or ML engineer | Spark |",
+                                                      "| | or AWS |", "| Data analyst | SQL and Python |")]
+    assert order == sorted(order)
+    assert "Data engineers and data scientists who know SQL and Python should look at AWS or Spark next" in text["docs/executive_memo.md"]
+    assert "Engineers: AWS or Spark, then Snowflake. Data scientists and ML engineers: Spark or AWS. Analysts: no such tool." in text["docs/decision_guide.md"]
     examples = json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8"))
-    assert [[tool["skill_id"] for tool in e["paying"]] for e in examples] == [[], ["aws", "spark"], ["aws", "snowflake"]]
+    assert [[tool["skill_id"] for tool in e["paying"]] for e in examples] == [[], ["aws", "spark"], ["spark", "aws"]]
+
+
+def test_gaps_do_not_differ_clearly_between_roles():
+    d = read("role_differences")
+    assert len(d) == 15 and (d["p_holm"] > 0.05).all()
+    clear_before = d[(d["low"] > 0) | (d["high"] < 0)]
+    assert clear_before[["skill_id", "first", "second"]].values.tolist() == [["bigquery", "engineer", "analyst"]]
 
 
 def test_python_leads_the_ads_but_not_the_survey():
     ads, survey = read("ad_skill_gaps").set_index("skill_id"), read("survey_skill_gaps").set_index("skill_id")
     assert ads["gap"].idxmax() == "python" and len(ads) == 25
-    assert survey.loc["python", "low"] < 0 < survey.loc["python", "high"]
+    assert survey.loc["python", "low"] < 0 < survey.loc["python", "high"] < ads.loc["python", "low"]
 
 
 def test_agreement_of_the_sources_is_borderline():
@@ -131,6 +140,7 @@ def test_demand_direction_and_published_models():
     tests = read("forecast_backtest")
     chosen = tests[tests["chosen"]].set_index("country")
     assert (chosen["model"] == "recent trend").all() and (chosen["change_after"] > 0.10).all()
+    assert set(chosen.index[chosen["difference_low"] > 0]) == {"CA", "GB"}
 
 
 def test_no_published_number_is_infinite():
@@ -161,8 +171,8 @@ def source_row(**change):
 
 @pytest.mark.parametrize("change, expected", [
     ({}, LEARN),
-    ({"survey_p_holm": 0.2, "ad_share": 0.01}, "Not enough evidence"),
-    ({"verdict": "sources disagree"}, "Not enough evidence"),
+    ({"survey_p_holm": 0.2, "ad_share": 0.01}, "No clear answer on pay"),
+    ({"verdict": "sources disagree"}, "No clear answer on pay"),
     ({"verdict": "no clear gap in either", "survey_gap": .01, "survey_low": -.02, "survey_high": .04}, "Common requirement, no large pay advantage"),
     ({"verdict": "no clear gap in either", "survey_gap": .01, "survey_low": -.02, "survey_high": .04, "ad_share": .05}, "No large pay advantage, less often required"),
 ])

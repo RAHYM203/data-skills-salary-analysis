@@ -49,7 +49,7 @@ Adding the controls one group at a time shows what the raw gap consists of:
 
 {{block ladder}}
 
-Country explains most of Snowflake's raw gap. For AWS the largest step is experience, role and job details. Spark and BigQuery move the other way, because many of their users live in lower-paid countries. The size of a step depends on the order of the steps.
+Country explains most of Snowflake's raw gap. For AWS country, role and employer, and the other skills each take off a similar part, experience a little less. Spark and BigQuery move the other way, because many of their users live in lower-paid countries. The size of a step depends on the order of the steps.
 
 ## The same answer without a model
 
@@ -67,7 +67,7 @@ Yes. The table shows how strong such a factor would have to be: the share of the
 
 {{block hidden}}
 
-Experience explains much of pay but hardly predicts who uses these tools, so it could not produce the gap. A hidden factor would need to be linked with both. Ability is the obvious candidate, and it cannot be tested here.
+Once the other controls are in, experience still explains much of pay but hardly predicts who uses these tools. A factor like that could not produce the gap. A hidden factor would need to be linked with both. Ability is the obvious candidate, and it cannot be tested here.
 
 Industry and people management can be tested. Among the {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | n | int}} people who answered both questions, adding them moves the AWS gap from {{robustness | variant=Only people who stated industry and manager role,skill_id=aws | gap | pct1}} to {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | gap | pct1}}.
 
@@ -118,7 +118,7 @@ The ranges come from the size of past changes in the two years before each forec
 | Typical pay | Median and middle half of employees' pay. Self-employed people are in the skill models but not here | Volunteers, small groups |
 | Purchasing-power pay | Pay in local currency ÷ World Bank factor for household consumption × US price change to June 2026 | The 2026 factor extends the 2025 one with local inflation |
 | Experience | Years of work; where missing, years of professional coding | Two slightly different questions |
-| Raw gap | exp(difference in mean log pay between users and non-users) − 1 | Mixes the skill with country and seniority |
+| Raw gap | exp(difference in mean log pay between users and non-users) − 1, a ratio of geometric means | Mixes the skill with country and seniority |
 | Adjusted gap | exp(b) − 1, where b is the skill's coefficient in the regression above | Adjusts only for what the survey records |
 | 95% interval | exp(b ± 1.96 × robust standard error) − 1 | Covers sampling error, not bias in who answers |
 | Skill demand | Ads naming the skill ÷ ads that list at least one skill, 2023 | One year only |

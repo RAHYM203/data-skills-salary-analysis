@@ -59,13 +59,11 @@
       + `<button type="button" class="toggle" aria-expanded="${allChips}">${allChips ? 'Show fewer' : `${s.skills.length - shown.length} more`}</button>`;
   }
 
-  /* A skill is suggested for pay if the decision guide supports it, people in this role show the gap on their own,
-     the gap is clear and large enough in this group, and enough ads name it. The gaps of the suggested skills
-     cannot be told apart, so demand sets the order. */
-  const inRole = (s, k) => s.role === 'all' || (D.clear_in_role[s.role] || []).includes(k.id);
+  /* A skill is suggested for pay if both sources show higher pay, the gap is clear and large enough in this group,
+     and enough ads for the role name it. The gaps of the suggested skills cannot be told apart, so demand sets the order. */
   function supported(s) {
-    return s.skills.filter(k => /^(Best supported|Supported in)/.test(k.decision) && inRole(s, k) && !known.has(k.id) && k.c && k.c[7]
-      && k.c[1] > 0 && k.c[0] >= D.rules.worthwhile && k.share >= D.rules.useful);
+    return s.skills.filter(k => k.evidence === 'Two sources agree' && !known.has(k.id) && k.c && k.c[7]
+      && k.c[1] > 0 && k.c[0] >= D.rules.worthwhile && k.share >= D.rules.common);
   }
 
   function answer(s) {
@@ -73,18 +71,21 @@
     const first = b ? asked.filter(k => (k.share >= BASIC || k.share >= Math.max(0.25, 2 * b.share)) && !best.includes(k) && !lowerInBoth(k.id)).slice(0, 3)
       : asked.filter(k => k.share >= RARE && !lowerInBoth(k.id)).slice(0, 3);
     const names = a => list(a.map(k => `${k.label} (${share(k.share)})`)), short = k => k.label.replace(/^(Apache|Microsoft) /, '');
-    const payLine = b && `People who use it earn about ${Math.round(b.c[0] * 100)}% more than similar people (likely ${range(b.c[1], b.c[2])}). ${share(b.share)} of ${s.ads} ask for it.`;
+    const tied = best.filter(k => b.share - k.share < 0.05).slice(0, 2);       // named about as often, so equally good
+    const payLine = b && (tied.length === 1
+      ? `People who use it earn about ${Math.round(b.c[0] * 100)}% more than similar people (likely ${range(b.c[1], b.c[2])}). ${share(b.share)} of ${s.ads} ask for it.`
+      : `Users earn more than similar people: ${tied.map(k => `${short(k)} ${pct(k.c[0])} (likely ${range(k.c[1], k.c[2])})`).join(', ')}. ${list([...new Set(tied.map(k => share(k.share)))])} of ${s.ads} ask for them.`);
     let title, lines;
     if (first.length && b) {
       title = `Start with ${list(first.map(short), 'or')}`;
       lines = [`${upper(s.ads)} name ${first.length > 1 ? 'these' : 'it'} most: ${names(first)}. If you know ${first.length > 1 ? 'one' : 'it'}, mark it in step 2.`,
-        `<b>${b.share < RARE ? 'Later, perhaps' : 'Then'} ${esc(b.label)}.</b> ${esc(payLine)}`];
+        `<b>Then ${esc(list(tied.map(short), 'or'))}.</b> ${esc(payLine)}`];
     } else if (b) {
-      title = `Look at ${short(b)} next`;
+      title = `Look at ${list(tied.map(short), 'or')} next`;
       lines = [esc(payLine)];
     } else if (first.length) {
       title = `Start with ${list(first.map(short), 'or')}`;
-      lines = [`No skill you are missing goes clearly with higher pay and is also in demand here. So start with what ${esc(s.ads)} ask for: ${esc(names(first))}.`];
+      lines = [`No skill you are missing goes with higher pay in both sources and is also common in these ads. So start with what ${esc(s.ads)} ask for: ${esc(names(first))}.`];
     } else {
       title = 'You have the skills that ads ask for most';
       lines = ['Look at depth, projects or a new role rather than another tool.'];
@@ -93,21 +94,25 @@
     // How sure is it?
     let sure = 'Medium for demand, low for pay', evidence = [];
     if (b) {
-      const alone = s.place === 'all' ? 2 : (D.clear_alone[s.place] || {})[b.id] || 0, [adGap, adLow] = D.us_ads[s.role][b.id];
-      sure = alone === 2 && adLow > 0 && s.covered ? 'Medium' : 'Low to medium';
-      evidence.push(adLow > 0 ? `US ${ADS[s.role]} ads point the same way, with a gap of ${pct(adGap)}.` : `US ${ADS[s.role]} ads show no clear gap, so this rests on the survey.`);
+      const alone = k => s.place === 'all' ? 2 : (D.clear_alone[s.place] || {})[k.id] || 0, ads = k => D.us_ads[s.role][k.id];
+      const own = k => s.role === 'all' ? null : D.role_alone[s.role][k.id];
+      const solid = k => alone(k) === 2 && ads(k)[1] > 0 && s.covered && (!own(k) || own(k)[1] > 0);
+      sure = tied.every(solid) ? 'Medium' : 'Low to medium';
+      const figure = g => `${pct(g[0])} (${range(g[1], g[2])})`;
+      evidence.push(`US ${ADS[s.role]} ads: ${tied.map(k => `${short(k)} ${figure(ads(k))}${ads(k)[1] > 0 ? '' : ', not clear'}`).join('; ')}.`);
+      if (s.role !== 'all') evidence.push(`${upper(ROLES[s.role])} alone, in the survey: ${tied.map(k => `${short(k)} ${figure(own(k))}${own(k)[1] > 0 ? '' : ', not clear'}`).join('; ')}.`);
       if (!s.covered) evidence.push(`It cannot be checked for ${the(s.country)}.`);
-      else if (s.place !== 'all') evidence.push(`On its own answers (${b.c[5]} users among ${b.c[6]} people), ${the(s.place)} ${alone === 2 ? 'shows the gap too' : alone ? 'shows it only weakly' : 'cannot show it, so the number leans on other countries'}.`);
+      else if (s.place !== 'all') evidence.push(`${upper(the(s.place))} alone: ${tied.map(k => `${short(k)} ${alone(k) === 2 ? 'clear' : alone(k) ? 'only weakly clear' : 'not clear'} (${k.c[5]} users among ${k.c[6]} people)`).join('; ')}. The page therefore also uses answers from other countries.`);
     } else evidence.push(`Demand is based on ${s.demand.ads.toLocaleString('en-US')} ads from 2023.`);
     $('advice').innerHTML = `<p class="big">${esc(title)}</p>${lines.map(l => `<p>${l}</p>`).join('')}<p class="sure"><b>Confidence:</b> ${sure.toLowerCase()}</p>`;
 
     // The other options, and why they are not first
     const reason = k => k.evidence === 'Sources disagree' ? 'higher pay in the survey, lower in US ads'
-      : !inRole(s, k) ? `${ROLES[s.role]} alone do not show a clear gap` : !k.c[7] ? 'not enough answers in this group' : k.c[1] <= 0 ? 'the pay gap is not clear here'
-      : `higher pay (${pct(k.c[0])}), but named in ${share(k.share)} of ads`;
+      : !k.c[7] ? 'not enough answers in this group' : k.c[1] <= 0 ? 'the pay gap is not clear here'
+      : k.share < D.rules.common ? `higher pay (${pct(k.c[0])}), but named in only ${share(k.share)} of ads` : 'higher pay in the survey, not clear in US ads';
     const others = s.skills.filter(k => !best.includes(k) && !known.has(k.id) && k.c && (/^Best supported/.test(k.decision) || (k.c[7] && k.c[1] > 0)));
     const parts = [['How sure is this?', evidence.map(esc)]];
-    if (best.length > 1) parts.push(['Just as good for pay', [esc(best.slice(1).map(k => `${k.label} (${pct(k.c[0])}, ${share(k.share)} of ads)`).join(', ')) + '. The gaps cannot be told apart, so the skill that ads name most comes first.']]);
+    if (best.length > tied.length) parts.push(['Just as good for pay', [esc(best.slice(tied.length).map(k => `${k.label} (${pct(k.c[0])}, ${share(k.share)} of ads)`).join(', ')) + '. The gaps cannot be told apart, so the skills that ads name most come first.']]);
     if (others.length) parts.push(['Not first, because', others.map(k => `${esc(k.label)}: ${esc(reason(k))}.`)]);
     $('why').innerHTML = '<h2>Why this answer?</h2>'
       + (s.covered ? '' : `<p class="warn">Only ${people[s.country]} data professionals from ${esc(the(s.country))} answered the survey, and ${D.rules.min_country} are needed. Pay gaps on this page are for all countries together.</p>`)

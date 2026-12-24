@@ -113,8 +113,7 @@ def pay_gap(colours: dict) -> Canvas:
             c.bar(scale(0), scale(r["raw_gap"]), y, 30, "raw")
             c.bar(scale(0), scale(r["gap"]), y, 18, kind)
             c.whisker(scale(r["low"]), scale(r["high"]), y)
-            if r["raw_gap"] > r["high"]:
-                c.text(scale(r["raw_gap"]) + 8, y + 6, pct(r["raw_gap"]), 17, "soft")
+            c.text(scale(max(r["raw_gap"], r["high"])) + 8, y + 6, pct(r["raw_gap"]), 17, "soft")
             c.text(582, y + 8, pct(r["gap"]), 23, f"{kind}_text", bold=True, align="right")
             c.text(596, y + 6, span(r["low"], r["high"]), 17, "soft")
             y += 43
@@ -141,8 +140,7 @@ def pay_gap_phone(colours: dict) -> Canvas:
         c.bar(scale(0), scale(r["gap"]), y + 25, 15, kind)
         c.whisker(scale(r["low"]), scale(r["high"]), y + 25)
         c.line([scale(0)] * 2, [y + 9, y + 41], "soft", 1.2)
-        if r["raw_gap"] > r["high"]:
-            c.text(scale(r["raw_gap"]) + 7, y + 31, pct(r["raw_gap"]), 15, "soft")
+        c.text(scale(max(r["raw_gap"], r["high"])) + 7, y + 31, pct(r["raw_gap"]), 15, "soft")
     c.text(scale(0), 688, "same pay", 14, "soft", align="center")
     return c
 

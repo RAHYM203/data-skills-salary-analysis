@@ -20,7 +20,7 @@ Five findings, each with one chart. "Gap" always means an average difference bet
 | Apache Spark (asked 2023-2024) | {{survey_skill_gaps | skill_id=spark | raw_gap | pct1}} | {{survey_skill_gaps | skill_id=spark | gap | pct1}} | {{survey_skill_gaps | skill_id=spark | ci}} | {{survey_skill_gaps | skill_id=spark | users | int}} | {{survey_skill_gaps | skill_id=spark | n | int}} |
 | Snowflake | {{survey_skill_gaps | skill_id=snowflake | raw_gap | pct1}} | {{survey_skill_gaps | skill_id=snowflake | gap | pct1}} | {{survey_skill_gaps | skill_id=snowflake | ci}} | {{survey_skill_gaps | skill_id=snowflake | users | int}} | {{survey_skill_gaps | skill_id=snowflake | n | int}} |
 
-What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. For AWS, experience and role matter most. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
+What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. For AWS no single thing dominates: country, role and employer, experience and the other skills each take off a few points. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
 
 All three gaps survive the correction for testing 22 skills. None is clearly larger than another: AWS minus Snowflake is {{top_skill_differences | first=aws,second=snowflake | difference | pct1}} ({{top_skill_differences | first=aws,second=snowflake | ci}}).
 
@@ -34,13 +34,7 @@ The size moves, the direction does not. Matched groups give the largest figures 
 
 Snowflake does fail in two smaller samples: 2025 alone ({{robustness | variant=2025 only,skill_id=snowflake | ci}}) and 2026 alone ({{robustness | variant=2026 only,skill_id=snowflake | ci}}). AWS is clear in each of the four years.
 
-<details><summary>All checks for six skills</summary>
-
-{{block robustness}}
-
-BigQuery is unclear among full-time employees, in 2024 alone and in 2026 alone. Kubernetes is unclear in 2026 alone, R in 2023 and 2026 alone. Without role, company size and work setting the AWS gap rises to {{robustness | variant=Without controls for role; company size and work setting,skill_id=aws | gap | pct1}}. If a tool helps people into better-paid roles or companies, the main figure leaves that part out.
-
-</details>
+All checks for every skill are in [robustness.csv](../results/robustness.csv). Two of them matter for reading the size. Without the controls for role, company size and work setting the AWS gap rises to {{robustness | variant=Without controls for role; company size and work setting,skill_id=aws | gap | pct1}}: if a tool helps people into better-paid roles or companies, the main figure leaves that part out. And adding industry and management role lowers it to {{robustness | variant=Same people, with industry and manager controls,skill_id=aws | gap | pct1}}.
 
 **Confidence.** High that a gap exists among survey respondents for AWS, and for Spark in 2023-2024; medium for Snowflake. Medium for the size of all three.
 
@@ -54,7 +48,7 @@ Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.
 
 The ads are {{ad_skill_gaps | skill_id=aws | n | int}} US data-job ads from 2023 in which the employer states yearly pay. AWS, Spark, Snowflake and BigQuery go with higher pay in both sources, and R with lower pay in both. For AWS the ads show {{ad_skill_gaps | skill_id=aws | gap | pct1}} ({{ad_skill_gaps | skill_id=aws | ci}}), for Spark {{ad_skill_gaps | skill_id=spark | gap | pct1}} ({{ad_skill_gaps | skill_id=spark | ci}}) and for Snowflake {{ad_skill_gaps | skill_id=snowflake | gap | pct1}} ({{ad_skill_gaps | skill_id=snowflake | ci}}).
 
-Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} of them are clear in the same direction. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} would still match, and {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} or more would do so {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time (100,000 random shuffles). That is borderline. And each of the three tools fails at least one stricter check:
+Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} of them are clear in the same direction. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} would still match, and {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} or more would do so {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time (100,000 random shuffles). That is borderline. Against four stricter checks AWS fails three, Snowflake two and Spark one:
 
 | Check on the ads | AWS | Spark | Snowflake |
 | --- | ---: | ---: | ---: |
@@ -66,9 +60,9 @@ Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | 
 
 The last row suggests that part of the ad gap for Spark and Snowflake is about which companies use them.
 
-Why are the ads so much lower? Country is not the reason: US respondents alone show {{source_comparison | skill_id=aws | survey_us_gap | pct1}} for AWS ({{source_comparison | skill_id=aws | ci survey_us_}}). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is the better guide.
+Why are the ads so much lower? Country is not the reason: US respondents alone show {{source_comparison | skill_id=aws | survey_us_gap | pct1}} for AWS ({{source_comparison | skill_id=aws | ci survey_us_}}). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is closer to what the tool is worth.
 
-The two sources disagree on Databricks, so it is classed as "not enough evidence". They also differ on Python: {{survey_skill_gaps | skill_id=python | gap | pct1}} in the survey ({{survey_skill_gaps | skill_id=python | ci}}) and {{ad_skill_gaps | skill_id=python | gap | pct1}} in the ads ({{ad_skill_gaps | skill_id=python | ci}}). {{decision_guide | skill_id=python | users | int}} of {{decision_guide | skill_id=python | n | int}} survey respondents use Python, which leaves few people to compare with.
+The two sources disagree on Databricks, so it gets no clear answer. They also disagree on Python: {{survey_skill_gaps | skill_id=python | gap | pct1}} in the survey ({{survey_skill_gaps | skill_id=python | ci}}) and {{ad_skill_gaps | skill_id=python | gap | pct1}} in the ads ({{ad_skill_gaps | skill_id=python | ci}}). The ranges do not overlap, and the difference stays clear after correcting for 22 skills. Sampling noise does not explain it. Who is hiring explains part: within the same company the ad gap is {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | ci}}).
 
 **Confidence.** Medium for the direction, low for the size: this is one country and one year.
 
@@ -80,7 +74,7 @@ Results: [source_comparison.csv](../results/source_comparison.csv), [ad_gap_vari
 
 *How to read this: the left side shows how often ads name a skill, the right side the pay gap among similar people.*
 
-SQL is in {{decision_guide | skill_id=sql | demand_share | share}} and Python in {{decision_guide | skill_id=python | demand_share | share}} of {{demand_by_skill | country=All countries,role=all,skill_id=sql | ads | int}} data-job ads worldwide. Neither shows a clear gap in the survey: SQL {{survey_skill_gaps | skill_id=sql | gap | pct1}} ({{survey_skill_gaps | skill_id=sql | ci}}), Python {{survey_skill_gaps | skill_id=python | gap | pct1}} ({{survey_skill_gaps | skill_id=python | ci}}). Most people in the survey already use them, which leaves a small and unusual group to compare with.
+SQL is in {{decision_guide | skill_id=sql | demand_share | share}} and Python in {{decision_guide | skill_id=python | demand_share | share}} of {{demand_by_skill | country=All countries,role=all,skill_id=sql | ads | int}} data-job ads worldwide. Neither shows a clear gap in the survey: SQL {{survey_skill_gaps | skill_id=sql | gap | pct1}} ({{survey_skill_gaps | skill_id=sql | ci}}), Python {{survey_skill_gaps | skill_id=python | gap | pct1}} ({{survey_skill_gaps | skill_id=python | ci}}).
 
 Job ads cover a wider range of work, and there both do. Python has the largest gap of all 25 skills in US ads, {{ad_skill_gaps | skill_id=python | gap | pct1}} ({{ad_skill_gaps | skill_id=python | ci}}), and SQL has {{ad_skill_gaps | skill_id=sql | gap | pct1}}. Excel goes with {{ad_skill_gaps | skill_id=excel | gap | pct1}} ({{ad_skill_gaps | skill_id=excel | ci}}), most likely because it marks less technical jobs, although that could not be tested.
 
@@ -96,11 +90,11 @@ Results: [demand_by_skill.csv](../results/demand_by_skill.csv), [decision_guide.
 
 The model finds little difference between countries. AWS runs from {{skill_gaps_by_group | skill_id=aws,country=Italy,role=all,experience=all | gap | pct1}} in Italy ({{skill_gaps_by_group | skill_id=aws,country=Italy,role=all,experience=all | ci}}) to {{skill_gaps_by_group | skill_id=aws,country=Poland,role=all,experience=all | gap | pct1}} in Poland ({{skill_gaps_by_group | skill_id=aws,country=Poland,role=all,experience=all | ci}}), and the two ranges overlap almost completely. That is partly how the model works: small countries are pulled towards the average. On their own answers, three countries show a gap: the United States {{skill_gaps_single_country | country=United States,skill_id=aws | gap | pct1}} ({{skill_gaps_single_country | country=United States,skill_id=aws | ci}}), Germany {{skill_gaps_single_country | country=Germany,skill_id=aws | gap | pct1}} ({{skill_gaps_single_country | country=Germany,skill_id=aws | ci}}) and the United Kingdom {{skill_gaps_single_country | country=United Kingdom,skill_id=aws | gap | pct1}} ({{skill_gaps_single_country | country=United Kingdom,skill_id=aws | ci}}). India alone shows {{skill_gaps_single_country | country=India,skill_id=aws | gap | pct1}} ({{skill_gaps_single_country | country=India,skill_id=aws | ci}}), which rules nothing in or out.
 
-The next table uses each role's own answers. The estimates vary more here, though most ranges still overlap:
+Roles do not differ clearly either. The next table uses each role's own answers, and none of 15 comparisons between roles is clear after correction ([role_differences.csv](../results/role_differences.csv)):
 
 {{block roles}}
 
-What really separates the roles is demand. Only {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads name AWS, against {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} of engineer ads, and analysts alone show no clear gap for AWS or Spark. For analysts Snowflake and BigQuery look large, but those figures rest on {{skill_gaps_single_role | role=analyst,skill_id=snowflake | users | int}} and {{skill_gaps_single_role | role=analyst,skill_id=bigquery | users | int}} people, and only BigQuery survives the correction for many skills.
+What really separates the roles is demand. Only {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads name AWS, against {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} of engineer ads, and that is what the [advice per role](decision_guide.md#which-tool-for-which-role) is based on. The large analyst figures for Snowflake and BigQuery rest on {{skill_gaps_single_role | role=analyst,skill_id=snowflake | users | int}} and {{skill_gaps_single_role | role=analyst,skill_id=bigquery | users | int}} people.
 
 <details><summary>AWS in each country, with demand and trend</summary>
 
@@ -124,7 +118,7 @@ What really separates the roles is demand. Only {{demand_by_skill | country=All 
 
 A separate model on {{data_role_interaction | skill_id=aws | n_all | int}} people in all technical roles finds an AWS gap of {{data_role_interaction | skill_id=aws | others_gap | pct1}} outside data work too, so the pattern is not special to data jobs.
 
-**Confidence.** Medium for countries, because the figures assume that countries resemble each other. High that engineers show the AWS and Spark gaps and scientists the AWS gap; low for analysts.
+**Confidence.** Medium for countries, because the figures assume that countries resemble each other. High that engineers and scientists each show the AWS gap; low for any difference between roles.
 
 Results: [skill_gaps_by_group.csv](../results/skill_gaps_by_group.csv), [skill_gaps_single_country.csv](../results/skill_gaps_single_country.csv), [skill_gaps_single_role.csv](../results/skill_gaps_single_role.csv)
 
@@ -138,7 +132,7 @@ Over a year the index for data and analytics jobs moved by {{demand_trend | coun
 
 The 12-week forecast is "no change" in all five countries. For Germany that means about {{forecast | country=DE,horizon=12 | forecast | num1}} in mid-February 2027, with a likely range of {{forecast | country=DE,horizon=12 | low95 | num1}} to {{forecast | country=DE,horizon=12 | high95 | num1}}.
 
-That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. Tested on forecasts from 2025 on, it was worse everywhere:
+That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it did not beat "no change" anywhere. In Canada and the United Kingdom it was clearly worse; in the other three countries the difference could be luck:
 
 {{block backtest}}
 

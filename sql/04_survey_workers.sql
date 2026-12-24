@@ -5,7 +5,7 @@
 
 CREATE OR REPLACE TABLE stg.worker AS
 WITH typed AS (
-    SELECT survey_year || '-' || response_id AS respondent_id, s.*,
+    SELECT s.*,
            try_cast(pay_usd AS DOUBLE) AS pay_usd_nominal,
            try_cast(pay_local AS DOUBLE) AS pay_local_reported,
            -- Total work experience if stated, otherwise years of professional coding.
@@ -57,12 +57,12 @@ WHERE is_employee OR is_self_employed;
 CREATE OR REPLACE TABLE stg.worker_tool AS
 SELECT DISTINCT w.respondent_id, w.survey_year, trim(u.tool) AS tool
 FROM stg.worker w
-JOIN stg.survey s ON s.survey_year || '-' || s.response_id = w.respondent_id,
+JOIN stg.survey s USING (respondent_id),
      unnest(string_split(s.tools, ';')) AS u(tool)
 WHERE trim(u.tool) <> '';
 
 -- Rule (b) below removes most monthly figures entered as yearly, which are 12 times too low.
--- The limits were set before the skill models were run.
+-- docs/findings.md shows the result with other limits.
 CREATE OR REPLACE TABLE clean.country_pay_centre AS
 SELECT country, median(pay_usd_2026) AS median_pay, count(*) AS n
 FROM stg.worker

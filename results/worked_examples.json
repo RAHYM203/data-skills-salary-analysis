@@ -134,6 +134,19 @@
   },
   "paying": [
    {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "gap": 0.090495,
+    "low": 0.023915,
+    "high": 0.16141,
+    "users_country": 223,
+    "n_country": 931,
+    "users_cell": 39,
+    "n_cell": 156,
+    "demand": 0.2286,
+    "decision": "Best supported for higher pay"
+   },
+   {
     "skill_id": "aws",
     "label": "AWS",
     "gap": 0.10573,
@@ -144,19 +157,6 @@
     "users_cell": 164,
     "n_cell": 277,
     "demand": 0.2029,
-    "decision": "Best supported for higher pay"
-   },
-   {
-    "skill_id": "snowflake",
-    "label": "Snowflake",
-    "gap": 0.098191,
-    "low": 0.041754,
-    "high": 0.15768,
-    "users_country": 289,
-    "n_country": 1389,
-    "users_cell": 33,
-    "n_cell": 277,
-    "demand": 0.053,
     "decision": "Best supported for higher pay"
    }
   ],

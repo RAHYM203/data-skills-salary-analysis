@@ -6,7 +6,7 @@ What the data can answer, what was wrong with it, and what I did about it. Count
 
 | Problem | Size | What I did | Effect if ignored |
 | --- | --- | --- | --- |
-| US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States. 17,815 name a US place and none names Sudan; 3,966 name no place and came through the same search. No other country has this fault ([check](../results/audit_ads_place_check.csv)) | Sudan would look like a leading, well-paid data market |
+| US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States. 17,815 name a US place and none names Sudan; 3,966 name no place and came through the same search. No other country has this fault ([check](../results/audit_ads_place_check.csv)) | Sudan would look like a leading data market |
 | Advertised pay outside the US is mostly calculated by one website, not offered by employers | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads from that site | A website's guesses would count as employers' offers |
 | Monthly pay entered as yearly pay | All roles: 1,027 answers in 2023, 423 in 2026 | Removed when pay is more than 8 times below the country median. Not multiplied by 12, because nobody can tell which are monthly | Tested: gaps stay clear with a factor of 4 or no rule |
 | Many people do not state pay | See the table below | Not filled in. Checked by giving more weight to people like those who stay silent | AWS moves from +10.8% to +11.6% |
@@ -115,7 +115,7 @@ Among data roles this runs from 24% in France to 55% in India ([all countries](.
 ## Prices and official statistics
 
 - Purchasing-power factors end in 2025. For 2026 they are moved forward with monthly consumer prices. Australia, New Zealand, Serbia and Ukraine have no such prices, so their 2025 factor is kept.
-- 49 countries are mapped by name. Everyone else is kept as "Other countries" without a purchasing-power figure.
+- 49 countries are mapped by name. Everyone else is kept as "Other countries" without a purchasing-power figure. These countries also share one median for the pay limit, which is crude. Leaving them out moves the AWS gap from +10.8% to +9.3%.
 - Survey pay ranks 16 European countries almost as official earnings do (rank correlation 0.94). The official figure is Eurostat's average for all "Professionals" in 2022, a much wider group.
 
 ## Sources

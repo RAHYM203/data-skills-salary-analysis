@@ -2,7 +2,7 @@
 
 Use this page to check a range you already have in mind. Find the row for your country and role, then the column for the experience you need. If a cell says "not enough data", use "all levels" and widen the range. Compare it with current local salary data as well, because many of these answers are two or three years old.
 
-**Set the range by role, country and experience. Treat a single tool as a few percent at most.** Similar US jobs that name AWS, Spark or Snowflake offer only 2% to 3% more. Going above that needs another reason, such as a shortage you have seen in your own hiring.
+**Set the range by role, country and experience. Treat a single tool as a few percent at most.** Similar US jobs that name AWS, Spark or Snowflake offer only 2% to 3% more. The survey gap of about 10% compares what people earn in total, including what they bring besides the tool; the ad figure is closer to what you are deciding, an offer. Going above that needs another reason, such as a shortage you have seen in your own hiring.
 
 ## In US dollars
 

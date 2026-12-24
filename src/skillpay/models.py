@@ -7,6 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy.stats import norm
 from threadpoolctl import threadpool_limits
 
 from .build import connect
@@ -115,9 +116,10 @@ def gap_ladder(frame: pd.DataFrame, blocks) -> pd.DataFrame:
     steps = {
         "1 raw": raw_gaps(frame, blocks),
         "2 + country and year": survey_gaps(frame, blocks, False, ["country_fe", "survey_year"], together=False),
-        "3 + experience, role and job": survey_gaps(frame, blocks, False, CONTROLS, together=False),
-        "4 + other studied skills": survey_gaps(frame, blocks, False),
-        "5 + number of other tools": survey_gaps(frame, blocks, True),
+        "3 + experience": survey_gaps(frame, blocks, False, ["country_fe", "survey_year", "experience_band"], together=False),
+        "4 + role, education, company": survey_gaps(frame, blocks, False, CONTROLS, together=False),
+        "5 + other studied skills": survey_gaps(frame, blocks, False),
+        "6 + number of other tools": survey_gaps(frame, blocks, True),
     }
     return pd.concat([t.assign(step=k) for k, t in steps.items()])[["step", "skill_id", "gap", "low", "high"]]
 
@@ -285,9 +287,15 @@ def compare_sources(survey: pd.DataFrame, survey_us: pd.DataFrame, ads: pd.DataF
     out = out.merge(survey_us[keep[:-1]].add_prefix("survey_us_").rename(columns={"survey_us_skill_id": "skill_id"}), how="left")
     out = out.merge(ads[keep].add_prefix("ads_").rename(columns={"ads_skill_id": "skill_id"}), how="left")
 
+    error = lambda s: (np.log1p(out[f"{s}_high"]) - np.log1p(out[f"{s}_low"])) / (2 * Z95)
+    out["difference_z"] = (np.log1p(out["survey_gap"]) - np.log1p(out["ads_gap"])) / np.hypot(error("survey"), error("ads"))
+    out["difference_p_holm"] = holm(pd.Series(2 * norm.sf(out["difference_z"].abs()), index=out.index)[out["in_survey"]])
+
     def verdict(r):
         if not r["in_survey"]:
             return "ads only"
+        if r["survey_gap"] * r["ads_gap"] < 0 and r["difference_p_holm"] < 0.05:      # opposite signs, too far apart for chance
+            return "sources disagree"
         clear_s, clear_a = r["survey_low"] * r["survey_high"] > 0, r["ads_low"] * r["ads_high"] > 0
         same = r["survey_gap"] * r["ads_gap"] > 0
         if clear_s and clear_a:
@@ -324,6 +332,7 @@ def robustness(con, frame: pd.DataFrame, blocks) -> pd.DataFrame:
         "2023 and 2024": (frame[year <= 2024], {}),
         "2023 and 2024, also adjusted for Spark and libraries": (frame[year <= 2024], {"available": libraries}),
         "United States excluded": (frame[frame["country"] != "United States"], {}),
+        "Without countries that share one pay limit": (frame[frame["country"] != "Other countries"], {}),
         "Full-time employees only": (frame[frame["full_time_employee"]], {}),
         "Without AI/ML engineers (2025-2026)": (frame[frame["role_raw"] != "AI/ML engineer"], {}),
         "Without people listing more than 60 tools": (frame[frame["tools_listed"] <= 60], {}),

@@ -3,6 +3,7 @@
 CREATE SCHEMA IF NOT EXISTS stg;
 
 CREATE OR REPLACE TABLE stg.survey AS
+WITH every_year AS (
 SELECT 2023 AS survey_year, ResponseId AS response_id, CompTotal AS pay_local, ConvertedCompYearly AS pay_usd,
        Country AS country_raw, Currency AS currency_raw, DevType AS role_raw,
        Employment AS employment_raw, NULL::VARCHAR AS employment_extra,
@@ -35,4 +36,6 @@ SELECT 2026, ResponseId, Compensation, ConvertedCompYearly, Country, Currency, R
        WorkExp, NULL, Education, OrgSize, WorkSetting,
        concat_ws(';', LanguagesHaveWorkedWith, DatabasesHaveWorkedWith, CloudPlatHaveWorkedWith),
        coalesce(LanguagesHaveWorkedWith, DatabasesHaveWorkedWith, CloudPlatHaveWorkedWith) IS NOT NULL
-FROM raw.survey_2026;
+FROM raw.survey_2026
+)
+SELECT survey_year || '-' || response_id AS respondent_id, * FROM every_year;

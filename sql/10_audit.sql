@@ -20,7 +20,7 @@ UNION ALL SELECT 3007, 'Eurostat Structure of Earnings Survey 2022', 'yearly ear
 -- How many data-role responses remain after each step.
 CREATE OR REPLACE TABLE audit.survey_funnel AS
 WITH all_data AS (
-    SELECT s.survey_year, s.survey_year || '-' || s.response_id AS respondent_id
+    SELECT s.survey_year, s.respondent_id
     FROM stg.survey s JOIN map.survey_roles r ON r.survey_year = s.survey_year AND r.option_text = s.role_raw
 ), flags AS (
     SELECT a.survey_year, w.respondent_id IS NOT NULL AS works, w.pay_usd_nominal IS NOT NULL AS has_pay,

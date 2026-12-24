@@ -20,7 +20,7 @@ Five findings, each with one chart. "Gap" always means an average difference bet
 | Apache Spark (asked 2023-2024) | +16.4% | +10.3% | +5.9% to +14.9% | 889 | 3,412 |
 | Snowflake | +44.9% | +10.0% | +5.9% to +14.2% | 704 | 5,101 |
 
-What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. For AWS, experience and role matter most. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
+What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. For AWS no single thing dominates: country, role and employer, experience and the other skills each take off a few points. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
 
 All three gaps survive the correction for testing 22 skills. None is clearly larger than another: AWS minus Snowflake is +0.7% (-4.4% to +6.2%).
 
@@ -34,35 +34,7 @@ The size moves, the direction does not. Matched groups give the largest figures 
 
 Snowflake does fail in two smaller samples: 2025 alone (-0.6% to +20.4%) and 2026 alone (-2.4% to +28.2%). AWS is clear in each of the four years.
 
-<details><summary>All checks for six skills</summary>
-
-| Check | n | AWS | Spark | Snowflake | BigQuery | Kubernetes | R |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main result | 5,101 | +11% (+7% to +14%) | +10% (+6% to +15%) | +10% (+6% to +14%) | +9% (+4% to +14%) | +9% (+5% to +13%) | -7% (-10% to -4%) |
-| Median instead of average | 5,101 | +10% (+8% to +13%) | +9% (+6% to +13%) | +7% (+3% to +11%) | +8% (+4% to +12%) | +8% (+4% to +11%) | -7% (-9% to -4%) |
-| Weighted by how likely people are to state pay | 5,101 | +12% (+8% to +16%) | +11% (+5% to +16%) | +9% (+4% to +15%) | +10% (+4% to +16%) | +9% (+5% to +13%) | -8% (-12% to -4%) |
-| Outliers: only 1,000 to 1,000,000 USD | 5,202 | +10% (+6% to +14%) | +12% (+6% to +18%) | +10% (+5% to +16%) | +7% (0% to +14%) | +12% (+7% to +17%) | -7% (-11% to -3%) |
-| Outliers: pay within a factor of 4 of the country median | 4,948 | +10% (+7% to +13%) | +9% (+5% to +13%) | +8% (+4% to +11%) | +8% (+4% to +12%) | +9% (+6% to +12%) | -6% (-9% to -4%) |
-| Outliers: extreme 1% capped instead of removed | 5,202 | +10% (+6% to +14%) | +12% (+6% to +17%) | +10% (+5% to +15%) | +8% (+2% to +15%) | +11% (+7% to +16%) | -7% (-10% to -3%) |
-| 2023 only | 2,259 | +8% (+3% to +13%) | +8% (+3% to +13%) | +11% (+5% to +18%) | +11% (+4% to +19%) | +6% (0% to +12%) | -2% (-7% to +2%) |
-| 2024 only | 1,153 | +14% (+6% to +22%) | +15% (+6% to +23%) | +9% (+1% to +18%) | +1% (-9% to +12%) | +13% (+5% to +22%) | -9% (-15% to -2%) |
-| 2025 only | 1,162 | +13% (+5% to +21%) | not asked | +9% (-1% to +20%) | +18% (+6% to +30%) | +8% (+1% to +16%) | -14% (-21% to -7%) |
-| 2026 only | 527 | +14% (+2% to +28%) | not asked | +12% (-2% to +28%) | -2% (-17% to +18%) | +5% (-9% to +21%) | -13% (-26% to +2%) |
-| 2025 and 2026 | 1,689 | +13% (+7% to +20%) | not asked | +8% (+1% to +16%) | +11% (+2% to +21%) | +8% (+1% to +15%) | -13% (-19% to -7%) |
-| 2023 and 2024 | 3,412 | +10% (+6% to +14%) | +10% (+6% to +15%) | +11% (+6% to +16%) | +8% (+3% to +15%) | +9% (+4% to +14%) | -5% (-8% to -1%) |
-| 2023 and 2024, also adjusted for Spark and libraries | 3,412 | +9% (+5% to +13%) | +10% (+6% to +15%) | +11% (+6% to +16%) | +8% (+2% to +14%) | +8% (+3% to +13%) | -5% (-9% to -1%) |
-| United States excluded | 3,712 | +12% (+8% to +16%) | +11% (+5% to +17%) | +10% (+5% to +16%) | +9% (+3% to +15%) | +7% (+2% to +12%) | -5% (-9% to -1%) |
-| Full-time employees only | 4,074 | +8% (+5% to +12%) | +9% (+5% to +14%) | +10% (+5% to +14%) | +4% (-1% to +9%) | +8% (+4% to +12%) | -6% (-9% to -3%) |
-| Without AI/ML engineers (2025-2026) | 4,664 | +11% (+7% to +14%) | +10% (+6% to +15%) | +10% (+6% to +14%) | +9% (+4% to +14%) | +9% (+5% to +13%) | -5% (-8% to -2%) |
-| Without people listing more than 60 tools | 5,093 | +11% (+7% to +14%) | +10% (+6% to +15%) | +10% (+6% to +14%) | +9% (+4% to +14%) | +8% (+5% to +12%) | -7% (-10% to -4%) |
-| Without the control for number of other tools | 5,101 | +11% (+8% to +15%) | +10% (+6% to +15%) | +10% (+6% to +14%) | +8% (+3% to +13%) | +9% (+6% to +13%) | -7% (-10% to -4%) |
-| Without controls for role; company size and work setting | 5,101 | +14% (+10% to +17%) | +14% (+9% to +19%) | +12% (+8% to +16%) | +12% (+7% to +17%) | +11% (+7% to +15%) | -8% (-11% to -5%) |
-| Only people who stated industry and manager role | 3,584 | +9% (+6% to +13%) | +11% (+5% to +17%) | +8% (+4% to +14%) | +9% (+4% to +15%) | +8% (+4% to +13%) | -9% (-12% to -5%) |
-| Same people, with industry and manager controls | 3,584 | +9% (+5% to +13%) | +10% (+4% to +16%) | +7% (+2% to +12%) | +8% (+3% to +14%) | +7% (+3% to +12%) | -7% (-11% to -3%) |
-
-BigQuery is unclear among full-time employees, in 2024 alone and in 2026 alone. Kubernetes is unclear in 2026 alone, R in 2023 and 2026 alone. Without role, company size and work setting the AWS gap rises to +13.6%. If a tool helps people into better-paid roles or companies, the main figure leaves that part out.
-
-</details>
+All checks for every skill are in [robustness.csv](../results/robustness.csv). Two of them matter for reading the size. Without the controls for role, company size and work setting the AWS gap rises to +13.6%: if a tool helps people into better-paid roles or companies, the main figure leaves that part out. And adding industry and management role lowers it to +8.9%.
 
 **Confidence.** High that a gap exists among survey respondents for AWS, and for Spark in 2023-2024; medium for Snowflake. Medium for the size of all three.
 
@@ -76,7 +48,7 @@ Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.
 
 The ads are 13,903 US data-job ads from 2023 in which the employer states yearly pay. AWS, Spark, Snowflake and BigQuery go with higher pay in both sources, and R with lower pay in both. For AWS the ads show +2.3% (+0.2% to +4.5%), for Spark +3.3% (+1.3% to +5.2%) and for Snowflake +2.0% (+0.3% to +3.7%).
 
-Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 11 in the ads. 5 of them are clear in the same direction. If the two lists were unrelated, about 2.5 would still match, and 5 or more would do so 5% of the time (100,000 random shuffles). That is borderline. And each of the three tools fails at least one stricter check:
+Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 11 in the ads. 5 of them are clear in the same direction. If the two lists were unrelated, about 2.5 would still match, and 5 or more would do so 5% of the time (100,000 random shuffles). That is borderline. Against four stricter checks AWS fails three, Snowflake two and Spark one:
 
 | Check on the ads | AWS | Spark | Snowflake |
 | --- | ---: | ---: | ---: |
@@ -88,9 +60,9 @@ Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 
 
 The last row suggests that part of the ad gap for Spark and Snowflake is about which companies use them.
 
-Why are the ads so much lower? Country is not the reason: US respondents alone show +9.0% for AWS (+3.4% to +15.0%). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is the better guide.
+Why are the ads so much lower? Country is not the reason: US respondents alone show +9.0% for AWS (+3.4% to +15.0%). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is closer to what the tool is worth.
 
-The two sources disagree on Databricks, so it is classed as "not enough evidence". They also differ on Python: -3.8% in the survey (-8.0% to +0.7%) and +6.4% in the ads (+4.7% to +8.0%). 4,444 of 5,101 survey respondents use Python, which leaves few people to compare with.
+The two sources disagree on Databricks, so it gets no clear answer. They also disagree on Python: -3.8% in the survey (-8.0% to +0.7%) and +6.4% in the ads (+4.7% to +8.0%). The ranges do not overlap, and the difference stays clear after correcting for 22 skills. Sampling noise does not explain it. Who is hiring explains part: within the same company the ad gap is +2.6% (+1.1% to +4.1%).
 
 **Confidence.** Medium for the direction, low for the size: this is one country and one year.
 
@@ -102,7 +74,7 @@ Results: [source_comparison.csv](../results/source_comparison.csv), [ad_gap_vari
 
 *How to read this: the left side shows how often ads name a skill, the right side the pay gap among similar people.*
 
-SQL is in 59% and Python in 58% of 525,102 data-job ads worldwide. Neither shows a clear gap in the survey: SQL -1.7% (-4.8% to +1.6%), Python -3.8% (-8.0% to +0.7%). Most people in the survey already use them, which leaves a small and unusual group to compare with.
+SQL is in 59% and Python in 58% of 525,102 data-job ads worldwide. Neither shows a clear gap in the survey: SQL -1.7% (-4.8% to +1.6%), Python -3.8% (-8.0% to +0.7%).
 
 Job ads cover a wider range of work, and there both do. Python has the largest gap of all 25 skills in US ads, +6.4% (+4.7% to +8.0%), and SQL has +2.0%. Excel goes with -8.4% (-10.0% to -6.7%), most likely because it marks less technical jobs, although that could not be tested.
 
@@ -118,17 +90,17 @@ Results: [demand_by_skill.csv](../results/demand_by_skill.csv), [decision_guide.
 
 The model finds little difference between countries. AWS runs from +7.9% in Italy (+0.9% to +15.4%) to +12.3% in Poland (+4.5% to +20.6%), and the two ranges overlap almost completely. That is partly how the model works: small countries are pulled towards the average. On their own answers, three countries show a gap: the United States +9.0% (+3.4% to +15.0%), Germany +11.7% (+2.8% to +21.4%) and the United Kingdom +12.8% (+1.7% to +25.1%). India alone shows 0.0% (-20.5% to +25.7%), which rules nothing in or out.
 
-The next table uses each role's own answers. The estimates vary more here, though most ranges still overlap:
+Roles do not differ clearly either. The next table uses each role's own answers, and none of 15 comparisons between roles is clear after correction ([role_differences.csv](../results/role_differences.csv)):
 
-| Tool | Data engineer | Data scientist / ML | Data analyst |
-| --- | --- | --- | --- |
-| AWS | **Yes.** +12% (+7% to +18%), 38% of ads | **Yes.** +11% (+6% to +16%), 20% of ads | No. +6% (-4% to +17%), 6% of ads<br>gap not clear |
-| Apache Spark | **Yes.** +13% (+7% to +20%), 38% of ads | No. +6% (-1% to +14%), 21% of ads<br>gap not clear | No. 0% (-20% to +26%), 4% of ads<br>gap not clear |
-| Snowflake | No. +6% (+1% to +11%), 17% of ads<br>not clear after correction | No. +12% (+5% to +20%), 4% of ads<br>too few ads | No. +17% (+4% to +31%), 4% of ads<br>not clear after correction |
-| Kubernetes | No. +6% (+1% to +12%), 9% of ads<br>not clear after correction | No. +12% (+6% to +18%), 4% of ads<br>too few ads | No. +8% (-9% to +29%), 1% of ads<br>gap not clear |
-| BigQuery | No. +3% (-4% to +10%), 6% of ads<br>gap not clear | No. +9% (+2% to +17%), 2% of ads<br>not clear after correction | No. +22% (+8% to +39%), 2% of ads<br>too few ads |
+| Skill | Analysts only | Scientists / ML only | Engineers only |
+| --- | ---: | ---: | ---: |
+| AWS | +6% (-4% to +17%), 224 of 866 | +11% (+6% to +16%), 1,033 of 2,217 | +12% (+7% to +18%), 1,093 of 2,018 |
+| Apache Spark | 0% (-20% to +26%), 47 of 623 | +6% (-1% to +14%), 296 of 1,374 | +13% (+7% to +20%), 546 of 1,415 |
+| Snowflake | +17% (+4% to +31%), 89 of 866 | +12% (+5% to +20%), 219 of 2,217 | +6% (+1% to +11%), 396 of 2,018 |
+| BigQuery | +22% (+8% to +39%), 101 of 866 | +9% (+2% to +17%), 327 of 2,217 | +3% (-4% to +10%), 442 of 2,018 |
+| Kubernetes | +8% (-9% to +29%), 44 of 866 | +12% (+6% to +18%), 477 of 2,217 | +6% (+1% to +12%), 568 of 2,018 |
 
-What really separates the roles is demand. Only 6% of analyst ads name AWS, against 38% of engineer ads, and analysts alone show no clear gap for AWS or Spark. For analysts Snowflake and BigQuery look large, but those figures rest on 89 and 101 people, and only BigQuery survives the correction for many skills.
+What really separates the roles is demand. Only 6% of analyst ads name AWS, against 38% of engineer ads, and that is what the [advice per role](decision_guide.md#which-tool-for-which-role) is based on. The large analyst figures for Snowflake and BigQuery rest on 89 and 101 people.
 
 <details><summary>AWS in each country, with demand and trend</summary>
 
@@ -190,7 +162,7 @@ What really separates the roles is demand. Only 6% of analyst ads name AWS, agai
 
 A separate model on 96,561 people in all technical roles finds an AWS gap of +10.1% outside data work too, so the pattern is not special to data jobs.
 
-**Confidence.** Medium for countries, because the figures assume that countries resemble each other. High that engineers show the AWS and Spark gaps and scientists the AWS gap; low for analysts.
+**Confidence.** Medium for countries, because the figures assume that countries resemble each other. High that engineers and scientists each show the AWS gap; low for any difference between roles.
 
 Results: [skill_gaps_by_group.csv](../results/skill_gaps_by_group.csv), [skill_gaps_single_country.csv](../results/skill_gaps_single_country.csv), [skill_gaps_single_role.csv](../results/skill_gaps_single_role.csv)
 
@@ -204,7 +176,7 @@ Over a year the index for data and analytics jobs moved by -17.0% in Germany, -1
 
 The 12-week forecast is "no change" in all five countries. For Germany that means about 66.3 in mid-February 2027, with a likely range of 60.8 to 72.2.
 
-That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. Tested on forecasts from 2025 on, it was worse everywhere:
+That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it did not beat "no change" anywhere. In Canada and the United Kingdom it was clearly worse; in the other three countries the difference could be luck:
 
 | Country | Best model before 2025 | Its error against "no change", before 2025 | The same from 2025 on | Error of "no change", index points | 80% range held | 95% range held |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

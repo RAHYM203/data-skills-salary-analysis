@@ -5,17 +5,20 @@ import json
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 from .build import connect
-from .config import DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL
+from .config import DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL, Z95
 from .paths import RESULTS
 from .results import read, save
+from .stats import holm
 
 LEARN = "Best supported for higher pay"
 SOME = "Supported in some countries or roles"
 COMMON = "Common requirement, no large pay advantage"
 RARE = "No large pay advantage, less often required"
-UNSURE = "Not enough evidence"
+BOTH = "Two sources agree"
+UNSURE = "No clear answer on pay"
 
 EXAMPLES = [
     {"who": "Junior analyst in Poland", "country": "Poland", "role": "analyst", "experience": "0-4", "knows": ["excel", "sql"]},
@@ -53,7 +56,7 @@ def classify(sources: pd.DataFrame, cells: pd.DataFrame, demand: pd.DataFrame) -
             label = COMMON if r.ad_share >= DEMAND_COMMON else RARE
         else:
             label = UNSURE
-        strength = {"confirmed higher": "Two sources agree", "confirmed lower": "Two sources agree",
+        strength = {"confirmed higher": BOTH, "confirmed lower": BOTH,
                     "ads only": "One source (US job ads)", "sources disagree": "Sources disagree"}.get(r.verdict, "")
         if not strength:
             strength = "Clear in one source only" if r.verdict == "one source only" else "No clear gap in either source"
@@ -67,17 +70,32 @@ def classify(sources: pd.DataFrame, cells: pd.DataFrame, demand: pd.DataFrame) -
 
 
 def advice_by_role(decisions: pd.DataFrame, single: pd.DataFrame, demand: pd.DataFrame) -> pd.DataFrame:
-    """Which tools can be suggested for pay in each role. The README, memo, guide and dashboard all follow this table."""
+    """Which tools can be suggested for pay in each role. The README, memo, guide and dashboard all follow this rule:
+    higher pay in both sources, and named in at least 15% of the ads for the role. The gap among people in one role is
+    shown beside it, but does not decide, because the roles do not differ clearly from each other (role_differences)."""
     share = demand[demand["country"] == "All countries"][["role", "skill_id", "share"]].rename(columns={"share": "demand"})
-    tools = decisions.loc[decisions["decision"].isin([LEARN, SOME]), ["skill_id", "label"]]
+    tools = decisions.loc[decisions["decision"].isin([LEARN, SOME]), ["skill_id", "label", "evidence"]]
     out = tools.merge(single, on="skill_id").merge(share, on=["role", "skill_id"])
-    out["clear_in_role"] = (out["gap"] >= GAP_WORTHWHILE) & (out["low"] > 0) & (out["p_holm"] < 0.05)
-    out["suggested"] = out["clear_in_role"] & (out["demand"] >= DEMAND_USEFUL)
+    out["suggested"] = (out["evidence"] == BOTH) & (out["demand"] >= DEMAND_COMMON)
     return out.sort_values(["role", "suggested", "demand"], ascending=[True, False, False])
 
 
+def role_differences(single: pd.DataFrame, tools: list[str]) -> pd.DataFrame:
+    """Does the gap of a tool differ between roles? Each person has one role, so the samples are independent."""
+    log = single.assign(gap=np.log1p(single["gap"]), se=(np.log1p(single["high"]) - np.log1p(single["low"])) / (2 * Z95)).set_index(["role", "skill_id"])
+    rows = []
+    for skill in tools:
+        for first, second in (("engineer", "analyst"), ("engineer", "scientist"), ("scientist", "analyst")):
+            a, b = log.loc[(first, skill)], log.loc[(second, skill)]
+            gap, se = a["gap"] - b["gap"], np.hypot(a["se"], b["se"])
+            rows.append({"skill_id": skill, "first": first, "second": second, "difference": np.expm1(gap), "low": np.expm1(gap - Z95 * se),
+                         "high": np.expm1(gap + Z95 * se), "p": 2 * norm.sf(abs(gap / se))})
+    out = pd.DataFrame(rows)
+    return out.assign(p_holm=holm(out["p"]))
+
+
 # The leading skills cannot be ranked on pay (results/top_skill_differences.csv), so demand sets the order.
-def worked_examples(cells, demand, levels, decisions, advice) -> list[dict]:
+def worked_examples(cells, demand, levels, decisions) -> list[dict]:
     labels = decisions.set_index("skill_id")
     out = []
     for e in EXAMPLES:
@@ -88,8 +106,8 @@ def worked_examples(cells, demand, levels, decisions, advice) -> list[dict]:
             options.append({"skill_id": c.skill_id, "label": labels.loc[c.skill_id, "label"], "gap": c.gap, "low": c.low, "high": c.high,
                             "users_country": int(c.country_users), "n_country": int(c.country_n), "users_cell": int(c.users), "n_cell": int(c.n),
                             "demand": float(need["share"].get(c.skill_id, float("nan"))), "decision": labels.loc[c.skill_id, "decision"]})
-        in_role = set(advice.loc[(advice["role"] == e["role"]) & advice["clear_in_role"], "skill_id"])
-        paying = [o for o in options if o["skill_id"] in in_role and o["low"] > 0 and o["gap"] >= GAP_WORTHWHILE and o["demand"] >= DEMAND_USEFUL]
+        paying = [o for o in options if labels.loc[o["skill_id"], "evidence"] == BOTH and o["low"] > 0 and o["gap"] >= GAP_WORTHWHILE
+                  and o["demand"] >= DEMAND_COMMON]
         requested = [{"skill_id": s, "label": labels.loc[s, "label"], "demand": float(v)}
                      for s, v in need["share"].sort_values(ascending=False).items() if s not in e["knows"]][:4]
         pay = None
@@ -130,8 +148,10 @@ def main() -> None:
     cells, sources, demand, levels = read("skill_gaps_by_group"), read("source_comparison"), read("demand_by_skill"), read("pay_levels")
     decisions = save(classify(sources, cells, demand), "decision_guide")
     save(gaps_in_dollars(cells, sources, levels), "gaps_in_dollars")
-    advice = save(advice_by_role(decisions, read("skill_gaps_single_role"), demand), "role_advice")
-    examples = worked_examples(cells, demand, levels, decisions, advice)
+    single = read("skill_gaps_single_role")
+    save(advice_by_role(decisions, single, demand), "role_advice")
+    save(role_differences(single, ["aws", "spark", "snowflake", "bigquery", "kubernetes"]), "role_differences")
+    examples = worked_examples(cells, demand, levels, decisions)
     (RESULTS / "worked_examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8")
 
     save(agreement(sources[sources["in_survey"]]), "confirmation_rule")

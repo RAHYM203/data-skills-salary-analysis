@@ -144,7 +144,9 @@ def block_examples() -> str:
     lower = set(verdicts[verdicts == "confirmed lower"].index)
     for number, e in enumerate(json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8")), 1):
         best, pay = (e["paying"] or [None])[0], e["pay"]
-        others = ", ".join(f"{o['label']} ({signed(o['gap'], 0)}, {o['demand']:.0%} of ads)" for o in e["paying"][1:])
+        # Tools within five percentage points of the most requested one count as equally good.
+        tied = [o for o in e["paying"] if best["demand"] - o["demand"] < 0.05][:2]
+        others = ", ".join(f"{o['label']} ({signed(o['gap'], 0)}, {o['demand']:.0%} of ads)" for o in e["paying"][len(tied):])
         asked = ", ".join(f"{r['label']} ({r['demand']:.0%})" for r in e["requested"])
         group = f"{names[pay['role']]}s" + (f" with {pay['experience']} years" if pay["experience"] != "all" else " of all levels")
         # Same rule as in docs/app.js: far more common than the paying skill, or simply common if there is none.
@@ -155,16 +157,17 @@ def block_examples() -> str:
         if not best:
             role = names[e["role"]]
             text += [f"- **Next {', '.join(first[:-1])} or {first[-1]}.** {role.capitalize()} ads in the country ask for them most: {asked}.",
-                     f"- **No tool to learn for pay alone.** No tool has a clear pay gap among {role}s and is named in 5% of these ads.", "",
+                     f"- **No tool to learn for pay alone.** No tool with higher pay in both sources is named in 15% of these ads.", "",
                      "{{note " + str(number) + "}}"]
             out.append("\n".join(text))
             continue
         if first:
             text.append(f"- **First {' or '.join(first)}.** Ads ask for {'them' if len(first) > 1 else 'it'} far more often than for {best['label']}.")
-        text.append(f"- **{'Later' if first else 'Next'} {best['label']}.** Users earn {best['gap']:.0%} more than similar people "
-                    f"({ci(best['low'], best['high'], 0)}), and {best['demand']:.0%} of {names[e['role']]} ads in the country name it.")
+        gaps = "; ".join(f"{o['label']} {signed(o['gap'], 0)} ({ci(o['low'], o['high'], 0)}), named in {o['demand']:.0%}" for o in tied)
+        text.append(f"- **{'Later' if first else 'Next'} {' or '.join(o['label'] for o in tied)}.** Pay gap among similar people and share of "
+                    f"{names[e['role']]} ads in the country: {gaps}.")
         if others:
-            text.append(f"- Also supported: {others}. These gaps cannot be told apart.")
+            text.append(f"- Also supported: {others}. Its gap cannot be told apart from the others.")
         text += [f"- Most requested beyond what they know: {asked}.", "",
                  f"The {best['label']} figure rests on {best['users_country']} users among {best['n_country']:,} data professionals in the country. "
                  f"{best['n_cell']} of those {best['n_country']:,} match role and experience as well, so it leans on other groups. " + "{{note " + str(number) + "}}"]
@@ -172,29 +175,18 @@ def block_examples() -> str:
     return "\n\n".join(out)
 
 
-def block_roles() -> str:
-    d, rows = table("role_advice"), []
-    for name in ("AWS", "Apache Spark", "Snowflake", "Kubernetes", "BigQuery"):
+def block_role_advice() -> str:
+    d, rows = table("role_advice").set_index(["label", "role"]), []
+    ads = table("ad_gap_variants").set_index(["variant", "skill_id"])
+    for name in ("AWS", "Apache Spark", "Snowflake", "BigQuery", "Kubernetes"):
         row = [name]
         for role in ("engineer", "scientist", "analyst"):
-            r = d[(d["label"] == name) & (d["role"] == role)].iloc[0]
-            why = "" if r["suggested"] else "<br>too few ads" if r["clear_in_role"] else "<br>not clear after correction" if r["low"] > 0 else "<br>gap not clear"
-            row.append(f"{'**Yes.** ' if r['suggested'] else 'No. '}{signed(r['gap'], 0)} ({ci(r['low'], r['high'], 0)}), {r['demand']:.0%} of ads{why}")
+            r = d.loc[(name, role)]
+            a = ads.loc[(f"US; {role} ads only", r["skill_id"])]
+            row.append(f"{'**Yes.**' if r['suggested'] else 'No.'} In {r['demand']:.0%} of ads<br>Survey {signed(r['gap'], 0)} ({ci(r['low'], r['high'], 0)})"
+                       f"<br>US ads {signed(a['gap'], 0)} ({ci(a['low'], a['high'], 0)})")
         rows.append(row)
     return markdown(["Tool", "Data engineer", "Data scientist / ML", "Data analyst"], rows, right=4)
-
-
-def block_robustness() -> str:
-    d = table("robustness")
-    skills = ["aws", "spark", "snowflake", "bigquery", "kubernetes", "r"]
-    rows = []
-    for name in dict.fromkeys(d["variant"]):
-        part = d[d["variant"] == name].set_index("skill_id")
-        row = [name, f"{int(part['n'].max()):,}"]
-        for s in skills:
-            row.append(f"{signed(part.loc[s, 'gap'], 0)} ({ci(part.loc[s, 'low'], part.loc[s, 'high'], 0)})" if s in part.index else "not asked")
-        rows.append(row)
-    return markdown(["Check", "n", "AWS", "Spark", "Snowflake", "BigQuery", "Kubernetes", "R"], rows)
 
 
 def block_backtest() -> str:
@@ -249,7 +241,7 @@ def block_model_tables() -> str:
 def block_ladder() -> str:
     d = table("gap_ladder").pivot(index="skill_id", columns="step", values="gap")
     rows = [[n, *(signed(v, 0) for v in d.loc[s])] for s, n in (("snowflake", "Snowflake"), ("aws", "AWS"), ("kubernetes", "Kubernetes"), ("bash", "Bash / shell"), ("spark", "Apache Spark"), ("docker", "Docker"), ("bigquery", "BigQuery"), ("r", "R"), ("mysql", "MySQL / MariaDB"))]
-    return markdown(["Skill", "Raw", "+ country, year", "+ experience, role, job", "+ other studied skills", "+ number of other tools"], rows)
+    return markdown(["Skill", "Raw", "+ country, year", "+ experience", "+ role, education, company", "+ other studied skills", "+ number of other tools"], rows)
 
 
 def block_sources() -> str:

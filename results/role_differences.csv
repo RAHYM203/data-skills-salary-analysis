@@ -1,0 +1,16 @@
+skill_id,first,second,difference,low,high,p,p_holm
+aws,engineer,analyst,0.059689,-0.047749,0.17925,0.28781,1
+aws,engineer,scientist,0.013097,-0.052984,0.08379,0.70535,1
+aws,scientist,analyst,0.045989,-0.060049,0.16399,0.40968,1
+spark,engineer,analyst,0.12988,-0.1049,0.42624,0.30418,1
+spark,engineer,scientist,0.063899,-0.027947,0.16442,0.17874,1
+spark,scientist,analyst,0.06202,-0.16135,0.34489,0.61747,1
+snowflake,engineer,analyst,-0.090984,-0.19928,0.03196,0.14051,1
+snowflake,engineer,scientist,-0.054879,-0.13285,0.030104,0.19886,1
+snowflake,scientist,analyst,-0.038201,-0.16098,0.10255,0.57618,1
+bigquery,engineer,analyst,-0.16103,-0.27363,-0.030976,0.016945,0.25418
+bigquery,engineer,scientist,-0.061898,-0.15187,0.037621,0.21421,1
+bigquery,scientist,analyst,-0.10568,-0.22621,0.033632,0.13051,1
+kubernetes,engineer,analyst,-0.01934,-0.18352,0.17785,0.83452,1
+kubernetes,engineer,scientist,-0.051836,-0.11864,0.02003,0.15331,1
+kubernetes,scientist,analyst,0.034273,-0.1387,0.24198,0.71817,1

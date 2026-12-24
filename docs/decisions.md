@@ -22,22 +22,22 @@ Two things were left out. Official US pay statistics could not be downloaded whe
 
 ## Decision guide thresholds
 
-Fixed in [config.py](../src/skillpay/config.py) and not moved after seeing results.
+Set in [config.py](../src/skillpay/config.py).
 
 | Threshold | Value | Reason |
 | --- | --- | --- |
 | Gap worth acting on | 5% | Below this, normal differences between employers matter more |
 | "No large pay advantage" | whole interval below +10% in every source | Rules out a large gap instead of only failing to find one |
-| Useful demand | 5% of ads | One ad in twenty |
-| Common requirement | 15% of ads | About one ad in seven |
+| Useful demand, for the classes below | 5% of ads | One ad in twenty |
+| Common requirement, also for advice per role | 15% of ads | About one ad in seven |
 
 The classes, checked in this order:
 
 1. **Best supported for higher pay.** Survey gap of at least 5% that survives the correction for many skills, a clear gap in US ads, and named in at least 5% of ads.
-2. **Not enough evidence.** The two sources clearly disagree.
+2. **No clear answer on pay.** The two sources disagree: both are clear in opposite directions, or they point in opposite directions and differ by more than chance after correcting for 22 skills.
 3. **Supported in some countries or roles.** Survey gap of at least 5%, clear overall and in at least one country where 5% of ads name the skill.
 4. **No large pay advantage.** The whole interval is below +10% everywhere, which includes skills with lower pay. Split by demand into "common requirement" and "less often required".
-5. **Not enough evidence.** Everything else.
+5. **No clear answer on pay.** Everything else.
 
 "A clear gap in US ads" means a 95% interval above zero, without the correction for 25 skills. With the correction, Spark alone would be in the first class.
 
@@ -45,14 +45,17 @@ The classes, checked in this order:
 
 These choices were not fixed in advance, so they are listed separately.
 
-- The first plan had four classes. Several skills had little pay difference and low demand, so one class was split in two. No threshold moved.
+- The first plan had four classes. Several skills had little pay difference and low demand, so one class was split in two.
 - The forecast rule changed twice. The first two versions chose and judged models on the same dates and published a model for Germany. Separating the two periods removed it. The German forecast for mid-February went from 64.5 to 66.3.
 - The pooled model first assumed that pay is equally noisy in every country. It is not, so each country now has its own noise level. AWS estimates moved by up to 1.3 percentage points, and all 12 countries stayed above zero.
 - Pay tables now show employees only.
-- The advice per role first used the overall class of a tool. It now also needs a clear gap among people in that role. This removed Spark for data scientists and AWS for analysts from the dashboard and the examples ([role_advice.csv](../results/role_advice.csv)).
+- The advice per role first accepted tools that 5% of ads name, and in one version asked for a clear gap inside the role. The first suggested AWS to analysts on 6% of ads. The second read "clear for engineers, not clear for analysts" as a difference between roles, which the data does not show. The rule now is higher pay in both sources and 15% of ads for the role ([role_advice.csv](../results/role_advice.csv)).
+- Python moved from "no large pay advantage" to "no clear answer", because the gap between the two sources is now tested.
 
 ## Dashboard rules
 
-The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, its class is one of the two "supported" ones, people in the chosen role show a clear gap on their own answers after correction, and at least 5% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
+The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, both sources show higher pay for all data roles together, and at least 15% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
 
-Confidence is "medium" when US ads for the same role agree and the country's own answers show the gap after correction. Otherwise it is "low to medium". It is never "high", because no source here separates cause from effect.
+Tools named within five percentage points of each other are suggested together.
+
+Confidence is "medium" when US ads for the role, the role's own answers and the country's own answers all show the gap. Otherwise it is "low to medium". It is never "high", because no source here separates cause from effect.

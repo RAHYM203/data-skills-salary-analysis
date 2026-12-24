@@ -58,19 +58,19 @@ The adjusted gap comes from a linear regression of the logarithm of pay. All stu
 
 Adding the controls one group at a time shows what the raw gap consists of:
 
-| Skill | Raw | + country, year | + experience, role, job | + other studied skills | + number of other tools |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Snowflake | +45% | +20% | +13% | +10% | +10% |
-| AWS | +30% | +24% | +15% | +11% | +11% |
-| Kubernetes | +26% | +27% | +15% | +9% | +9% |
-| Bash / shell | +20% | +10% | +5% | +2% | +1% |
-| Apache Spark | +16% | +26% | +13% | +10% | +10% |
-| Docker | +14% | +18% | +9% | +2% | +1% |
-| BigQuery | +7% | +16% | +10% | +8% | +9% |
-| R | +1% | -8% | -9% | -7% | -7% |
-| MySQL / MariaDB | -22% | -8% | -5% | -7% | -8% |
+| Skill | Raw | + country, year | + experience | + role, education, company | + other studied skills | + number of other tools |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Snowflake | +45% | +20% | +17% | +13% | +10% | +10% |
+| AWS | +30% | +24% | +21% | +15% | +11% | +11% |
+| Kubernetes | +26% | +27% | +22% | +15% | +9% | +9% |
+| Bash / shell | +20% | +10% | +9% | +5% | +2% | +1% |
+| Apache Spark | +16% | +26% | +22% | +13% | +10% | +10% |
+| Docker | +14% | +18% | +17% | +9% | +2% | +1% |
+| BigQuery | +7% | +16% | +14% | +10% | +8% | +9% |
+| R | +1% | -8% | -8% | -9% | -7% | -7% |
+| MySQL / MariaDB | -22% | -8% | -8% | -5% | -7% | -8% |
 
-Country explains most of Snowflake's raw gap. For AWS the largest step is experience, role and job details. Spark and BigQuery move the other way, because many of their users live in lower-paid countries. The size of a step depends on the order of the steps.
+Country explains most of Snowflake's raw gap. For AWS country, role and employer, and the other skills each take off a similar part, experience a little less. Spark and BigQuery move the other way, because many of their users live in lower-paid countries. The size of a step depends on the order of the steps.
 
 ## The same answer without a model
 
@@ -79,9 +79,9 @@ A regression is easy to get wrong and hard to check by eye. So [sql/12_matched_g
 ```sql
 averaged AS (
     SELECT skill_id, count(*) AS groups, sum(users) AS users, sum(others) AS others,
-           sum(log_gap * users * others / (users + others)) / sum(users * others / (users + others)) AS log_gap,
-           sqrt(sum(spread) / (sum(users + others) - 2 * count(*)) / sum(users * others / (users + others))) AS se
-    FROM matched
+           sum(log_gap * weight) / sum(weight) AS log_gap,
+           sqrt(sum(weight * variance)) / sum(weight) AS se
+    FROM weighted
     GROUP BY skill_id
 )
 ```
@@ -92,8 +92,8 @@ averaged AS (
 | Apache Spark | +16% (+11% to +20%) | 229 | 748 and 1,747 | +10% (+6% to +15%) |
 | Snowflake | +15% (+11% to +20%) | 256 | 635 and 2,350 | +10% (+6% to +14%) |
 | BigQuery | +10% (+6% to +14%) | 329 | 756 and 2,728 | +9% (+4% to +14%) |
-| SQL | -2% (-5% to +1%) | 406 | 2,552 and 1,222 | -2% (-5% to +2%) |
-| Python | +4% (0% to +9%) | 269 | 2,454 and 547 | -4% (-8% to +1%) |
+| SQL | -2% (-5% to +2%) | 406 | 2,552 and 1,222 | -2% (-5% to +2%) |
+| Python | +4% (-1% to +9%) | 269 | 2,454 and 547 | -4% (-8% to +1%) |
 | R | -9% (-12% to -5%) | 324 | 880 and 2,517 | -7% (-10% to -4%) |
 
 The leading tools and R keep their direction. Python changes sign, but is unclear in both. Matched groups give larger gaps because they leave out the other skills, education and company. For the main result I use the regression, the more cautious of the two.
@@ -110,7 +110,7 @@ Yes. The table shows how strong such a factor would have to be: the share of the
 | BigQuery | 5.1% | 2.5% | 14.7% / 0.3% | 2.6% / 0.7% | 2.3% / 0.4% |
 | Kubernetes | 6.2% | 3.6% | 14.7% / 0.3% | 2.6% / 0.2% | 2.3% / 0.5% |
 
-Experience explains much of pay but hardly predicts who uses these tools, so it could not produce the gap. A hidden factor would need to be linked with both. Ability is the obvious candidate, and it cannot be tested here.
+Once the other controls are in, experience still explains much of pay but hardly predicts who uses these tools. A factor like that could not produce the gap. A hidden factor would need to be linked with both. Ability is the obvious candidate, and it cannot be tested here.
 
 Industry and people management can be tested. Among the 3,584 people who answered both questions, adding them moves the AWS gap from +9.4% to +8.9%.
 
@@ -161,7 +161,7 @@ The ranges come from the size of past changes in the two years before each forec
 | Typical pay | Median and middle half of employees' pay. Self-employed people are in the skill models but not here | Volunteers, small groups |
 | Purchasing-power pay | Pay in local currency ÷ World Bank factor for household consumption × US price change to June 2026 | The 2026 factor extends the 2025 one with local inflation |
 | Experience | Years of work; where missing, years of professional coding | Two slightly different questions |
-| Raw gap | exp(difference in mean log pay between users and non-users) − 1 | Mixes the skill with country and seniority |
+| Raw gap | exp(difference in mean log pay between users and non-users) − 1, a ratio of geometric means | Mixes the skill with country and seniority |
 | Adjusted gap | exp(b) − 1, where b is the skill's coefficient in the regression above | Adjusts only for what the survey records |
 | 95% interval | exp(b ± 1.96 × robust standard error) − 1 | Covers sampling error, not bias in who answers |
 | Skill demand | Ads naming the skill ÷ ads that list at least one skill, 2023 | One year only |
