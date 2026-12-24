@@ -60,10 +60,14 @@
   }
 
   /* A skill is suggested for pay if both sources show higher pay, the gap is clear and large enough in this group,
-     and enough ads for the role name it. The gaps of the suggested skills cannot be told apart, so demand sets the order. */
+     and enough ads for the role name it. The gaps of the suggested skills cannot be told apart, so demand sets the order.
+     Skills that are about equally common start with those whose gap is also clear within the role (advice_order in decide.py). */
   function supported(s) {
-    return s.skills.filter(k => k.evidence === 'Two sources agree' && !known.has(k.id) && k.c && k.c[7]
+    const clearInRole = k => s.role !== 'all' && D.role_alone[s.role][k.id][1] > 0;
+    const found = s.skills.filter(k => k.evidence === 'Two sources agree' && !known.has(k.id) && k.c && k.c[7]
       && k.c[1] > 0 && k.c[0] >= D.rules.worthwhile && k.share >= D.rules.common);
+    const close = k => k.share > found[0].share - D.rules.close;
+    return [...found.filter(k => close(k) && clearInRole(k)), ...found.filter(k => close(k) && !clearInRole(k)), ...found.filter(k => !close(k))];
   }
 
   function answer(s) {
@@ -71,7 +75,7 @@
     const first = b ? asked.filter(k => (k.share >= BASIC || k.share >= Math.max(0.25, 2 * b.share)) && !best.includes(k) && !lowerInBoth(k.id)).slice(0, 3)
       : asked.filter(k => k.share >= RARE && !lowerInBoth(k.id)).slice(0, 3);
     const names = a => list(a.map(k => `${k.label} (${share(k.share)})`)), short = k => k.label.replace(/^(Apache|Microsoft) /, '');
-    const tied = best.filter(k => b.share - k.share < 0.05).slice(0, 2);       // named about as often, so equally good
+    const tied = best.filter(k => Math.max(...best.map(o => o.share)) - k.share < D.rules.close).slice(0, 2);       // named about as often, so equally good
     const payLine = b && (tied.length === 1
       ? `People who use it earn about ${Math.round(b.c[0] * 100)}% more than similar people (likely ${range(b.c[1], b.c[2])}). ${share(b.share)} of ${s.ads} ask for it.`
       : `Users earn more than similar people: ${tied.map(k => `${short(k)} ${pct(k.c[0])} (likely ${range(k.c[1], k.c[2])})`).join(', ')}. ${list([...new Set(tied.map(k => share(k.share)))])} of ${s.ads} ask for them.`);
@@ -91,6 +95,9 @@
       lines = ['Look at depth, projects or a new role rather than another tool.'];
     }
 
+    const lower = first.filter(k => D.us_ads[s.role][k.id][2] < 0);
+    if (lower.length) lines.splice(1, 0, esc(`US ${ADS[s.role]} ads that name ${list(lower.map(k => `${short(k)} (${pct(D.us_ads[s.role][k.id][0])})`), 'or')} offer less than similar ads. Treat ${lower.length > 1 ? 'them as basics' : 'it as a basic'}, not as a step to higher pay.`));
+
     // How sure is it?
     let sure = 'Medium for demand, low for pay', evidence = [];
     if (b) {
@@ -109,7 +116,7 @@
     // The other options, and why they are not first
     const reason = k => k.evidence === 'Sources disagree' ? 'higher pay in the survey, lower in US ads'
       : !k.c[7] ? 'not enough answers in this group' : k.c[1] <= 0 ? 'the pay gap is not clear here'
-      : k.share < D.rules.common ? `higher pay (${pct(k.c[0])}), but named in only ${share(k.share)} of ads` : 'higher pay in the survey, not clear in US ads';
+      : k.share < D.rules.common ? `higher pay (${pct(k.c[0])}), but ${k.share < 0.01 ? 'fewer than 1%' : `only ${share(k.share)}`} of ads name it` : 'higher pay in the survey, not clear in US ads';
     const others = s.skills.filter(k => !best.includes(k) && !known.has(k.id) && k.c && (/^Best supported/.test(k.decision) || (k.c[7] && k.c[1] > 0)));
     const parts = [['How sure is this?', evidence.map(esc)]];
     if (best.length > tied.length) parts.push(['Just as good for pay', [esc(best.slice(tied.length).map(k => `${k.label} (${pct(k.c[0])}, ${share(k.share)} of ads)`).join(', ')) + '. The gaps cannot be told apart, so the skills that ads name most come first.']]);

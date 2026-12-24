@@ -189,6 +189,13 @@ def block_role_advice() -> str:
     return markdown(["Tool", "Data engineer", "Data scientist / ML", "Data analyst"], rows, right=4)
 
 
+def block_cutoffs() -> str:
+    d = table("role_advice_by_cutoff").pivot(index="cutoff", columns="role", values="tools")
+    rows = [[f"{'**' if cutoff == 0.15 else ''}{cutoff:.0%}{' (used here)**' if cutoff == 0.15 else ''}", *(
+        "none" if pd.isna(r[role]) else r[role].replace("; ", ", ") for role in ("engineer", "scientist", "analyst"))] for cutoff, r in d.iterrows()]
+    return markdown(["Named in at least", "Data engineer", "Data scientist / ML", "Data analyst"], rows, right=4)
+
+
 def block_backtest() -> str:
     d, rows = table("forecast_backtest"), []
     for code, name in (("US", "United States"), ("GB", "United Kingdom"), ("DE", "Germany"), ("CA", "Canada"), ("AU", "Australia")):

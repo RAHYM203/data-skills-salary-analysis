@@ -11,3 +11,4 @@ GAP_WORTHWHILE = 0.05       # an adjusted gap below 5% is not treated as a reaso
 GAP_LITTLE = 0.10           # "little pay difference" needs the whole 95% interval below +10%
 DEMAND_USEFUL = 0.05        # named in at least 5% of data-job ads
 DEMAND_COMMON = 0.15        # named in at least 15% of data-job ads
+DEMAND_CLOSE = 0.05         # tools within five points of the most requested one count as equally common

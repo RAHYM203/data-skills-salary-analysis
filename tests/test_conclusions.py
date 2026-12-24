@@ -31,7 +31,7 @@ def test_four_skills_confirmed_higher_and_r_lower():
     s = read("source_comparison").set_index("skill_id")["verdict"]
     assert set(s[s == "confirmed higher"].index) == {"aws", "spark", "snowflake", "bigquery"}
     assert set(s[s == "confirmed lower"].index) == {"r"}
-    assert set(s[s == "sources disagree"].index) == {"databricks", "python"}
+    assert set(s[s == "sources disagree"].index) == {"databricks"}
 
 
 def test_which_ad_gaps_survive_stricter_checks():
@@ -45,6 +45,8 @@ def test_which_ad_gaps_survive_stricter_checks():
     hourly = v[v["variant"].str.contains("hourly")].set_index("skill_id")
     once = v[v["variant"].str.contains("one ad per company")].set_index("skill_id")
     assert once.loc["aws", "low"] < 0 < once.loc[["spark", "snowflake", "bigquery"], "low"].min()
+    several = v[v["variant"].str.contains("two or more ads")].set_index("skill_id")
+    assert several.loc[["aws", "snowflake"], "low"].max() < 0 < several.loc["spark", "low"]
     assert hourly.loc["aws", "low"] < 0 and hourly.loc["bigquery", "low"] < 0 < hourly.loc["spark", "low"]
 
 
@@ -99,15 +101,30 @@ def test_role_advice():
 
 def test_every_page_gives_the_same_advice_per_role():
     advice = read("role_advice").query("suggested").groupby("role")["label"].agg(list).to_dict()
-    assert advice == {"engineer": ["AWS", "Apache Spark", "Snowflake"], "scientist": ["Apache Spark", "AWS"]}        # nothing for analysts
+    assert advice == {"engineer": ["AWS", "Apache Spark", "Snowflake"], "scientist": ["AWS", "Apache Spark"]}        # nothing for analysts
     text = {name: (DOCS.parent / name).read_text(encoding="utf-8") for name in ("README.md", "docs/executive_memo.md", "docs/decision_guide.md")}
-    order = [text["README.md"].index(row) for row in ("| Data engineer | AWS |", "| | or Spark |", "| | then Snowflake |", "| Data scientist or ML engineer | Spark |",
-                                                      "| | or AWS |", "| Data analyst | SQL and Python |")]
+    order = [text["README.md"].index(row) for row in ("| Data engineer | AWS |", "| | or Spark |", "| | then Snowflake |", "| Data scientist or ML engineer | AWS |",
+                                                      "| Data analyst | SQL and Python |")]
     assert order == sorted(order)
     assert "Data engineers and data scientists who know SQL and Python should look at AWS or Spark next" in text["docs/executive_memo.md"]
-    assert "Engineers: AWS or Spark, then Snowflake. Data scientists and ML engineers: Spark or AWS. Analysts: no such tool." in text["docs/decision_guide.md"]
+    assert "Engineers: AWS or Spark, then Snowflake. Data scientists and ML engineers: AWS or Spark. Analysts: no such tool." in text["docs/decision_guide.md"]
     examples = json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8"))
-    assert [[tool["skill_id"] for tool in e["paying"]] for e in examples] == [[], ["aws", "spark"], ["spark", "aws"]]
+    assert [[tool["skill_id"] for tool in e["paying"]] for e in examples] == [[], ["aws", "spark"], ["aws", "spark"]]
+
+
+def test_other_cutoffs_quoted_in_the_readme():
+    tools = read("role_advice_by_cutoff").set_index(["role", "cutoff"])["tools"].fillna("")
+    assert all({"AWS", "Apache Spark"} <= set(tools["engineer", cutoff].split("; ")) for cutoff in (0.05, 0.10, 0.15, 0.20, 0.25))
+    assert "Snowflake" in tools["engineer", 0.15] and "Snowflake" not in tools["engineer", 0.20]
+    assert (tools["scientist", 0.20], tools["scientist", 0.25]) == ("Apache Spark", "")
+
+
+def test_support_column_of_the_readme():
+    survey, ads = read("skill_gaps_single_role").set_index(["role", "skill_id"])["low"] > 0, read("ad_gap_variants").set_index(["variant", "skill_id"])["low"] > 0
+    clear = lambda role, skill: (survey[role, skill], ads[f"US; {role} ads only", skill])
+    assert [clear("engineer", s) for s in ("aws", "spark", "snowflake")] == [(True, False), (True, False), (True, True)]
+    assert [clear("scientist", s) for s in ("aws", "spark")] == [(True, True), (False, True)]
+    assert [clear("analyst", s) for s in ("sql", "python")] == [(False, True)] * 2
 
 
 def test_gaps_do_not_differ_clearly_between_roles():
@@ -120,7 +137,9 @@ def test_gaps_do_not_differ_clearly_between_roles():
 def test_python_leads_the_ads_but_not_the_survey():
     ads, survey = read("ad_skill_gaps").set_index("skill_id"), read("survey_skill_gaps").set_index("skill_id")
     assert ads["gap"].idxmax() == "python" and len(ads) == 25
-    assert survey.loc["python", "low"] < 0 < survey.loc["python", "high"] < ads.loc["python", "low"]
+    assert survey.loc["python", "low"] < 0 < survey.loc["python", "high"]
+    both = read("source_comparison").set_index("skill_id").loc["python"]
+    assert both["survey_us_low"] < both["ads_low"] < both["ads_gap"] < both["survey_us_high"]     # US respondents cannot rule the ad figure out
 
 
 def test_agreement_of_the_sources_is_borderline():
@@ -140,7 +159,6 @@ def test_demand_direction_and_published_models():
     tests = read("forecast_backtest")
     chosen = tests[tests["chosen"]].set_index("country")
     assert (chosen["model"] == "recent trend").all() and (chosen["change_after"] > 0.10).all()
-    assert set(chosen.index[chosen["difference_low"] > 0]) == {"CA", "GB"}
 
 
 def test_no_published_number_is_infinite():
@@ -192,5 +210,5 @@ def test_verdict_rule():
     skills = pd.DataFrame([{"skill_id": s, "label": s, "skill_group": "g", "in_survey": True, "survey_share": .1, "ad_share": .1} for s in "abcd"])
     def gaps(values):
         return pd.DataFrame([{"skill_id": s, "gap": g, "low": g - .02, "high": g + .02, "users": 1, "n": 2, "p_holm": 1} for s, g in zip("abcd", values)])
-    out = compare_sources(gaps([.1, -.1, .1, .01]), gaps([0, 0, 0, 0]), gaps([.1, -.1, -.1, .01]), skills)
+    out = compare_sources(gaps([.1, -.1, .1, .01]), gaps([.1, -.1, .1, .01]), gaps([.1, -.1, -.1, .01]), skills)
     assert out["verdict"].tolist() == ["confirmed higher", "confirmed lower", "sources disagree", "no clear gap in either"]

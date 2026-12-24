@@ -9,7 +9,7 @@
 ## Why
 
 - Most of the raw gap is about who uses a tool. AWS users earn 30% more than others, but 11% more than similar people (likely 7% to 14%; 5,101 survey answers, 2023-2026).
-- US job ads from 2023 point the same way but show only 2% to 3%. They show offers, the survey shows earnings, so the true size stays open.
+- US job ads from 2023 point the same way but show only 2% to 3%. They show offers, the survey shows total earnings.
 - The advice depends on demand in your role. AWS is named in 38% of data engineer ads and 6% of analyst ads.
 - US analyst ads that name SQL or Python offer 5% and 6% more. The survey does not confirm this.
 
@@ -23,4 +23,4 @@
 ## What to do
 
 - **Data professionals:** open the [dashboard](index.html), enter your profile, and look at the range before the number.
-- **Hiring managers:** set pay by role, country and experience. Do not pay 45% more for Snowflake because a raw salary table shows it. The [pay ranges](pay_ranges.md) are a better start.
+- **Hiring managers:** set pay by role, country and experience, starting from the [pay ranges](pay_ranges.md). Treat one of these tools as worth 2% to 3%, not 10%, and never the 45% a raw salary table shows for Snowflake.

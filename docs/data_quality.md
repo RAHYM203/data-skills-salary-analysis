@@ -7,7 +7,7 @@ What the data can answer, what was wrong with it, and what I did about it. Count
 | Problem | Size | What I did | Effect if ignored |
 | --- | --- | --- | --- |
 | US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States. 17,815 name a US place and none names Sudan; 3,966 name no place and came through the same search. No other country has this fault ([check](../results/audit_ads_place_check.csv)) | Sudan would look like a leading data market |
-| Advertised pay outside the US is mostly calculated by one website, not offered by employers | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads from that site | A website's guesses would count as employers' offers |
+| Most advertised pay outside the US comes from one website and looks calculated, not offered | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads from that site | A website's guesses would count as employers' offers |
 | Monthly pay entered as yearly pay | All roles: 1,027 answers in 2023, 423 in 2026 | Removed when pay is more than 8 times below the country median. Not multiplied by 12, because nobody can tell which are monthly | Tested: gaps stay clear with a factor of 4 or no rule |
 | Many people do not state pay | See the table below | Not filled in. Checked by giving more weight to people like those who stay silent | AWS moves from +10.8% to +11.6% |
 | Library question dropped in 2025 (Spark, pandas, PyTorch, scikit-learn, Hadoop) | No data for 2025-2026 | Modelled on 2023-2024 and labelled | Missing answers would look like "nobody uses Spark" |
@@ -96,7 +96,7 @@ Among data roles this runs from 24% in France to 55% in India ([all countries](.
 | Problem | Size | Treatment |
 | --- | --- | --- |
 | Few ads state pay | 12.3% of US ads, under 4% elsewhere (countries with 2,000 or more ads) | Pay analysis limited to the US. Ads with pay are a selected group, led by states with pay-disclosure laws |
-| Repeated ads | 111,337 in data roles | One copy kept per company, title, place and skill list |
+| Repeated ads | 111,337 in data roles | One copy kept per company, title, place and skill list, preferably one that states pay. Without the ads whose first copy gave no pay, the AWS gap is +2.5% instead of +2.3% |
 | No skills listed | 117,037 ads | Left out of skill shares and the pay model, because an empty list may mean that no skill was recognised |
 | No clear place, mostly remote | 70,597 ads | Kept in worldwide figures, left out of country figures |
 | Hourly pay | 10,662 ads | Left out, then added at 2,080 hours a year as a check. The AWS and BigQuery gaps are no longer clear, Spark and Snowflake are |

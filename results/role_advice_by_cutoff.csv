@@ -1,0 +1,16 @@
+cutoff,role,tools
+0.05,analyst,AWS
+0.05,engineer,AWS; Apache Spark; Snowflake; BigQuery
+0.05,scientist,AWS; Apache Spark
+0.1,analyst,
+0.1,engineer,AWS; Apache Spark; Snowflake
+0.1,scientist,AWS; Apache Spark
+0.15,analyst,
+0.15,engineer,AWS; Apache Spark; Snowflake
+0.15,scientist,AWS; Apache Spark
+0.2,analyst,
+0.2,engineer,AWS; Apache Spark
+0.2,scientist,Apache Spark
+0.25,analyst,
+0.25,engineer,AWS; Apache Spark
+0.25,scientist,

@@ -9,7 +9,7 @@
 ## Why
 
 - Most of the raw gap is about who uses a tool. AWS users earn {{survey_skill_gaps | skill_id=aws | raw_gap | abs}} more than others, but {{survey_skill_gaps | skill_id=aws | gap | abs}} more than similar people (likely {{survey_skill_gaps | skill_id=aws | low | abs}} to {{survey_skill_gaps | skill_id=aws | high | abs}}; {{survey_skill_gaps | skill_id=aws | n | int}} survey answers, 2023-2026).
-- US job ads from 2023 point the same way but show only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}}. They show offers, the survey shows earnings, so the true size stays open.
+- US job ads from 2023 point the same way but show only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}}. They show offers, the survey shows total earnings.
 - The advice depends on demand in your role. AWS is named in {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} of data engineer ads and {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads.
 - US analyst ads that name SQL or Python offer {{ad_gap_variants | variant=US; analyst ads only,skill_id=sql | gap | abs}} and {{ad_gap_variants | variant=US; analyst ads only,skill_id=python | gap | abs}} more. The survey does not confirm this.
 
@@ -23,4 +23,4 @@
 ## What to do
 
 - **Data professionals:** open the [dashboard](index.html), enter your profile, and look at the range before the number.
-- **Hiring managers:** set pay by role, country and experience. Do not pay {{survey_skill_gaps | skill_id=snowflake | raw_gap | abs}} more for Snowflake because a raw salary table shows it. The [pay ranges](pay_ranges.md) are a better start.
+- **Hiring managers:** set pay by role, country and experience, starting from the [pay ranges](pay_ranges.md). Treat one of these tools as worth 2% to 3%, not 10%, and never the {{survey_skill_gaps | skill_id=snowflake | raw_gap | abs}} a raw salary table shows for Snowflake.

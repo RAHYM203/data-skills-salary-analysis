@@ -271,7 +271,7 @@ def ad_gaps(frame: pd.DataFrame, skills: list[str], place: str = "state") -> pd.
 
 def ad_gaps_within_company(frame: pd.DataFrame, skills: list[str]) -> pd.DataFrame:
     """Compare ads of the same company only: every variable is taken as a difference from the company's average."""
-    frame = frame[frame.groupby("company")["ad_id"].transform("size") > 1].reset_index(drop=True)
+    frame = frame.reset_index(drop=True)
     x = design(frame, skills + AD_FLAGS, AD_CONTROLS).drop(columns="const")
     x = x.loc[:, x.std() > 0]
     group = pd.factorize(frame["company"])[0]
@@ -288,13 +288,14 @@ def compare_sources(survey: pd.DataFrame, survey_us: pd.DataFrame, ads: pd.DataF
     out = out.merge(ads[keep].add_prefix("ads_").rename(columns={"ads_skill_id": "skill_id"}), how="left")
 
     error = lambda s: (np.log1p(out[f"{s}_high"]) - np.log1p(out[f"{s}_low"])) / (2 * Z95)
-    out["difference_z"] = (np.log1p(out["survey_gap"]) - np.log1p(out["ads_gap"])) / np.hypot(error("survey"), error("ads"))
+    # The ads are from the United States, so they are tested against the answers from the United States.
+    out["difference_z"] = (np.log1p(out["survey_us_gap"]) - np.log1p(out["ads_gap"])) / np.hypot(error("survey_us"), error("ads"))
     out["difference_p_holm"] = holm(pd.Series(2 * norm.sf(out["difference_z"].abs()), index=out.index)[out["in_survey"]])
 
     def verdict(r):
         if not r["in_survey"]:
             return "ads only"
-        if r["survey_gap"] * r["ads_gap"] < 0 and r["difference_p_holm"] < 0.05:      # opposite signs, too far apart for chance
+        if r["survey_us_gap"] * r["ads_gap"] < 0 and r["difference_p_holm"] < 0.05:      # opposite signs, too far apart for chance
             return "sources disagree"
         clear_s, clear_a = r["survey_low"] * r["survey_high"] > 0, r["ads_low"] * r["ads_high"] > 0
         same = r["survey_gap"] * r["ads_gap"] > 0
@@ -395,12 +396,15 @@ def ads_task() -> pd.DataFrame:
     raw = pd.concat([tidy(ols(ads, [s], [], cluster="company"), [s]) for s in skills])
     save(table.merge(raw[["skill_id", "gap", "low", "high"]].add_prefix("raw_").rename(columns={"raw_skill_id": "skill_id"})), "ad_skill_gaps")
     once = ads.drop_duplicates(["company", "job_title", "pay_year"])
+    several = ads[ads.groupby("company")["ad_id"].transform("size") > 1]
     variants = {
         "Main: US, yearly pay, employer figure": table,
         "US; one ad per company, title and pay": ad_gaps(once, skills),
         "US; without ads filed under Sudan that name no place": ad_gaps(ads[~((ads["country_raw"] == "Sudan") & ads["location_unclear"])], skills),
         "US; hourly pay added at 2080 hours a year": ad_gaps(ads_frame(con, hourly=True), skills),
-        "US; ads compared within the same company": ad_gaps_within_company(ads, skills),
+        "US; without ads whose first copy gave no pay": ad_gaps(ads[~ads["pay_from_repeat"]], skills),
+        "US; companies with two or more ads": ad_gaps(several, skills),
+        "US; ads compared within the same company": ad_gaps_within_company(several, skills),
         **{f"US; {role} ads only": ad_gaps(ads[ads["role"] == role], skills) for role in ROLES},
         "All countries, country control": ad_gaps(ads_frame(con, us_only=False), skills, "country_fe"),
     }

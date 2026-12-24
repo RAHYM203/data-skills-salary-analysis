@@ -25,12 +25,14 @@ FROM parsed;
 CREATE OR REPLACE TABLE clean.ad AS
 SELECT raw_row AS ad_id, a.* EXCLUDE (raw_row, job_skills, place_tail), r.role,
        date_trunc('month', posted_at)::DATE AS posted_month, job_skills IS NOT NULL AS has_skills,
+       -- True if the first copy gave no pay and a later copy did.
+       (pay_year IS NOT NULL OR pay_hour IS NOT NULL)
+           AND NOT first_value(pay_year IS NOT NULL OR pay_hour IS NOT NULL) OVER (same_ad ORDER BY posted_at, raw_row) AS pay_from_repeat,
        regexp_matches(lower(job_title), '\b(senior|sr|snr)\b') AS title_senior,
        regexp_matches(lower(job_title), '\b(lead|principal|staff|head|director|manager|vp|chief)\b') AS title_lead,
        regexp_matches(lower(job_title), '\b(junior|jr|entry|intern|internship|trainee|graduate|associate)\b') AS title_junior
 FROM stg.ads a JOIN map.ad_roles r USING (job_title_short)
-QUALIFY row_number() OVER (
-    PARTITION BY company_name, job_title, job_location, country, job_skills
-    ORDER BY (pay_year IS NULL AND pay_hour IS NULL), posted_at, raw_row) = 1;
+WINDOW same_ad AS (PARTITION BY company_name, job_title, job_location, country, job_skills)
+QUALIFY row_number() OVER (same_ad ORDER BY (pay_year IS NULL AND pay_hour IS NULL), posted_at, raw_row) = 1;
 
 ALTER TABLE clean.ad ADD PRIMARY KEY (ad_id);

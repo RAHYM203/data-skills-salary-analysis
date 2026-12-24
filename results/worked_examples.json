@@ -72,7 +72,8 @@
     "users_cell": 16,
     "n_cell": 48,
     "demand": 0.3217,
-    "decision": "Best supported for higher pay"
+    "decision": "Best supported for higher pay",
+    "role_low": 0.070814
    },
    {
     "skill_id": "spark",
@@ -85,7 +86,8 @@
     "users_cell": 15,
     "n_cell": 35,
     "demand": 0.2995,
-    "decision": "Best supported for higher pay"
+    "decision": "Best supported for higher pay",
+    "role_low": 0.068861
    }
   ],
   "requested": [
@@ -134,19 +136,6 @@
   },
   "paying": [
    {
-    "skill_id": "spark",
-    "label": "Apache Spark",
-    "gap": 0.090495,
-    "low": 0.023915,
-    "high": 0.16141,
-    "users_country": 223,
-    "n_country": 931,
-    "users_cell": 39,
-    "n_cell": 156,
-    "demand": 0.2286,
-    "decision": "Best supported for higher pay"
-   },
-   {
     "skill_id": "aws",
     "label": "AWS",
     "gap": 0.10573,
@@ -157,7 +146,22 @@
     "users_cell": 164,
     "n_cell": 277,
     "demand": 0.2029,
-    "decision": "Best supported for higher pay"
+    "decision": "Best supported for higher pay",
+    "role_low": 0.056995
+   },
+   {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "gap": 0.090495,
+    "low": 0.023915,
+    "high": 0.16141,
+    "users_country": 223,
+    "n_country": 931,
+    "users_cell": 39,
+    "n_cell": 156,
+    "demand": 0.2286,
+    "decision": "Best supported for higher pay",
+    "role_low": -0.0071619
    }
   ],
   "requested": [

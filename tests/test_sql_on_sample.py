@@ -92,7 +92,7 @@ def test_skills_are_read_only_in_years_they_were_asked(sample):
 def test_ads_are_repaired_and_repeats_removed(sample):
     assert sample("SELECT job_location, country FROM stg.ads WHERE country_raw = 'Sudan' ORDER BY 1") == [
         ("Austin, TX", "United States"), ("Khartoum, Sudan", "Sudan")]
-    assert sample("SELECT pay_year FROM clean.ad WHERE job_title = 'Repeated'") == [(90_000,)]
+    assert sample("SELECT pay_year, pay_from_repeat FROM clean.ad WHERE job_title = 'Repeated'") == [(90_000, True)]
     assert sample("SELECT country FROM clean.ad WHERE estimated_pay_site") == [("India",)]
 
 

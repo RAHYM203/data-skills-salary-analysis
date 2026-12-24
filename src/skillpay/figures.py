@@ -254,7 +254,7 @@ def robustness(colours: dict) -> Canvas:
             ("United States excluded", "Without the US"), ("2023 and 2024", "2023 and 2024 only"), ("2025 only", "2025 only"), ("2026 only", "2026 only"),
             ("Same people, with industry and manager controls", "Industry, manager added"), (None, "Matched groups, no model")]
     c = Canvas(643, colours)
-    c.title("AWS stays clear in every check.\nSnowflake is not clear in 2025 or 2026 alone")
+    c.title("AWS stays clear in every survey check.\nSnowflake is not clear in 2025 or 2026 alone")
     for column, (skill, name) in enumerate((("aws", "AWS"), ("spark", "Spark"), ("snowflake", "Snowflake"))):
         zero = 272 + column * 162
         c.text(zero, 124, name, 18, bold=True)

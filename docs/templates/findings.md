@@ -4,7 +4,7 @@ Five findings, each with one chart. "Gap" always means an average difference bet
 
 1. [The raw gaps shrink to about 10%](#1-the-raw-gaps-shrink-to-about-10)
 2. [US job ads point the same way, but weakly](#2-us-job-ads-point-the-same-way-but-weakly)
-3. [SQL and Python lead demand, and the sources disagree about their pay](#3-sql-and-python-lead-demand-and-the-sources-disagree-about-their-pay)
+3. [SQL and Python lead demand, without a clear gap in the survey](#3-sql-and-python-lead-demand-without-a-clear-gap-in-the-survey)
 4. [The gap looks similar everywhere, but few countries can show it alone](#4-the-gap-looks-similar-everywhere-but-few-countries-can-show-it-alone)
 5. [Demand is lower than a year ago outside the US](#5-demand-is-lower-than-a-year-ago-outside-the-us)
 
@@ -48,7 +48,7 @@ Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.
 
 The ads are {{ad_skill_gaps | skill_id=aws | n | int}} US data-job ads from 2023 in which the employer states yearly pay. AWS, Spark, Snowflake and BigQuery go with higher pay in both sources, and R with lower pay in both. For AWS the ads show {{ad_skill_gaps | skill_id=aws | gap | pct1}} ({{ad_skill_gaps | skill_id=aws | ci}}), for Spark {{ad_skill_gaps | skill_id=spark | gap | pct1}} ({{ad_skill_gaps | skill_id=spark | ci}}) and for Snowflake {{ad_skill_gaps | skill_id=snowflake | gap | pct1}} ({{ad_skill_gaps | skill_id=snowflake | ci}}).
 
-Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} of them are clear in the same direction. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} would still match, and {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} or more would do so {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time (100,000 random shuffles). That is borderline. Against four stricter checks AWS fails three, Snowflake two and Spark one:
+Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} of them are clear in the same direction. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} would still match, and {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} or more would do so {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time (100,000 random shuffles). That is borderline. Against five stricter checks AWS fails four, Snowflake three and Spark one:
 
 | Check on the ads | AWS | Spark | Snowflake |
 | --- | ---: | ---: | ---: |
@@ -56,19 +56,22 @@ Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | 
 | Clear after correcting for 25 skills? | no | yes | no |
 | One ad per company, title and pay | {{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=aws | ci}}) | {{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=spark | gap | pct1}} ({{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=spark | ci}}) | {{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=snowflake | gap | pct1}} ({{ad_gap_variants | variant=US; one ad per company, title and pay,skill_id=snowflake | ci}}) |
 | Hourly jobs added | {{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=aws | ci}}) | {{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=spark | gap | pct1}} ({{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=spark | ci}}) | {{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=snowflake | gap | pct1}} ({{ad_gap_variants | variant=US; hourly pay added at 2080 hours a year,skill_id=snowflake | ci}}) |
-| Ads of the same company compared | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=aws | ci}}) | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=spark | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=spark | ci}}) | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=snowflake | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=snowflake | ci}}) |
+| Only companies with two or more ads ({{ad_gap_variants | variant=US; companies with two or more ads,skill_id=aws | n | int}}) | {{ad_gap_variants | variant=US; companies with two or more ads,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; companies with two or more ads,skill_id=aws | ci}}) | {{ad_gap_variants | variant=US; companies with two or more ads,skill_id=spark | gap | pct1}} ({{ad_gap_variants | variant=US; companies with two or more ads,skill_id=spark | ci}}) | {{ad_gap_variants | variant=US; companies with two or more ads,skill_id=snowflake | gap | pct1}} ({{ad_gap_variants | variant=US; companies with two or more ads,skill_id=snowflake | ci}}) |
+| The same ads, compared within each company | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=aws | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=aws | ci}}) | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=spark | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=spark | ci}}) | {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=snowflake | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=snowflake | ci}}) |
 
-The last row suggests that part of the ad gap for Spark and Snowflake is about which companies use them.
+The last two rows use the same ads: first compared with everybody, then only within their own company. Spark falls from {{ad_gap_variants | variant=US; companies with two or more ads,skill_id=spark | gap | pct1}} to {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=spark | gap | pct1}}, which suggests that part of its ad gap is about which companies use it. AWS hardly moves.
 
 Why are the ads so much lower? Country is not the reason: US respondents alone show {{source_comparison | skill_id=aws | survey_us_gap | pct1}} for AWS ({{source_comparison | skill_id=aws | ci survey_us_}}). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is closer to what the tool is worth.
 
-The two sources disagree on Databricks, so it gets no clear answer. They also disagree on Python: {{survey_skill_gaps | skill_id=python | gap | pct1}} in the survey ({{survey_skill_gaps | skill_id=python | ci}}) and {{ad_skill_gaps | skill_id=python | gap | pct1}} in the ads ({{ad_skill_gaps | skill_id=python | ci}}). The ranges do not overlap, and the difference stays clear after correcting for 22 skills. Sampling noise does not explain it. Who is hiring explains part: within the same company the ad gap is {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | ci}}).
+The two sources disagree on one skill, Databricks: US respondents show {{source_comparison | skill_id=databricks | survey_us_gap | pct1}} ({{source_comparison | skill_id=databricks | ci survey_us_}}) and US ads {{ad_skill_gaps | skill_id=databricks | gap | pct1}} ({{ad_skill_gaps | skill_id=databricks | ci}}). It gets no clear answer. This comparison uses US respondents only, because the ads are from the US.
+
+Python looks like a second case and is not. Its ad gap is {{ad_skill_gaps | skill_id=python | gap | pct1}} ({{ad_skill_gaps | skill_id=python | ci}}), and the survey shows {{survey_skill_gaps | skill_id=python | gap | pct1}} worldwide. Among US respondents, though, it is {{source_comparison | skill_id=python | survey_us_gap | pct1}} ({{source_comparison | skill_id=python | ci survey_us_}}), a range wide enough to include the ad figure. The survey can neither confirm nor reject it. Who is hiring matters here: among companies with two or more ads the gap is {{ad_gap_variants | variant=US; companies with two or more ads,skill_id=python | gap | pct1}}, and within the same company {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | gap | pct1}} ({{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | ci}}).
 
 **Confidence.** Medium for the direction, low for the size: this is one country and one year.
 
 Results: [source_comparison.csv](../results/source_comparison.csv), [ad_gap_variants.csv](../results/ad_gap_variants.csv)
 
-## 3. SQL and Python lead demand, and the sources disagree about their pay
+## 3. SQL and Python lead demand, without a clear gap in the survey
 
 {{chart demand_and_pay | Share of data-job ads and pay gap for nine skills. SQL is in {{decision_guide | skill_id=sql | demand_share | share}} of ads and shows no clear pay gap.}}
 
@@ -78,7 +81,7 @@ SQL is in {{decision_guide | skill_id=sql | demand_share | share}} and Python in
 
 Job ads cover a wider range of work, and there both do. Python has the largest gap of all 25 skills in US ads, {{ad_skill_gaps | skill_id=python | gap | pct1}} ({{ad_skill_gaps | skill_id=python | ci}}), and SQL has {{ad_skill_gaps | skill_id=sql | gap | pct1}}. Excel goes with {{ad_skill_gaps | skill_id=excel | gap | pct1}} ({{ad_skill_gaps | skill_id=excel | ci}}), most likely because it marks less technical jobs, although that could not be tested.
 
-**Confidence.** High for demand in 2023. Low for the size of any Python or SQL gap, because the sources differ.
+**Confidence.** High for demand in 2023. Low for the size of any Python or SQL gap, because only the ads show one.
 
 Results: [demand_by_skill.csv](../results/demand_by_skill.csv), [decision_guide.csv](../results/decision_guide.csv)
 
@@ -132,7 +135,7 @@ Over a year the index for data and analytics jobs moved by {{demand_trend | coun
 
 The 12-week forecast is "no change" in all five countries. For Germany that means about {{forecast | country=DE,horizon=12 | forecast | num1}} in mid-February 2027, with a likely range of {{forecast | country=DE,horizon=12 | low95 | num1}} to {{forecast | country=DE,horizon=12 | high95 | num1}}.
 
-That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it did not beat "no change" anywhere. In Canada and the United Kingdom it was clearly worse; in the other three countries the difference could be luck:
+That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it lost everywhere. Its error was higher in all five countries. How sure that is, I cannot say: the later period holds 43 overlapping forecasts per country, which amounts to only a few independent ones.
 
 {{block backtest}}
 

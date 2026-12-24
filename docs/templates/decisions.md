@@ -29,12 +29,12 @@ Set in [config.py](../src/skillpay/config.py).
 | Gap worth acting on | 5% | Below this, normal differences between employers matter more |
 | "No large pay advantage" | whole interval below +10% in every source | Rules out a large gap instead of only failing to find one |
 | Useful demand, for the classes below | 5% of ads | One ad in twenty |
-| Common requirement, also for advice per role | 15% of ads | About one ad in seven |
+| Common requirement, also for advice per role | 15% of ads | About one ad in seven. The advice under other cut-offs is in the [decision guide](decision_guide.md#what-if-the-15-rule-were-different) |
 
 The classes, checked in this order:
 
 1. **Best supported for higher pay.** Survey gap of at least 5% that survives the correction for many skills, a clear gap in US ads, and named in at least 5% of ads.
-2. **No clear answer on pay.** The two sources disagree: both are clear in opposite directions, or they point in opposite directions and differ by more than chance after correcting for 22 skills.
+2. **No clear answer on pay.** The two sources disagree: both are clear in opposite directions, or US respondents and US ads point in opposite directions and differ by more than chance after correcting for 22 skills.
 3. **Supported in some countries or roles.** Survey gap of at least 5%, clear overall and in at least one country where 5% of ads name the skill.
 4. **No large pay advantage.** The whole interval is below +10% everywhere, which includes skills with lower pay. Split by demand into "common requirement" and "less often required".
 5. **No clear answer on pay.** Everything else.
@@ -50,11 +50,12 @@ These choices were not fixed in advance, so they are listed separately.
 - The pooled model first assumed that pay is equally noisy in every country. It is not, so each country now has its own noise level. AWS estimates moved by up to 1.3 percentage points, and all 12 countries stayed above zero.
 - Pay tables now show employees only.
 - The advice per role first accepted tools that 5% of ads name, and in one version asked for a clear gap inside the role. The first suggested AWS to analysts on 6% of ads. The second read "clear for engineers, not clear for analysts" as a difference between roles, which the data does not show. The rule now is higher pay in both sources and 15% of ads for the role ([role_advice.csv](../results/role_advice.csv)).
-- Python moved from "no large pay advantage" to "no clear answer", because the gap between the two sources is now tested.
+- Python moved to "no clear answer" for one version and back. The first test set respondents from all countries against US ads and called the two sources contradictory. With US respondents on both sides the difference is not clear, so the class is "common requirement, no large pay advantage" again.
+- For data scientists AWS now comes before Spark. Ads name both about equally often, and only AWS is clear among scientists in the survey.
 
 ## Dashboard rules
 
-The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, both sources show higher pay for all data roles together, and at least 15% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
+The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, both sources show higher pay for all data roles together, and at least 15% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. Among tools within five percentage points of the most requested one, those with a clear gap in the role come first. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
 
 Tools named within five percentage points of each other are suggested together.
 

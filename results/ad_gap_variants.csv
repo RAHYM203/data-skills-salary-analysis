@@ -99,6 +99,56 @@ US; hourly pay added at 2080 hours a year,kubernetes,0.056521,0.019643,0.094732,
 US; hourly pay added at 2080 hours a year,snowflake,0.029138,0.0056635,0.05316,2776,22497
 US; hourly pay added at 2080 hours a year,hadoop,0.0034939,-0.017823,0.025274,2360,22497
 US; hourly pay added at 2080 hours a year,bigquery,0.020715,-0.0068899,0.049086,600,22497
+US; without ads whose first copy gave no pay,python,0.061733,0.044647,0.079097,8260,12808
+US; without ads whose first copy gave no pay,sql,0.020914,0.0035344,0.038595,8693,12808
+US; without ads whose first copy gave no pay,pandas,0.00091914,-0.029877,0.032692,636,12808
+US; without ads whose first copy gave no pay,aws,0.024698,0.0033206,0.046531,3053,12808
+US; without ads whose first copy gave no pay,docker,-0.030885,-0.062891,0.002213,526,12808
+US; without ads whose first copy gave no pay,postgresql,-0.024531,-0.054425,0.0063082,345,12808
+US; without ads whose first copy gave no pay,azure,-0.0059271,-0.021656,0.010054,2170,12808
+US; without ads whose first copy gave no pay,bash,0.020647,-0.019646,0.062597,602,12808
+US; without ads whose first copy gave no pay,spark,0.031095,0.010927,0.051666,2667,12808
+US; without ads whose first copy gave no pay,sklearn,-0.012705,-0.047456,0.023313,390,12808
+US; without ads whose first copy gave no pay,deeplearning,0.031748,0.0065308,0.057596,799,12808
+US; without ads whose first copy gave no pay,javascript,-0.024687,-0.052217,0.0036422,483,12808
+US; without ads whose first copy gave no pay,r,-0.032942,-0.050133,-0.015439,3609,12808
+US; without ads whose first copy gave no pay,excel,-0.086003,-0.10263,-0.069067,2661,12808
+US; without ads whose first copy gave no pay,tableau,0.0070591,-0.0087165,0.023086,3246,12808
+US; without ads whose first copy gave no pay,sqlserver,-0.01944,-0.041928,0.0035763,944,12808
+US; without ads whose first copy gave no pay,mysql,-0.016174,-0.052302,0.021332,580,12808
+US; without ads whose first copy gave no pay,gcp,-0.01273,-0.041235,0.016621,647,12808
+US; without ads whose first copy gave no pay,powerbi,-0.018748,-0.035921,-0.00127,1748,12808
+US; without ads whose first copy gave no pay,java,0.012582,-0.0079792,0.03357,1670,12808
+US; without ads whose first copy gave no pay,databricks,-0.024452,-0.050041,0.0018254,956,12808
+US; without ads whose first copy gave no pay,kubernetes,0.034408,-0.00070218,0.070751,463,12808
+US; without ads whose first copy gave no pay,snowflake,0.02091,0.0035815,0.038537,1718,12808
+US; without ads whose first copy gave no pay,hadoop,0.0065333,-0.017486,0.03114,1402,12808
+US; without ads whose first copy gave no pay,bigquery,0.039133,0.0065421,0.072779,388,12808
+US; companies with two or more ads,python,0.055376,0.035899,0.075219,6910,10284
+US; companies with two or more ads,sql,0.016238,-0.0034196,0.036284,7065,10284
+US; companies with two or more ads,pandas,0.02003,-0.016507,0.057924,499,10284
+US; companies with two or more ads,aws,0.023939,-0.0013886,0.049908,2556,10284
+US; companies with two or more ads,docker,-0.034632,-0.07104,0.003203,445,10284
+US; companies with two or more ads,postgresql,-0.034428,-0.071383,0.0039972,270,10284
+US; companies with two or more ads,azure,-0.010427,-0.027837,0.0072955,1789,10284
+US; companies with two or more ads,bash,0.02278,-0.018326,0.065607,557,10284
+US; companies with two or more ads,spark,0.031611,0.0098837,0.053806,2353,10284
+US; companies with two or more ads,sklearn,-0.031922,-0.069415,0.0070823,320,10284
+US; companies with two or more ads,deeplearning,0.023049,-0.0033347,0.050131,689,10284
+US; companies with two or more ads,javascript,-0.035772,-0.069173,-0.0011734,371,10284
+US; companies with two or more ads,r,-0.042447,-0.062055,-0.022429,3035,10284
+US; companies with two or more ads,excel,-0.068206,-0.088737,-0.047212,1837,10284
+US; companies with two or more ads,tableau,0.0053923,-0.013576,0.024725,2631,10284
+US; companies with two or more ads,sqlserver,-0.024726,-0.052056,0.0033927,697,10284
+US; companies with two or more ads,mysql,-0.011629,-0.050676,0.029023,528,10284
+US; companies with two or more ads,gcp,-0.010565,-0.044429,0.024499,517,10284
+US; companies with two or more ads,powerbi,-0.019457,-0.040444,0.0019891,1280,10284
+US; companies with two or more ads,java,0.01863,-0.0058046,0.043665,1437,10284
+US; companies with two or more ads,databricks,-0.033056,-0.063672,-0.0014383,806,10284
+US; companies with two or more ads,kubernetes,0.015422,-0.024542,0.057022,377,10284
+US; companies with two or more ads,snowflake,0.014597,-0.0044754,0.034034,1436,10284
+US; companies with two or more ads,hadoop,0.010421,-0.015491,0.037015,1297,10284
+US; companies with two or more ads,bigquery,0.029692,-0.0087588,0.069635,303,10284
 US; ads compared within the same company,python,0.026314,0.011366,0.041484,6910,10284
 US; ads compared within the same company,sql,-0.011621,-0.026422,0.0034045,7065,10284
 US; ads compared within the same company,pandas,0.019462,-0.0092927,0.049052,499,10284

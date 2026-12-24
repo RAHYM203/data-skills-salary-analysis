@@ -8,7 +8,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from .build import connect
-from .config import DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL, Z95
+from .config import DEMAND_CLOSE, DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL, Z95
 from .paths import RESULTS
 from .results import read, save
 from .stats import holm
@@ -69,15 +69,32 @@ def classify(sources: pd.DataFrame, cells: pd.DataFrame, demand: pd.DataFrame) -
     return out.assign(_o=out["decision"].map(order)).sort_values(["_o", "gap", "demand_share"], ascending=[True, False, False]).drop(columns="_o")
 
 
+def advice_order(tools: pd.DataFrame) -> pd.DataFrame:
+    """Most requested first. Among tools requested about as often as the first, those with a clear gap in the role lead."""
+    close = tools["demand"] > tools["demand"].max() - DEMAND_CLOSE
+    return tools.assign(_close=close, _clear=close & (tools["role_low"] > 0)).sort_values(
+        ["_close", "_clear", "demand"], ascending=False).drop(columns=["_close", "_clear"])
+
+
 def advice_by_role(decisions: pd.DataFrame, single: pd.DataFrame, demand: pd.DataFrame) -> pd.DataFrame:
     """Which tools can be suggested for pay in each role. The README, memo, guide and dashboard all follow this rule:
     higher pay in both sources, and named in at least 15% of the ads for the role. The gap among people in one role is
-    shown beside it, but does not decide, because the roles do not differ clearly from each other (role_differences)."""
+    shown beside it and only settles the order of tools that are about equally common, because the roles do not differ
+    clearly from each other (role_differences)."""
     share = demand[demand["country"] == "All countries"][["role", "skill_id", "share"]].rename(columns={"share": "demand"})
     tools = decisions.loc[decisions["decision"].isin([LEARN, SOME]), ["skill_id", "label", "evidence"]]
     out = tools.merge(single, on="skill_id").merge(share, on=["role", "skill_id"])
     out["suggested"] = (out["evidence"] == BOTH) & (out["demand"] >= DEMAND_COMMON)
-    return out.sort_values(["role", "suggested", "demand"], ascending=[True, False, False])
+    parts = [advice_order(part.assign(role_low=part["low"])).drop(columns="role_low")
+             for _, part in out.sort_values(["role", "suggested"], ascending=[True, False]).groupby(["role", "suggested"], sort=False)]
+    return pd.concat(parts)
+
+
+def advice_by_cutoff(advice: pd.DataFrame) -> pd.DataFrame:
+    """The 15% rule is a judgement. Which tools would other cut-offs suggest?"""
+    agreed = advice[advice["evidence"] == BOTH]
+    return pd.DataFrame([{"cutoff": cutoff, "role": role, "tools": "; ".join(part.loc[part["demand"] >= cutoff, "label"])}
+                         for cutoff in (0.05, 0.10, 0.15, 0.20, 0.25) for role, part in agreed.groupby("role")])
 
 
 def role_differences(single: pd.DataFrame, tools: list[str]) -> pd.DataFrame:
@@ -95,8 +112,8 @@ def role_differences(single: pd.DataFrame, tools: list[str]) -> pd.DataFrame:
 
 
 # The leading skills cannot be ranked on pay (results/top_skill_differences.csv), so demand sets the order.
-def worked_examples(cells, demand, levels, decisions) -> list[dict]:
-    labels = decisions.set_index("skill_id")
+def worked_examples(cells, demand, levels, decisions, single) -> list[dict]:
+    labels, role_low = decisions.set_index("skill_id"), single.set_index(["role", "skill_id"])["low"]
     out = []
     for e in EXAMPLES:
         cell = cells[(cells["country"] == e["country"]) & (cells["role"] == e["role"]) & (cells["experience"] == e["experience"])]
@@ -105,7 +122,7 @@ def worked_examples(cells, demand, levels, decisions) -> list[dict]:
         for c in cell[cell["enough"] & ~cell["skill_id"].isin(e["knows"])].itertuples():
             options.append({"skill_id": c.skill_id, "label": labels.loc[c.skill_id, "label"], "gap": c.gap, "low": c.low, "high": c.high,
                             "users_country": int(c.country_users), "n_country": int(c.country_n), "users_cell": int(c.users), "n_cell": int(c.n),
-                            "demand": float(need["share"].get(c.skill_id, float("nan"))), "decision": labels.loc[c.skill_id, "decision"]})
+                            "demand": float(need["share"].get(c.skill_id, float("nan"))), "decision": labels.loc[c.skill_id, "decision"], "role_low": role_low[(e["role"], c.skill_id)]})
         paying = [o for o in options if labels.loc[o["skill_id"], "evidence"] == BOTH and o["low"] > 0 and o["gap"] >= GAP_WORTHWHILE
                   and o["demand"] >= DEMAND_COMMON]
         requested = [{"skill_id": s, "label": labels.loc[s, "label"], "demand": float(v)}
@@ -117,18 +134,18 @@ def worked_examples(cells, demand, levels, decisions) -> list[dict]:
                 pay = {"role": role, "experience": exp, "n": int(row["n"]), "median": row["median_usd"], "low": row["low_usd"], "high": row["high_usd"]}
                 break
         out.append({**e, "ads_in_country_role": int(need["ads"].iloc[0]), "pay": pay,
-                    "paying": sorted(paying, key=lambda o: -o["demand"]), "requested": requested})
+                    "paying": advice_order(pd.DataFrame(paying)).to_dict("records") if paying else [], "requested": requested})
     return out
 
 
 def gaps_in_dollars(cells: pd.DataFrame, sources: pd.DataFrame, levels: pd.DataFrame) -> pd.DataFrame:
-    """What the gaps amount to on the median pay of US data employees."""
+    """What the survey gaps amount to on the median pay of US data employees. Ad gaps are left out: they belong to offers."""
     everyone = (levels["role"] == "all") & (levels["experience"] == "all")
     median = levels.loc[everyone & (levels["country"] == "United States"), "median_usd"].iloc[0]
     usa = cells[(cells["country"] == "United States") & (cells["role"] == "all") & (cells["experience"] == "all")]
-    out = usa.merge(sources[["skill_id", "label", "ads_gap"]])[["skill_id", "label", "gap", "ads_gap"]]
+    out = usa.merge(sources[["skill_id", "label"]])[["skill_id", "label", "gap"]]
     out = out[out["skill_id"].isin(["aws", "spark", "snowflake"])].assign(us_median=median)
-    return out.assign(survey_usd=out["gap"] * median, ads_usd=out["ads_gap"] * median)
+    return out.assign(survey_usd=out["gap"] * median)
 
 
 def agreement(shared: pd.DataFrame, shuffles: int = 100_000) -> pd.DataFrame:
@@ -149,9 +166,10 @@ def main() -> None:
     decisions = save(classify(sources, cells, demand), "decision_guide")
     save(gaps_in_dollars(cells, sources, levels), "gaps_in_dollars")
     single = read("skill_gaps_single_role")
-    save(advice_by_role(decisions, single, demand), "role_advice")
+    advice = save(advice_by_role(decisions, single, demand), "role_advice")
+    save(advice_by_cutoff(advice), "role_advice_by_cutoff")
     save(role_differences(single, ["aws", "spark", "snowflake", "bigquery", "kubernetes"]), "role_differences")
-    examples = worked_examples(cells, demand, levels, decisions)
+    examples = worked_examples(cells, demand, levels, decisions, single)
     (RESULTS / "worked_examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8")
 
     save(agreement(sources[sources["in_survey"]]), "confirmation_rule")

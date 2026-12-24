@@ -4,7 +4,7 @@ Five findings, each with one chart. "Gap" always means an average difference bet
 
 1. [The raw gaps shrink to about 10%](#1-the-raw-gaps-shrink-to-about-10)
 2. [US job ads point the same way, but weakly](#2-us-job-ads-point-the-same-way-but-weakly)
-3. [SQL and Python lead demand, and the sources disagree about their pay](#3-sql-and-python-lead-demand-and-the-sources-disagree-about-their-pay)
+3. [SQL and Python lead demand, without a clear gap in the survey](#3-sql-and-python-lead-demand-without-a-clear-gap-in-the-survey)
 4. [The gap looks similar everywhere, but few countries can show it alone](#4-the-gap-looks-similar-everywhere-but-few-countries-can-show-it-alone)
 5. [Demand is lower than a year ago outside the US](#5-demand-is-lower-than-a-year-ago-outside-the-us)
 
@@ -48,7 +48,7 @@ Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.
 
 The ads are 13,903 US data-job ads from 2023 in which the employer states yearly pay. AWS, Spark, Snowflake and BigQuery go with higher pay in both sources, and R with lower pay in both. For AWS the ads show +2.3% (+0.2% to +4.5%), for Spark +3.3% (+1.3% to +5.2%) and for Snowflake +2.0% (+0.3% to +3.7%).
 
-Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 11 in the ads. 5 of them are clear in the same direction. If the two lists were unrelated, about 2.5 would still match, and 5 or more would do so 5% of the time (100,000 random shuffles). That is borderline. Against four stricter checks AWS fails three, Snowflake two and Spark one:
+Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 11 in the ads. 5 of them are clear in the same direction. If the two lists were unrelated, about 2.5 would still match, and 5 or more would do so 5% of the time (100,000 random shuffles). That is borderline. Against five stricter checks AWS fails four, Snowflake three and Spark one:
 
 | Check on the ads | AWS | Spark | Snowflake |
 | --- | ---: | ---: | ---: |
@@ -56,19 +56,22 @@ Is that agreement worth much? 9 of 22 skills have a clear gap in the survey and 
 | Clear after correcting for 25 skills? | no | yes | no |
 | One ad per company, title and pay | +1.5% (-0.3% to +3.5%) | +3.1% (+1.2% to +5.1%) | +1.9% (+0.2% to +3.7%) |
 | Hourly jobs added | +1.8% (-0.2% to +3.8%) | +2.4% (+0.6% to +4.3%) | +2.9% (+0.6% to +5.3%) |
-| Ads of the same company compared | +2.1% (+0.3% to +3.9%) | +1.1% (-0.8% to +2.9%) | +0.6% (-1.6% to +2.8%) |
+| Only companies with two or more ads (10,284) | +2.4% (-0.1% to +5.0%) | +3.2% (+1.0% to +5.4%) | +1.5% (-0.4% to +3.4%) |
+| The same ads, compared within each company | +2.1% (+0.3% to +3.9%) | +1.1% (-0.8% to +2.9%) | +0.6% (-1.6% to +2.8%) |
 
-The last row suggests that part of the ad gap for Spark and Snowflake is about which companies use them.
+The last two rows use the same ads: first compared with everybody, then only within their own company. Spark falls from +3.2% to +1.1%, which suggests that part of its ad gap is about which companies use it. AWS hardly moves.
 
 Why are the ads so much lower? Country is not the reason: US respondents alone show +9.0% for AWS (+3.4% to +15.0%). Three explanations remain, and this data cannot separate them. An ad lists the tools of a whole team. Its pay is a range set for the job, while survey pay includes bonuses and shares. And people who use these tools may be stronger in ways the survey does not record. If the last one is true, the ad figure is closer to what the tool is worth.
 
-The two sources disagree on Databricks, so it gets no clear answer. They also disagree on Python: -3.8% in the survey (-8.0% to +0.7%) and +6.4% in the ads (+4.7% to +8.0%). The ranges do not overlap, and the difference stays clear after correcting for 22 skills. Sampling noise does not explain it. Who is hiring explains part: within the same company the ad gap is +2.6% (+1.1% to +4.1%).
+The two sources disagree on one skill, Databricks: US respondents show +18.1% (+9.3% to +27.6%) and US ads -2.8% (-5.4% to -0.2%). It gets no clear answer. This comparison uses US respondents only, because the ads are from the US.
+
+Python looks like a second case and is not. Its ad gap is +6.4% (+4.7% to +8.0%), and the survey shows -3.8% worldwide. Among US respondents, though, it is +0.5% (-6.7% to +8.2%), a range wide enough to include the ad figure. The survey can neither confirm nor reject it. Who is hiring matters here: among companies with two or more ads the gap is +5.5%, and within the same company +2.6% (+1.1% to +4.1%).
 
 **Confidence.** Medium for the direction, low for the size: this is one country and one year.
 
 Results: [source_comparison.csv](../results/source_comparison.csv), [ad_gap_variants.csv](../results/ad_gap_variants.csv)
 
-## 3. SQL and Python lead demand, and the sources disagree about their pay
+## 3. SQL and Python lead demand, without a clear gap in the survey
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/demand_and_pay_dark.png"><img src="img/demand_and_pay.png" width="760" alt="Share of data-job ads and pay gap for nine skills. SQL is in 59% of ads and shows no clear pay gap."></picture>
 
@@ -78,7 +81,7 @@ SQL is in 59% and Python in 58% of 525,102 data-job ads worldwide. Neither shows
 
 Job ads cover a wider range of work, and there both do. Python has the largest gap of all 25 skills in US ads, +6.4% (+4.7% to +8.0%), and SQL has +2.0%. Excel goes with -8.4% (-10.0% to -6.7%), most likely because it marks less technical jobs, although that could not be tested.
 
-**Confidence.** High for demand in 2023. Low for the size of any Python or SQL gap, because the sources differ.
+**Confidence.** High for demand in 2023. Low for the size of any Python or SQL gap, because only the ads show one.
 
 Results: [demand_by_skill.csv](../results/demand_by_skill.csv), [decision_guide.csv](../results/decision_guide.csv)
 
@@ -176,7 +179,7 @@ Over a year the index for data and analytics jobs moved by -17.0% in Germany, -1
 
 The 12-week forecast is "no change" in all five countries. For Germany that means about 66.3 in mid-February 2027, with a likely range of 60.8 to 72.2.
 
-That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it did not beat "no change" anywhere. In Canada and the United Kingdom it was clearly worse; in the other three countries the difference could be luck:
+That is not for lack of trying. Three models competed with "no change". On forecasts that ended before 2025, a simple trend had the lowest error of the three in every country, far below "no change" in four of them. On forecasts from 2025 on, it lost everywhere. Its error was higher in all five countries. How sure that is, I cannot say: the later period holds 43 overlapping forecasts per country, which amounts to only a few independent ones.
 
 | Country | Best model before 2025 | Its error against "no change", before 2025 | The same from 2025 on | Error of "no change", index points | 80% range held | 95% range held |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

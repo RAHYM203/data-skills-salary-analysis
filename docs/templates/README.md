@@ -1,10 +1,13 @@
 # Which data skill goes with higher pay?
 
-**Data professionals who use AWS, Apache Spark or Snowflake earn about 10% more than similar people who do not.** That is the result among {{survey_skill_gaps | skill_id=aws | n | int}} people who answered the Stack Overflow survey between 2023 and 2026.
+**Data professionals who use AWS, Apache Spark or Snowflake earn about 10% more than similar people who do not.** The figure comes from {{survey_skill_gaps | skill_id=aws | n | int}} answers to the Stack Overflow survey, 2023 to 2026 ({{survey_skill_gaps | skill_id=spark | n | int}} for Spark, which was last asked about in 2024). US job ads that name these tools offer only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}} more.
 
-US job ads that name these tools offer only {{ad_skill_gaps | skill_id=snowflake | gap | abs}} to {{ad_skill_gaps | skill_id=spark | gap | abs}} more. An ad shows an offer and the survey shows total earnings, so the two are not the same measure, and I cannot say which is closer to what the tool itself is worth. For a typical US data employee the survey gap comes to {{gaps_in_dollars | skill_id=spark | survey_usd | usd}} to {{gaps_in_dollars | skill_id=aws | survey_usd | usd}} a year and the ad gap to {{gaps_in_dollars | skill_id=snowflake | ads_usd | usd}} to {{gaps_in_dollars | skill_id=spark | ads_usd | usd}}. Neither proves that learning the tool changes your own pay.
+Which figure should you use?
 
-This is for data professionals deciding what to learn next, and for managers who set their pay.
+- **You set pay:** the ads. They show offers, which is what you decide. Treat one of these tools as worth 2% to 3%, not 10%.
+- **You choose what to learn:** the survey, as the optimistic figure. For a typical US data employee it comes to about {{gaps_in_dollars | skill_id=spark | survey_usd | usd}} to {{gaps_in_dollars | skill_id=aws | survey_usd | usd}} a year, and part of that may be about the person or the employer.
+
+Neither figure proves that learning a tool changes your own pay.
 
 {{chart pay_gap | Pay gaps for nine skills. The Snowflake gap falls from {{survey_skill_gaps | skill_id=snowflake | raw_gap | pct}} among all people to {{survey_skill_gaps | skill_id=snowflake | gap | pct}} among similar people, the AWS gap from {{survey_skill_gaps | skill_id=aws | raw_gap | pct}} to {{survey_skill_gaps | skill_id=aws | gap | pct}}. SQL and Python show no clear gap, R a lower one.}}
 
@@ -20,22 +23,24 @@ This is for data professionals deciding what to learn next, and for managers who
 
 Pick a tool that goes with higher pay in both sources and that at least 15% of the job ads for your role name.
 
-| If you are a | Look at | Named in ads for the role | Survey pay gap in the role | US ads pay gap in the role |
-| --- | --- | ---: | ---: | ---: |
-| Data engineer | AWS | {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=aws | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=aws | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=aws | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=aws | range}}) |
-| | or Spark | {{demand_by_skill | country=All countries,role=engineer,skill_id=spark | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=spark | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=spark | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=spark | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=spark | range}}) |
-| | then Snowflake | {{demand_by_skill | country=All countries,role=engineer,skill_id=snowflake | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=snowflake | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=snowflake | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=snowflake | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=snowflake | range}}) |
-| Data scientist or ML engineer | Spark | {{demand_by_skill | country=All countries,role=scientist,skill_id=spark | share | share}} | {{skill_gaps_single_role | role=scientist,skill_id=spark | gap | pct}} ({{skill_gaps_single_role | role=scientist,skill_id=spark | range}}) | {{ad_gap_variants | variant=US; scientist ads only,skill_id=spark | gap | pct}} ({{ad_gap_variants | variant=US; scientist ads only,skill_id=spark | range}}) |
-| | or AWS | {{demand_by_skill | country=All countries,role=scientist,skill_id=aws | share | share}} | {{skill_gaps_single_role | role=scientist,skill_id=aws | gap | pct}} ({{skill_gaps_single_role | role=scientist,skill_id=aws | range}}) | {{ad_gap_variants | variant=US; scientist ads only,skill_id=aws | gap | pct}} ({{ad_gap_variants | variant=US; scientist ads only,skill_id=aws | range}}) |
-| Data analyst | SQL and Python | {{demand_by_skill | country=All countries,role=analyst,skill_id=sql | share | share}}, {{demand_by_skill | country=All countries,role=analyst,skill_id=python | share | share}} | not clear | SQL {{ad_gap_variants | variant=US; analyst ads only,skill_id=sql | gap | pct}}, Python {{ad_gap_variants | variant=US; analyst ads only,skill_id=python | gap | pct}} |
+| If you are a | Look at | Ads for the role that name it (worldwide, 2023) | Survey pay gap in the role | US ads pay gap in the role | Support |
+| --- | --- | ---: | ---: | ---: | --- |
+| Data engineer | AWS | {{demand_by_skill | country=All countries,role=engineer,skill_id=aws | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=aws | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=aws | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=aws | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=aws | range}}) | survey only |
+| | or Spark | {{demand_by_skill | country=All countries,role=engineer,skill_id=spark | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=spark | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=spark | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=spark | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=spark | range}}) | survey only |
+| | then Snowflake | {{demand_by_skill | country=All countries,role=engineer,skill_id=snowflake | share | share}} | {{skill_gaps_single_role | role=engineer,skill_id=snowflake | gap | pct}} ({{skill_gaps_single_role | role=engineer,skill_id=snowflake | range}}) | {{ad_gap_variants | variant=US; engineer ads only,skill_id=snowflake | gap | pct}} ({{ad_gap_variants | variant=US; engineer ads only,skill_id=snowflake | range}}) | both |
+| Data scientist or ML engineer | AWS | {{demand_by_skill | country=All countries,role=scientist,skill_id=aws | share | share}} | {{skill_gaps_single_role | role=scientist,skill_id=aws | gap | pct}} ({{skill_gaps_single_role | role=scientist,skill_id=aws | range}}) | {{ad_gap_variants | variant=US; scientist ads only,skill_id=aws | gap | pct}} ({{ad_gap_variants | variant=US; scientist ads only,skill_id=aws | range}}) | both |
+| | or Spark | {{demand_by_skill | country=All countries,role=scientist,skill_id=spark | share | share}} | {{skill_gaps_single_role | role=scientist,skill_id=spark | gap | pct}} ({{skill_gaps_single_role | role=scientist,skill_id=spark | range}}) | {{ad_gap_variants | variant=US; scientist ads only,skill_id=spark | gap | pct}} ({{ad_gap_variants | variant=US; scientist ads only,skill_id=spark | range}}) | ads only |
+| Data analyst | SQL and Python | {{demand_by_skill | country=All countries,role=analyst,skill_id=sql | share | share}}, {{demand_by_skill | country=All countries,role=analyst,skill_id=python | share | share}} | not clear | SQL {{ad_gap_variants | variant=US; analyst ads only,skill_id=sql | gap | pct}}, Python {{ad_gap_variants | variant=US; analyst ads only,skill_id=python | gap | pct}} | ads only |
 
-The advice differs by role because demand does, not because the pay gap does. Only {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads name AWS. Between the roles the pay gaps of these tools do not differ clearly: for AWS, engineers against analysts is {{role_differences | skill_id=aws,first=engineer,second=analyst | difference | pct}} ({{role_differences | skill_id=aws,first=engineer,second=analyst | range}}). Within a single role the ranges are wide, and some include zero.
+"Support" says which source shows a clear gap within that role alone. Analyst ads also ask for Excel ({{demand_by_skill | country=All countries,role=analyst,skill_id=excel | share | share}}), Tableau ({{demand_by_skill | country=All countries,role=analyst,skill_id=tableau | share | share}}) and Power BI ({{demand_by_skill | country=All countries,role=analyst,skill_id=powerbi | share | share}}). The pay differs: US analyst ads that name Tableau offer {{ad_gap_variants | variant=US; analyst ads only,skill_id=tableau | gap | abs}} more than similar ads, and those that name Excel {{ad_gap_variants | variant=US; analyst ads only,skill_id=excel | gap | abs}} less. Excel is a way to qualify, not to earn more.
 
-Python is the open question. US ads that name it offer {{ad_skill_gaps | skill_id=python | gap | pct}}, the largest gap of all 25 skills, yet the survey shows {{survey_skill_gaps | skill_id=python | gap | pct}} ({{survey_skill_gaps | skill_id=python | range}}). The difference is too large to be chance. Part of it is about who is hiring: within the same company the ad gap falls to {{ad_gap_variants | variant=US; ads compared within the same company,skill_id=python | gap | pct}}.
+The advice differs by role because demand clearly does. Only {{demand_by_skill | country=All countries,role=analyst,skill_id=aws | share | share}} of analyst ads name AWS. Whether the pay gap differs as well, this sample is too small to say: for AWS, engineers against analysts is {{role_differences | skill_id=aws,first=engineer,second=analyst | difference | pct}} ({{role_differences | skill_id=aws,first=engineer,second=analyst | range}}).
 
-If you set salaries, use the [pay ranges](docs/pay_ranges.md) by role, country and experience, and do not pay {{survey_skill_gaps | skill_id=snowflake | raw_gap | abs}} extra for Snowflake because a salary table shows it. The [decision guide](docs/decision_guide.md) has all 25 skills and three worked examples.
+The 15% rule is my judgement. AWS and Spark stay the advice for engineers at any cut-off from 5% to 25%. For Snowflake and for data scientists it matters: at 20% Snowflake drops out and scientists keep only Spark, at 25% they keep nothing ([all cut-offs](docs/decision_guide.md#what-if-the-15-rule-were-different)).
 
-**Try it for your own profile.** The dashboard asks for your country, role, experience and current skills, then suggests a next step. GitHub cannot run it, so download the repository and open `docs/index.html`.
+If you set salaries, start from the [pay ranges](docs/pay_ranges.md) by role, country and experience. Do not pay {{survey_skill_gaps | skill_id=snowflake | raw_gap | abs}} extra for Snowflake because a salary table shows it. The [decision guide](docs/decision_guide.md) has all 25 skills and three worked examples.
+
+**Try it for your own profile.** The dashboard asks for your country, role, experience and current skills, then suggests a next step. It is not published online. Download the repository and open `docs/index.html`, which runs without a server.
 
 {{chart dashboard | The dashboard for a data engineer in Germany who knows Python and SQL. It suggests looking at AWS or Spark next.}}
 
@@ -44,15 +49,15 @@ If you set salaries, use the [pay ranges](docs/pay_ranges.md) by role, country a
 I tried to break the main result. [Findings](docs/findings.md) has the details.
 
 - **Other methods.** Depending on the tool and the method, the survey gap runs from {{robustness | variant=Median instead of average,skill_id=snowflake | gap | abs}} (Snowflake, median) to {{matched_gap | skill_id=aws | gap | abs}} (AWS, a plain SQL comparison of matched groups).
-- **A second source.** Five of 22 skills are clear in the same direction in the survey and in {{ad_skill_gaps | skill_id=aws | n | int}} US job ads. Luck alone gives five or more about {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time, so this is weak support. Of four stricter checks on the ads, AWS fails three, Snowflake two and Spark one.
+- **A second source.** Five of 22 skills are clear in the same direction in the survey and in {{ad_skill_gaps | skill_id=aws | n | int}} US job ads. Luck alone gives five or more about {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time, so this is weak support. Of five stricter checks on the ads, AWS fails four, Snowflake three and Spark one.
 - **Each country.** The AWS gap is above zero in all 12 countries with enough answers, but only after they borrow information from each other. Alone, only the United States shows it firmly.
 - **Each year.** AWS is clear in all four survey years, Snowflake in two. Spark was last asked about in 2024 ({{survey_skill_gaps | skill_id=spark | n | int}} people), so its gap today is unknown.
 
 ## Three traps in the data
 
-1. **The job ads put {{audit_ads_overview | item=Filed under Sudan, moved to United States | n | int}} US jobs in Sudan.** The country column holds the search location, and not one of these ads names a place in Sudan. Left alone, Sudan would look like a leading data market.
-2. **Most advertised pay outside the US is not an offer.** {{audit_ads_pay_outside_us | area=Outside the United States | share_from_ai_jobs | share}} of it comes from one website and repeats the same dollar amounts in many countries. I left it out.
-3. **The best forecast on past data stopped working.** For job-ad demand, a trend model cut the error by {{forecast_backtest | country=US,model=recent trend | change_before | abs}} in the United States on forecasts before 2025. From 2025 on it did not beat "no change" in any of five countries, and was clearly worse in Canada and the United Kingdom. The published 12-week forecast is therefore "no change", with a range.
+1. **{{audit_ads_overview | item=Filed under Sudan, moved to United States | n | int}} ads are filed under Sudan.** {{audit_ads_place_check | filed_under=Sudan | names_us_place | int}} of them name a place in the United States, the rest name no place, and none names Sudan. I count them as US ads. Left alone, Sudan would look like a leading data market.
+2. **Most advertised pay outside the US looks calculated.** {{audit_ads_pay_outside_us | area=Outside the United States | share_from_ai_jobs | share}} of it comes from one website and repeats the same dollar amounts in many countries. The dataset does not explain why. I left it out.
+3. **The best forecast on past data stopped working.** For job-ad demand, a trend model cut the error by {{forecast_backtest | country=US,model=recent trend | change_before | abs}} in the United States on forecasts before 2025. From 2025 on it did worse than "no change" in all five countries. The published 12-week forecast is therefore "no change", with a range.
 
 [Data quality](docs/data_quality.md) lists every problem, its size and what I did about it.
 
@@ -72,7 +77,7 @@ I tried to break the main result. [Findings](docs/findings.md) has the details.
 
 - The survey answers come from Stack Overflow users who volunteered, not from a random sample. {{audit_survey_funnel | survey_year=2023 | usable | int}} of the {{survey_skill_gaps | skill_id=aws | n | int}} usable answers are from 2023.
 - The survey records that someone uses a tool, not how well. Ability, employer quality and city are missing and could explain part of the gap.
-- Usable pay in job ads exists only for the United States in 2023. The share of ads that name a skill is from 2023 as well.
+- Usable pay in job ads exists only for the United States in 2023, and only {{audit_ads_pay_by_country | country=United States | share_with_pay | share}} of US ads state any pay. Those ads may differ from the rest. The share of ads that name a skill is from 2023 as well.
 - Excel, Power BI and Tableau are not in the survey, so for them there is only the US ads figure.
 
 ## Rebuild it
@@ -86,7 +91,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This downloads the pinned files, checks their checksums, builds the database, runs the models and tests, and writes the charts, documents and dashboard. It takes about three minutes after the download. Every estimate in the text is filled in from [results/](results).
+This downloads the pinned files, checks their checksums, builds the database, runs the models and tests, and writes the charts, documents and dashboard. It takes about three minutes after the download. Estimates in the text are filled in from [results/](results), and the tests check that conclusions written in words still hold.
 
 ## Data and licences
 

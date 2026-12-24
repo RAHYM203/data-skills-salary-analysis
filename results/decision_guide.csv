@@ -6,6 +6,7 @@ kubernetes,Kubernetes,DevOps,Supported in some countries or roles,Clear in one s
 bigquery,BigQuery,Data platform,Supported in some countries or roles,Two sources agree,0.085749,0.037339,0.13642,870,5101,0.039562,0.0074826,0.072664,13903,422,0.036762,7,France
 azure,Microsoft Azure,Cloud,"Common requirement, no large pay advantage",No clear gap in either source,-0.013222,-0.04306,0.017547,1465,5101,-0.0040799,-0.019336,0.011413,13903,2342,0.1991,11,
 sql,SQL,Language,"Common requirement, no large pay advantage",Clear in one source only,-0.016798,-0.048427,0.015882,3629,5101,0.019854,0.0031004,0.036888,13903,9422,0.59368,11,
+python,Python,Language,"Common requirement, no large pay advantage",Clear in one source only,-0.03767,-0.080007,0.0066152,4444,5101,0.06365,0.047233,0.080325,13903,9020,0.57557,4,
 r,R,Language,"Common requirement, no large pay advantage",Two sources agree,-0.073335,-0.10423,-0.041378,1054,5101,-0.034167,-0.050567,-0.017485,13903,3989,0.2021,8,
 excel,Excel,Spreadsheets and BI,"Common requirement, no large pay advantage",One source (US job ads),,,,,,-0.083842,-0.10011,-0.067279,13903,2884,0.19863,0,
 tableau,Tableau,Spreadsheets and BI,"Common requirement, no large pay advantage",One source (US job ads),,,,,,0.0071233,-0.0082356,0.02272,13903,3590,0.19779,0,
@@ -23,4 +24,3 @@ deeplearning,PyTorch / TensorFlow / Keras,Python library,"No large pay advantage
 sqlserver,Microsoft SQL Server,Database,"No large pay advantage, less often required",Clear in one source only,-0.042279,-0.072602,-0.010964,1598,5101,-0.020558,-0.042945,0.0023525,13903,1007,0.062176,12,
 mysql,MySQL / MariaDB,Database,"No large pay advantage, less often required",Clear in one source only,-0.080922,-0.10932,-0.051623,1598,5101,-0.018224,-0.053057,0.01789,13903,649,0.037271,12,
 databricks,Databricks,Data platform,No clear answer on pay,Sources disagree,0.081757,0.030906,0.13512,500,2842,-0.028409,-0.054129,-0.0019899,13903,1034,0.083925,4,United States; United Kingdom; Germany; India
-python,Python,Language,No clear answer on pay,Sources disagree,-0.03767,-0.080007,0.0066152,4444,5101,0.06365,0.047233,0.080325,13903,9020,0.57557,4,
