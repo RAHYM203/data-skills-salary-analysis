@@ -9,8 +9,9 @@ WITH parsed AS (
     FROM raw.ads
 )
 SELECT *,
-       -- job_country copies the search location. 21,781 ads filed under "Sudan" have US
-       -- cities and states as their job location.
+       -- job_country copies the search location. None of the ads filed under "Sudan" names a place
+       -- there: all that name a place name a US one. The rest say "Anywhere" or nothing and came
+       -- through the same search, so they move too. See audit.ads_place_check.
        CASE WHEN country_raw = 'Sudan'
                  THEN CASE WHEN place_tail ILIKE '%sudan%' THEN 'Sudan' ELSE 'United States' END
             ELSE country_raw END AS country,
@@ -31,3 +32,5 @@ FROM stg.ads a JOIN map.ad_roles r USING (job_title_short)
 QUALIFY row_number() OVER (
     PARTITION BY company_name, job_title, job_location, country, job_skills
     ORDER BY (pay_year IS NULL AND pay_hour IS NULL), posted_at, raw_row) = 1;
+
+ALTER TABLE clean.ad ADD PRIMARY KEY (ad_id);

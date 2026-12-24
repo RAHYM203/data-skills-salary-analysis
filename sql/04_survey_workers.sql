@@ -109,3 +109,5 @@ SELECT survey_year || '-' || id AS respondent_id,
        manager ILIKE '%manager%' AS people_manager
 FROM answers
 WHERE industry IS NOT NULL AND manager IS NOT NULL;
+
+ALTER TABLE clean.respondent ADD PRIMARY KEY (respondent_id);

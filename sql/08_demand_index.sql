@@ -10,3 +10,5 @@ SELECT country_code, sector, date_trunc('week', day)::DATE AS week_start,
        avg(index_value) AS index_value, count(*) AS days
 FROM clean.demand_day WHERE variable = 'total postings'
 GROUP BY ALL HAVING count(*) = 7;
+
+ALTER TABLE clean.demand_week ADD PRIMARY KEY (country_code, sector, week_start);

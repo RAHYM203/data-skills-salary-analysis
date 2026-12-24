@@ -1,6 +1,6 @@
 # AWS, Spark and Snowflake go with about 10% higher pay
 
-**Learn one of these three if you work as a data engineer or data scientist and already know SQL and Python. Analysts should cover SQL and Python first.**
+**Data engineers who know SQL and Python should look at AWS or Spark next, data scientists at AWS. Analysts should cover SQL and Python; no tool is worth learning for pay alone.**
 
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/pay_gap_phone_dark.png"><source media="(max-width: 600px)" srcset="img/pay_gap_phone.png"><source media="(prefers-color-scheme: dark)" srcset="img/pay_gap_dark.png"><img src="img/pay_gap.png" width="760" alt="Pay gaps for nine skills among all people and among similar people"></picture>
 
@@ -9,7 +9,7 @@
 ## Why
 
 - Most of the raw gap is about who uses a tool. AWS users earn 30% more than others, but 11% more than similar people (likely 7% to 14%; 5,101 survey answers, 2023-2026).
-- US job ads from 2023 agree on the direction and show only 2% to 3%. Read 10% as the high end.
+- US job ads from 2023 point the same way but show only 2% to 3%, and only Spark's survives a correction for testing many skills. Read 10% as the high end.
 - Role decides which tool is useful. AWS is named in 38% of data engineer ads and 6% of analyst ads.
 - US analyst ads that name SQL or Python offer 5% and 6% more.
 

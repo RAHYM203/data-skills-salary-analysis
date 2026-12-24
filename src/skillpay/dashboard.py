@@ -69,8 +69,7 @@ def main() -> None:
         "gaps": gaps, "clear_alone": alone, "us_ads": role_ads, "demand": shares, "pay": pay, "index": index, "ict": ict_share,
         "survey_n": int(decisions["n"].max()), "ads_n": int(decisions["ads_n"].max()),
     }
-    single = read("skill_gaps_single_role")            # skills clear on one role's own answers
-    payload["role_alone"] = {role: list(g.loc[g["low"] > 0, "skill_id"]) for role, g in single.groupby("role")}
+    payload["clear_in_role"] = {role: list(g.loc[g["clear_in_role"], "skill_id"]) for role, g in read("role_advice").groupby("role")}
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     (DOCS / "data.js").write_text(f"window.SKILLPAY={text};\n", encoding="utf-8")
     (DOCS / ".nojekyll").touch()

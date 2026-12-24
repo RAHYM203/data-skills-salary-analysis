@@ -59,10 +59,12 @@
       + `<button type="button" class="toggle" aria-expanded="${allChips}">${allChips ? 'Show fewer' : `${s.skills.length - shown.length} more`}</button>`;
   }
 
-  /* A skill is suggested for pay if its gap is clear and large enough, the decision guide supports it, and
-     enough ads name it. The gaps of the suggested skills cannot be told apart, so demand sets the order. */
+  /* A skill is suggested for pay if the decision guide supports it, people in this role show the gap on their own,
+     the gap is clear and large enough in this group, and enough ads name it. The gaps of the suggested skills
+     cannot be told apart, so demand sets the order. */
+  const inRole = (s, k) => s.role === 'all' || (D.clear_in_role[s.role] || []).includes(k.id);
   function supported(s) {
-    return s.skills.filter(k => /^(Best supported|Supported in)/.test(k.decision) && !known.has(k.id) && k.c && k.c[7]
+    return s.skills.filter(k => /^(Best supported|Supported in)/.test(k.decision) && inRole(s, k) && !known.has(k.id) && k.c && k.c[7]
       && k.c[1] > 0 && k.c[0] >= D.rules.worthwhile && k.share >= D.rules.useful);
   }
 
@@ -92,18 +94,16 @@
     let sure = 'Medium for demand, low for pay', evidence = [];
     if (b) {
       const alone = s.place === 'all' ? 2 : (D.clear_alone[s.place] || {})[b.id] || 0, [adGap, adLow] = D.us_ads[s.role][b.id];
-      const ownRole = s.role === 'all' || (D.role_alone[s.role] || []).includes(b.id);
-      sure = alone === 2 && adLow > 0 && s.covered && ownRole ? 'Medium' : 'Low to medium';
+      sure = alone === 2 && adLow > 0 && s.covered ? 'Medium' : 'Low to medium';
       evidence.push(adLow > 0 ? `US ${ADS[s.role]} ads point the same way, with a gap of ${pct(adGap)}.` : `US ${ADS[s.role]} ads show no clear gap, so this rests on the survey.`);
       if (!s.covered) evidence.push(`It cannot be checked for ${the(s.country)}.`);
       else if (s.place !== 'all') evidence.push(`On its own answers (${b.c[5]} users among ${b.c[6]} people), ${the(s.place)} ${alone === 2 ? 'shows the gap too' : alone ? 'shows it only weakly' : 'cannot show it, so the number leans on other countries'}.`);
-      if (!ownRole) evidence.push(`${upper(ROLES[s.role])} alone do not show it clearly.`);
     } else evidence.push(`Demand is based on ${s.demand.ads.toLocaleString('en-US')} ads from 2023.`);
     $('advice').innerHTML = `<p class="big">${esc(title)}</p>${lines.map(l => `<p>${l}</p>`).join('')}<p class="sure"><b>Confidence:</b> ${sure.toLowerCase()}</p>`;
 
     // The other options, and why they are not first
     const reason = k => k.evidence === 'Sources disagree' ? 'higher pay in the survey, lower in US ads'
-      : !k.c[7] ? 'not enough answers in this group' : k.c[1] <= 0 ? 'the pay gap is not clear here'
+      : !inRole(s, k) ? `${ROLES[s.role]} alone do not show a clear gap` : !k.c[7] ? 'not enough answers in this group' : k.c[1] <= 0 ? 'the pay gap is not clear here'
       : `higher pay (${pct(k.c[0])}), but named in ${share(k.share)} of ads`;
     const others = s.skills.filter(k => !best.includes(k) && !known.has(k.id) && k.c && (/^Best supported/.test(k.decision) || (k.c[7] && k.c[1] > 0)));
     const parts = [['How sure is this?', evidence.map(esc)]];

@@ -6,3 +6,5 @@ WHERE r.job_skills IS NOT NULL;
 
 CREATE OR REPLACE TABLE clean.ad_skill AS
 SELECT DISTINCT t.ad_id, m.skill_id FROM clean.ad_token t JOIN map.ad_skill_tokens m USING (token);
+
+ALTER TABLE clean.ad_skill ADD PRIMARY KEY (ad_id, skill_id);

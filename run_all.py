@@ -11,7 +11,8 @@ STEPS = [
     ["-m", "pytest", "-q", "tests/test_mapping.py", "tests/test_tables.py", "tests/test_conversion.py"],
     ["-m", "skillpay.models"], ["-m", "skillpay.forecast"], ["-m", "skillpay.decide"], ["-m", "skillpay.figures"],
     ["-m", "skillpay.render"], ["-m", "skillpay.dashboard"],
-    ["-m", "pytest", "-q", "tests/test_statistics.py", "tests/test_documents.py", "tests/test_conclusions.py"],
+    ["-m", "pytest", "-q", "tests/test_statistics.py", "tests/test_documents.py", "tests/test_conclusions.py",
+     "tests/test_sql_on_sample.py", "tests/test_recalculation.py"],
 ]
 
 

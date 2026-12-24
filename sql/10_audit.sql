@@ -87,6 +87,24 @@ SELECT area, estimated_pay_site, sum(n) AS ads_with_yearly_pay, count(*) AS dist
        round(sum(n) FILTER (k <= 10) / sum(n), 3) AS share_in_10_most_common_values
 FROM top GROUP BY ALL ORDER BY 1, 2;
 
+-- Does the place named in an ad fit the country it is filed under? Only "Sudan" does not.
+CREATE OR REPLACE TABLE audit.ads_place_check AS
+WITH place AS (
+    SELECT country_raw, location_unclear,
+           NOT location_unclear AND (place_tail ILIKE '%' || country_raw || '%' OR (country_raw = 'United Kingdom' AND place_tail = 'UK')) AS names_country,
+           NOT location_unclear AND (us_state IS NOT NULL OR place_tail IN ('United States', 'Amerika Serikat',
+               'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia',
+               'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts',
+               'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey',
+               'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island',
+               'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia',
+               'Wisconsin', 'Wyoming')) AS names_us
+    FROM stg.ads
+)
+SELECT country_raw AS filed_under, count(*) AS ads, count(*) FILTER (names_us) AS names_us_place,
+       count(*) FILTER (names_country OR (names_us AND country_raw = 'United States')) AS names_this_country, count(*) FILTER (location_unclear) AS names_no_place
+FROM place GROUP BY 1 HAVING count(*) >= 10000 ORDER BY ads DESC;
+
 CREATE OR REPLACE TABLE audit.ads_overview AS
 SELECT 'All ads' AS item, count(*) AS n FROM stg.ads
 UNION ALL SELECT 'Filed under Sudan', count(*) FROM stg.ads WHERE country_raw = 'Sudan'

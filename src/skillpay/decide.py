@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pandas as pd
 
 from .build import connect
@@ -65,8 +66,18 @@ def classify(sources: pd.DataFrame, cells: pd.DataFrame, demand: pd.DataFrame) -
     return out.assign(_o=out["decision"].map(order)).sort_values(["_o", "gap", "demand_share"], ascending=[True, False, False]).drop(columns="_o")
 
 
+def advice_by_role(decisions: pd.DataFrame, single: pd.DataFrame, demand: pd.DataFrame) -> pd.DataFrame:
+    """Which tools can be suggested for pay in each role. The README, memo, guide and dashboard all follow this table."""
+    share = demand[demand["country"] == "All countries"][["role", "skill_id", "share"]].rename(columns={"share": "demand"})
+    tools = decisions.loc[decisions["decision"].isin([LEARN, SOME]), ["skill_id", "label"]]
+    out = tools.merge(single, on="skill_id").merge(share, on=["role", "skill_id"])
+    out["clear_in_role"] = (out["gap"] >= GAP_WORTHWHILE) & (out["low"] > 0) & (out["p_holm"] < 0.05)
+    out["suggested"] = out["clear_in_role"] & (out["demand"] >= DEMAND_USEFUL)
+    return out.sort_values(["role", "suggested", "demand"], ascending=[True, False, False])
+
+
 # The leading skills cannot be ranked on pay (results/top_skill_differences.csv), so demand sets the order.
-def worked_examples(cells, demand, levels, decisions) -> list[dict]:
+def worked_examples(cells, demand, levels, decisions, advice) -> list[dict]:
     labels = decisions.set_index("skill_id")
     out = []
     for e in EXAMPLES:
@@ -77,8 +88,8 @@ def worked_examples(cells, demand, levels, decisions) -> list[dict]:
             options.append({"skill_id": c.skill_id, "label": labels.loc[c.skill_id, "label"], "gap": c.gap, "low": c.low, "high": c.high,
                             "users_country": int(c.country_users), "n_country": int(c.country_n), "users_cell": int(c.users), "n_cell": int(c.n),
                             "demand": float(need["share"].get(c.skill_id, float("nan"))), "decision": labels.loc[c.skill_id, "decision"]})
-        paying = [o for o in options if o["low"] > 0 and o["gap"] >= GAP_WORTHWHILE and o["demand"] >= DEMAND_USEFUL
-                  and o["decision"] in (LEARN, SOME)]
+        in_role = set(advice.loc[(advice["role"] == e["role"]) & advice["clear_in_role"], "skill_id"])
+        paying = [o for o in options if o["skill_id"] in in_role and o["low"] > 0 and o["gap"] >= GAP_WORTHWHILE and o["demand"] >= DEMAND_USEFUL]
         requested = [{"skill_id": s, "label": labels.loc[s, "label"], "demand": float(v)}
                      for s, v in need["share"].sort_values(ascending=False).items() if s not in e["knows"]][:4]
         pay = None
@@ -102,23 +113,28 @@ def gaps_in_dollars(cells: pd.DataFrame, sources: pd.DataFrame, levels: pd.DataF
     return out.assign(survey_usd=out["gap"] * median, ads_usd=out["ads_gap"] * median)
 
 
+def agreement(shared: pd.DataFrame, shuffles: int = 100_000) -> pd.DataFrame:
+    """How many skills are clear in the same direction in both sources, and how often chance alone gives as many."""
+    direction = lambda source: ((shared[f"{source}_low"] > 0).astype(int) - (shared[f"{source}_high"] < 0).astype(int)).to_numpy()
+    survey, ads = direction("survey"), direction("ads")
+    matches = ((survey == ads) & (survey != 0)).sum()
+    shuffled = np.random.default_rng(1).permuted(np.tile(ads, (shuffles, 1)), axis=1)
+    by_chance = ((shuffled == survey) & (survey != 0)).sum(axis=1)
+    return pd.DataFrame([{"skills_in_both_sources": len(shared), "clear_in_survey": (survey != 0).sum(), "clear_in_ads": (ads != 0).sum(),
+                          "expected_if_unrelated": by_chance.mean(), "confirmed": matches, "chance_of_as_many": (by_chance >= matches).mean()}])
+
+
 def main() -> None:
     con = connect()
     export_sql_tables(con)
     cells, sources, demand, levels = read("skill_gaps_by_group"), read("source_comparison"), read("demand_by_skill"), read("pay_levels")
     decisions = save(classify(sources, cells, demand), "decision_guide")
     save(gaps_in_dollars(cells, sources, levels), "gaps_in_dollars")
-    examples = worked_examples(cells, demand, levels, decisions)
+    advice = save(advice_by_role(decisions, read("skill_gaps_single_role"), demand), "role_advice")
+    examples = worked_examples(cells, demand, levels, decisions, advice)
     (RESULTS / "worked_examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8")
 
-    # Skills that would agree by chance if clear results were spread over the skills independently in each source.
-    shared = sources[sources["in_survey"]]
-    both = len(shared)
-    up_survey, down_survey = (shared["survey_low"] > 0).sum(), (shared["survey_high"] < 0).sum()
-    up_ads, down_ads = (shared["ads_low"] > 0).sum(), (shared["ads_high"] < 0).sum()
-    save(pd.DataFrame([{"skills_in_both_sources": both, "clear_in_survey": up_survey + down_survey, "clear_in_ads": up_ads + down_ads,
-                        "expected_if_unrelated": (up_survey * up_ads + down_survey * down_ads) / both,
-                        "confirmed": int(sources["verdict"].str.startswith("confirmed").sum())}]), "confirmation_rule")
+    save(agreement(sources[sources["in_survey"]]), "confirmation_rule")
 
     # Do survey country levels rank like the official earnings of "Professionals"?
     medians = levels[(levels["role"] == "all") & (levels["experience"] == "all") & levels["median_usd"].notna()]

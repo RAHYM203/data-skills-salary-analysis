@@ -94,7 +94,7 @@ def pay_gap(colours: dict) -> Canvas:
     """The main chart: raw gap behind, gap among similar people in front."""
     d = read("survey_skill_gaps").set_index("skill_id")
     c = Canvas(640, colours)
-    c.title("Most of the raw pay gap disappears\nwhen similar people are compared")
+    c.title(f"Snowflake's {d.loc['snowflake', 'raw_gap']:.0%} pay gap shrinks to {d.loc['snowflake', 'gap']:.0%}\nwhen similar people are compared")
     c.key(116, [("raw", "All users against all others"), ("up", "Similar people"), ("range", "Likely range")])
     scale = lambda v: 196 + v * 530
     c.text(582, 158, "Similar people", 15, "soft", align="right")
@@ -104,7 +104,7 @@ def pay_gap(colours: dict) -> Canvas:
     for group in (["aws", "spark", "snowflake", "kubernetes", "bigquery", "databricks"], ["sql", "python", "r"]):
         if y > 200:
             axis(160, y - 20)
-            c.text(28, y + 8, "Asked for in many ads, but no higher pay", 16, "soft", bold=True)
+            c.text(28, y + 8, "Named in many ads, but no higher pay in this survey", 16, "soft", bold=True)
             y += 40
         for skill in group:
             r = d.loc[skill]
@@ -127,7 +127,7 @@ def pay_gap_phone(colours: dict) -> Canvas:
     """The main chart for narrow screens: the name and number of each skill sit above its bar."""
     d = read("survey_skill_gaps").set_index("skill_id")
     c = Canvas(720, colours, width=400)
-    c.text(20, 22, "Most of the raw pay gap\ndisappears when similar\npeople are compared", 25, bold=True, anchor="top")
+    c.text(20, 22, f"Snowflake's {d.loc['snowflake', 'raw_gap']:.0%} pay gap\nshrinks to {d.loc['snowflake', 'gap']:.0%} when similar\npeople are compared", 25, bold=True, anchor="top")
     c.key(146, [("raw", "All users against all others")], x=20)
     c.key(170, [("up", "Similar people"), ("range", "Likely range")], x=20)
     scale = lambda v: 82 + v * 550
@@ -151,7 +151,7 @@ def survey_vs_ads(colours: dict) -> Canvas:
     d = read("source_comparison").set_index("skill_id")
     skills = ["aws", "spark", "snowflake", "bigquery", "databricks", "python", "sql", "r"]
     c = Canvas(560, colours)
-    c.title("US job ads mostly agree on the direction,\nbut show much smaller gaps")
+    c.title("US job ads mostly point the same way,\nbut their gaps are much smaller")
     c.key(116, [("up", "Higher pay"), ("down", "Lower pay"), ("flat", "Not clear"), ("range", "Likely range")])
     panels = ((250, "survey", "What people say they earn"), (530, "ads", "What US employers offer"))
     for zero, prefix, name in panels:
@@ -175,7 +175,7 @@ def demand_and_pay(colours: dict) -> Canvas:
     d = read("decision_guide").set_index("skill_id")
     skills = ["sql", "python", "aws", "spark", "r", "azure", "excel", "tableau", "snowflake"]
     c = Canvas(560, colours)
-    c.title("The skills in most job ads are not\nthe ones that go with higher pay")
+    c.title("SQL and Python lead the job ads,\nbut show no clear pay gap in the survey")
     c.text(150, 122, "Share of data-job ads", 17, bold=True)
     c.text(478, 122, "Pay gap, similar people", 17, bold=True)
     for row, skill in enumerate(skills):
@@ -252,11 +252,11 @@ def demand_trend(colours: dict) -> Canvas:
 def robustness(colours: dict) -> Canvas:
     checks, matched = read("robustness"), read("matched_gap").set_index("skill_id")
     rows = [("Main result", "Main result"), ("Median instead of average", "Median, not average"),
-            ("Weighted by how likely people are to state pay", "Corrected for hidden pay"), ("Full-time employees only", "Full-time staff only"),
-            ("United States excluded", "Without the US"), ("2023 and 2024", "2023 and 2024 only"), ("2025 and 2026", "2025 and 2026 only"),
+            ("Weighted by how likely people are to state pay", "Weighted for missing pay"), ("Full-time employees only", "Full-time staff only"),
+            ("United States excluded", "Without the US"), ("2023 and 2024", "2023 and 2024 only"), ("2025 only", "2025 only"), ("2026 only", "2026 only"),
             ("Same people, with industry and manager controls", "Industry, manager added"), (None, "Matched groups, no model")]
-    c = Canvas(600, colours)
-    c.title("The gap stays clear in all of these checks,\nbut its size moves between 7% and 16%")
+    c = Canvas(643, colours)
+    c.title("AWS stays clear in every check.\nSnowflake is not clear in 2025 or 2026 alone")
     for column, (skill, name) in enumerate((("aws", "AWS"), ("spark", "Spark"), ("snowflake", "Snowflake"))):
         zero = 272 + column * 162
         c.text(zero, 124, name, 18, bold=True)
@@ -271,12 +271,12 @@ def robustness(colours: dict) -> Canvas:
                     c.text(zero + 8, y + 6, "not asked", 15, "soft")
                     continue
                 r = found.iloc[0]
-            scale, kind = (lambda v: zero + v * 440), tone(r["low"], r["high"])
+            scale, kind = (lambda v: zero + v * 300), tone(r["low"], r["high"])
             c.bar(scale(0), scale(r["gap"]), y, 20, kind)
             c.whisker(scale(r["low"]), scale(r["high"]), y)
             c.text(zero + 144, y + 6, pct(r["gap"]), 17, f"{kind}_text", bold=True, align="right")
-        c.line([zero] * 2, [134, 528], "soft", 1.2)
-        c.text(zero, 552, "same pay", 14, "soft", align="center")
+        c.line([zero] * 2, [134, 571], "soft", 1.2)
+        c.text(zero, 595, "same pay", 14, "soft", align="center")
     return c
 
 

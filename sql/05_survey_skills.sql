@@ -9,3 +9,5 @@ CREATE OR REPLACE TABLE clean.worker_skill AS
 SELECT DISTINCT t.respondent_id, m.skill_id
 FROM stg.worker_tool t
 JOIN map.survey_skill_options m ON m.survey_year = t.survey_year AND m.option_text = t.tool;
+
+ALTER TABLE clean.worker_skill ADD PRIMARY KEY (respondent_id, skill_id);

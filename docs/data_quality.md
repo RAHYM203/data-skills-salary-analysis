@@ -6,7 +6,7 @@ What the data can answer, what was wrong with it, and what I did about it. Count
 
 | Problem | Size | What I did | Effect if ignored |
 | --- | --- | --- | --- |
-| US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States by their city or state | Sudan would look like a leading, well-paid data market |
+| US job ads filed under "Sudan", because the country column copies the search location | 21,781 ads | Moved to the United States. 17,815 name a US place and none names Sudan; 3,966 name no place and came through the same search. No other country has this fault ([check](../results/audit_ads_place_check.csv)) | Sudan would look like a leading, well-paid data market |
 | Advertised pay outside the US is mostly calculated by one website, not offered by employers | 3,954 of 4,614 yearly figures (86%) | Left out everywhere, including 1,021 US ads from that site | A website's guesses would count as employers' offers |
 | Monthly pay entered as yearly pay | All roles: 1,027 answers in 2023, 423 in 2026 | Removed when pay is more than 8 times below the country median. Not multiplied by 12, because nobody can tell which are monthly | Tested: gaps stay clear with a factor of 4 or no rule |
 | Many people do not state pay | See the table below | Not filled in. Checked by giving more weight to people like those who stay silent | AWS moves from +10.8% to +11.6% |

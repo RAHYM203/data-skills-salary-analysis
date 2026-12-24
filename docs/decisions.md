@@ -13,7 +13,7 @@ Choices that could reasonably have gone another way, and how each was tested.
 | Correct for testing many skills (Holm) | 22 tests produce accidental findings | Corrected values are in the results files |
 | Never combine survey pay and advertised pay | One is a person's total pay, the other an offer | Shown side by side |
 | Use advertised pay only from US employers | About 86% of yearly pay elsewhere comes from one site and looks calculated | All countries and hourly pay added |
-| Treat "Sudan" ads with US places as US ads | 21,781 of them name US cities or states, or remote work | Counted in the audit tables |
+| Treat "Sudan" ads as US ads | 21,781 of them. 17,815 name a US place, none names Sudan, and the other 3,966 name no place | No other country has this fault ([audit_ads_place_check.csv](../results/audit_ads_place_check.csv)). Without the ads that name no place, the AWS gap in US ads is +2.5% instead of +2.3% |
 | Publish a forecast model only if it wins on later data | The winner on past dates is flattered by the choice itself | [forecast_backtest.csv](../results/forecast_backtest.csv) |
 | Judge the yearly change in demand on four-week averages | One week can jump: Germany fell sharply in the last one | Last week and 13-week averages in [demand_trend.csv](../results/demand_trend.csv) |
 | Pin source files with checksums, and store the small World Bank and Eurostat extracts | Those files change in place, and a rebuild must give the same numbers | Checked at every run |
@@ -22,7 +22,7 @@ Two things were left out. Official US pay statistics could not be downloaded whe
 
 ## Decision guide thresholds
 
-Fixed in [config.py](../src/skillpay/config.py) before any skill model was run.
+Fixed in [config.py](../src/skillpay/config.py) and not moved after seeing results.
 
 | Threshold | Value | Reason |
 | --- | --- | --- |
@@ -49,9 +49,10 @@ These choices were not fixed in advance, so they are listed separately.
 - The forecast rule changed twice. The first two versions chose and judged models on the same dates and published a model for Germany. Separating the two periods removed it. The German forecast for mid-February went from 64.5 to 66.3.
 - The pooled model first assumed that pay is equally noisy in every country. It is not, so each country now has its own noise level. AWS estimates moved by up to 1.3 percentage points, and all 12 countries stayed above zero.
 - Pay tables now show employees only.
+- The advice per role first used the overall class of a tool. It now also needs a clear gap among people in that role. This removed Spark for data scientists and AWS for analysts from the dashboard and the examples ([role_advice.csv](../results/role_advice.csv)).
 
 ## Dashboard rules
 
-The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, its class is one of the two "supported" ones, and at least 5% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
+The dashboard suggests a skill for pay if its gap in the chosen group is clear and at least 5%, its class is one of the two "supported" ones, people in the chosen role show a clear gap on their own answers after correction, and at least 5% of ads for that country and role name it. Demand sets the order, because the gaps cannot be told apart. If ads ask far more often for something the user lacks (half of all ads, or a quarter and twice as often), that comes first. Skills with lower pay in both sources are never suggested.
 
 Confidence is "medium" when US ads for the same role agree and the country's own answers show the gap after correction. Otherwise it is "low to medium". It is never "high", because no source here separates cause from effect.

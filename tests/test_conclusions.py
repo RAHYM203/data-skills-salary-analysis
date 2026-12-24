@@ -1,4 +1,6 @@
 """Conclusions written as sentences in the documents, checked against results/."""
+import json
+
 import pandas as pd
 import pytest
 
@@ -93,6 +95,33 @@ def test_role_advice():
     assert d.loc[("scientist", "aws"), "p_holm"] < 0.05
     v = read("ad_gap_variants").set_index(["variant", "skill_id"])
     assert v.loc[("US; scientist ads only", "aws"), "low"] > 0 > v.loc[("US; engineer ads only", "spark"), "low"]
+
+
+def test_every_page_gives_the_same_advice_per_role():
+    advice = read("role_advice").query("suggested").groupby("role")["label"].agg(list).to_dict()
+    assert advice == {"engineer": ["AWS", "Apache Spark"], "scientist": ["AWS"]}        # nothing for analysts
+    text = {name: (DOCS.parent / name).read_text(encoding="utf-8") for name in ("README.md", "docs/executive_memo.md", "docs/decision_guide.md")}
+    assert "| Data engineer | AWS or Spark |" in text["README.md"] and "| Data scientist or ML engineer | AWS |" in text["README.md"]
+    assert "should look at AWS or Spark next, data scientists at AWS. Analysts should cover SQL and Python" in text["docs/executive_memo.md"]
+    assert "Engineers: AWS or Spark. Data scientists and ML engineers: AWS. Analysts: none." in text["docs/decision_guide.md"]
+    examples = json.loads((RESULTS / "worked_examples.json").read_text(encoding="utf-8"))
+    assert [[tool["skill_id"] for tool in e["paying"]] for e in examples] == [[], ["aws", "spark"], ["aws", "snowflake"]]
+
+
+def test_python_leads_the_ads_but_not_the_survey():
+    ads, survey = read("ad_skill_gaps").set_index("skill_id"), read("survey_skill_gaps").set_index("skill_id")
+    assert ads["gap"].idxmax() == "python" and len(ads) == 25
+    assert survey.loc["python", "low"] < 0 < survey.loc["python", "high"]
+
+
+def test_agreement_of_the_sources_is_borderline():
+    assert 0.04 < read("confirmation_rule")["chance_of_as_many"].iloc[0] < 0.06
+
+
+def test_only_sudan_is_a_wrong_country():
+    d = read("audit_ads_place_check").set_index("filed_under").drop("United States")
+    assert d.loc["Sudan", "names_this_country"] == 0 and (d.drop("Sudan")["names_us_place"] <= 2).all()
+    assert (d["names_us_place"] + d["names_no_place"])["Sudan"] == d.loc["Sudan", "ads"]
 
 
 def test_demand_direction_and_published_models():

@@ -49,6 +49,31 @@ variant,skill_id,gap,low,high,users,n
 "US; one ad per company, title and pay",snowflake,0.01931,0.0018157,0.037109,1568,12734
 "US; one ad per company, title and pay",hadoop,0.0071759,-0.014923,0.029771,1297,12734
 "US; one ad per company, title and pay",bigquery,0.042314,0.0094852,0.076211,394,12734
+US; without ads filed under Sudan that name no place,python,0.063521,0.046849,0.080458,8703,13515
+US; without ads filed under Sudan that name no place,sql,0.020052,0.0031553,0.037233,9140,13515
+US; without ads filed under Sudan that name no place,pandas,0.00475,-0.026789,0.037311,683,13515
+US; without ads filed under Sudan that name no place,aws,0.024918,0.0028679,0.047452,3177,13515
+US; without ads filed under Sudan that name no place,docker,-0.038907,-0.069219,-0.0076091,557,13515
+US; without ads filed under Sudan that name no place,postgresql,-0.027849,-0.05967,0.0050487,368,13515
+US; without ads filed under Sudan that name no place,azure,-0.0041271,-0.01924,0.011219,2260,13515
+US; without ads filed under Sudan that name no place,bash,0.020986,-0.017769,0.06127,646,13515
+US; without ads filed under Sudan that name no place,spark,0.03248,0.012705,0.052641,2800,13515
+US; without ads filed under Sudan that name no place,sklearn,-0.022721,-0.056489,0.012255,414,13515
+US; without ads filed under Sudan that name no place,deeplearning,0.0341,0.0096439,0.059149,842,13515
+US; without ads filed under Sudan that name no place,javascript,-0.025686,-0.054059,0.003538,513,13515
+US; without ads filed under Sudan that name no place,r,-0.032267,-0.048622,-0.015632,3887,13515
+US; without ads filed under Sudan that name no place,excel,-0.082803,-0.099072,-0.06624,2850,13515
+US; without ads filed under Sudan that name no place,tableau,0.005388,-0.0097484,0.020756,3524,13515
+US; without ads filed under Sudan that name no place,sqlserver,-0.021106,-0.043688,0.0020091,983,13515
+US; without ads filed under Sudan that name no place,mysql,-0.016237,-0.050841,0.019629,639,13515
+US; without ads filed under Sudan that name no place,gcp,-0.02207,-0.05026,0.0069563,670,13515
+US; without ads filed under Sudan that name no place,powerbi,-0.01709,-0.033997,0.00011343,1861,13515
+US; without ads filed under Sudan that name no place,java,0.012158,-0.0088442,0.033606,1752,13515
+US; without ads filed under Sudan that name no place,databricks,-0.028666,-0.054904,-0.0017003,986,13515
+US; without ads filed under Sudan that name no place,kubernetes,0.030199,-0.0045216,0.066131,472,13515
+US; without ads filed under Sudan that name no place,snowflake,0.020087,0.0030539,0.037409,1765,13515
+US; without ads filed under Sudan that name no place,hadoop,0.0096511,-0.013148,0.032977,1496,13515
+US; without ads filed under Sudan that name no place,bigquery,0.039451,0.006195,0.073806,400,13515
 US; hourly pay added at 2080 hours a year,python,0.054994,0.03788,0.072391,13435,22497
 US; hourly pay added at 2080 hours a year,sql,0.057199,0.035282,0.079581,14555,22497
 US; hourly pay added at 2080 hours a year,pandas,0.0064569,-0.023073,0.03688,1024,22497

@@ -17,21 +17,7 @@
    "low": 50823.0,
    "high": 65724.0
   },
-  "paying": [
-   {
-    "skill_id": "aws",
-    "label": "AWS",
-    "gap": 0.10396,
-    "low": 0.01834,
-    "high": 0.19677,
-    "users_country": 50,
-    "n_country": 117,
-    "users_cell": 0,
-    "n_cell": 4,
-    "demand": 0.0744,
-    "decision": "Best supported for higher pay"
-   }
-  ],
+  "paying": [],
   "requested": [
    {
     "skill_id": "python",
@@ -100,45 +86,6 @@
     "n_cell": 35,
     "demand": 0.2995,
     "decision": "Best supported for higher pay"
-   },
-   {
-    "skill_id": "snowflake",
-    "label": "Snowflake",
-    "gap": 0.11876,
-    "low": 0.038384,
-    "high": 0.20535,
-    "users_country": 33,
-    "n_country": 387,
-    "users_cell": 8,
-    "n_cell": 48,
-    "demand": 0.1309,
-    "decision": "Best supported for higher pay"
-   },
-   {
-    "skill_id": "kubernetes",
-    "label": "Kubernetes",
-    "gap": 0.076773,
-    "low": 0.010089,
-    "high": 0.14786,
-    "users_country": 90,
-    "n_country": 387,
-    "users_cell": 17,
-    "n_cell": 48,
-    "demand": 0.1283,
-    "decision": "Supported in some countries or roles"
-   },
-   {
-    "skill_id": "bigquery",
-    "label": "BigQuery",
-    "gap": 0.10035,
-    "low": 0.020207,
-    "high": 0.1868,
-    "users_country": 54,
-    "n_country": 387,
-    "users_cell": 11,
-    "n_cell": 48,
-    "demand": 0.0565,
-    "decision": "Supported in some countries or roles"
    }
   ],
   "requested": [
@@ -186,19 +133,6 @@
    "high": 206930.0
   },
   "paying": [
-   {
-    "skill_id": "spark",
-    "label": "Apache Spark",
-    "gap": 0.090495,
-    "low": 0.023915,
-    "high": 0.16141,
-    "users_country": 223,
-    "n_country": 931,
-    "users_cell": 39,
-    "n_cell": 156,
-    "demand": 0.2286,
-    "decision": "Best supported for higher pay"
-   },
    {
     "skill_id": "aws",
     "label": "AWS",

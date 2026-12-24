@@ -3,8 +3,8 @@
 Five findings, each with one chart. "Gap" always means an average difference between groups of people or ads. It is not the effect of learning a skill. Pay is in June 2026 US dollars and brackets hold 95% intervals, the likely range.
 
 1. [The raw gaps shrink to about 10%](#1-the-raw-gaps-shrink-to-about-10)
-2. [US job ads agree, with much smaller gaps](#2-us-job-ads-agree-with-much-smaller-gaps)
-3. [The most requested skills are not the best paid](#3-the-most-requested-skills-are-not-the-best-paid)
+2. [US job ads point the same way, but weakly](#2-us-job-ads-point-the-same-way-but-weakly)
+3. [SQL and Python lead demand, and the sources disagree about their pay](#3-sql-and-python-lead-demand-and-the-sources-disagree-about-their-pay)
 4. [The gap looks similar everywhere, but few countries can show it alone](#4-the-gap-looks-similar-everywhere-but-few-countries-can-show-it-alone)
 5. [Demand is lower than a year ago outside the US](#5-demand-is-lower-than-a-year-ago-outside-the-us)
 
@@ -26,7 +26,7 @@ All three gaps survive the correction for testing 22 skills. None is clearly lar
 
 ### Does it depend on how it is measured?
 
-{{chart robustness | The gaps for AWS, Spark and Snowflake under nine checks. All stay above zero.}}
+{{chart robustness | The gaps for AWS, Spark and Snowflake under ten checks. AWS stays clear in all of them, Snowflake is not clear in 2025 or 2026 alone.}}
 
 *How to read this: each row repeats the calculation in another way. A bar whose thin line stays right of "same pay" is still clear.*
 
@@ -46,7 +46,7 @@ BigQuery is unclear among full-time employees, in 2024 alone and in 2026 alone. 
 
 Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.csv](../results/robustness.csv), [matched_gap.csv](../results/matched_gap.csv)
 
-## 2. US job ads agree, with much smaller gaps
+## 2. US job ads point the same way, but weakly
 
 {{chart survey_vs_ads | Pay gaps in the survey and in US job ads for eight skills. AWS is {{survey_skill_gaps | skill_id=aws | gap | pct}} in the survey and {{ad_skill_gaps | skill_id=aws | gap | pct}} in ads.}}
 
@@ -54,7 +54,7 @@ Results: [survey_skill_gaps.csv](../results/survey_skill_gaps.csv), [robustness.
 
 The ads are {{ad_skill_gaps | skill_id=aws | n | int}} US data-job ads from 2023 in which the employer states yearly pay. AWS, Spark, Snowflake and BigQuery go with higher pay in both sources, and R with lower pay in both. For AWS the ads show {{ad_skill_gaps | skill_id=aws | gap | pct1}} ({{ad_skill_gaps | skill_id=aws | ci}}), for Spark {{ad_skill_gaps | skill_id=spark | gap | pct1}} ({{ad_skill_gaps | skill_id=spark | ci}}) and for Snowflake {{ad_skill_gaps | skill_id=snowflake | gap | pct1}} ({{ad_skill_gaps | skill_id=snowflake | ci}}).
 
-Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} skills would still match by luck. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} did, which is some support but no proof. And each of the three tools fails at least one stricter check:
+Is that agreement worth much? {{confirmation_rule | skills_in_both_sources=22 | clear_in_survey | int}} of 22 skills have a clear gap in the survey and {{confirmation_rule | skills_in_both_sources=22 | clear_in_ads | int}} in the ads. {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} of them are clear in the same direction. If the two lists were unrelated, about {{confirmation_rule | skills_in_both_sources=22 | expected_if_unrelated | num1}} would still match, and {{confirmation_rule | skills_in_both_sources=22 | confirmed | int}} or more would do so {{confirmation_rule | skills_in_both_sources=22 | chance_of_as_many | share}} of the time (100,000 random shuffles). That is borderline. And each of the three tools fails at least one stricter check:
 
 | Check on the ads | AWS | Spark | Snowflake |
 | --- | ---: | ---: | ---: |
@@ -74,15 +74,15 @@ The two sources disagree on Databricks, so it is classed as "not enough evidence
 
 Results: [source_comparison.csv](../results/source_comparison.csv), [ad_gap_variants.csv](../results/ad_gap_variants.csv)
 
-## 3. The most requested skills are not the best paid
+## 3. SQL and Python lead demand, and the sources disagree about their pay
 
 {{chart demand_and_pay | Share of data-job ads and pay gap for nine skills. SQL is in {{decision_guide | skill_id=sql | demand_share | share}} of ads and shows no clear pay gap.}}
 
 *How to read this: the left side shows how often ads name a skill, the right side the pay gap among similar people.*
 
-SQL is in {{decision_guide | skill_id=sql | demand_share | share}} and Python in {{decision_guide | skill_id=python | demand_share | share}} of {{demand_by_skill | country=All countries,role=all,skill_id=sql | ads | int}} data-job ads worldwide. Neither shows a clear gap in the survey: SQL {{survey_skill_gaps | skill_id=sql | gap | pct1}} ({{survey_skill_gaps | skill_id=sql | ci}}), Python {{survey_skill_gaps | skill_id=python | gap | pct1}} ({{survey_skill_gaps | skill_id=python | ci}}). They are the entry ticket. Most people in the survey use them, so they do little to separate one salary from another.
+SQL is in {{decision_guide | skill_id=sql | demand_share | share}} and Python in {{decision_guide | skill_id=python | demand_share | share}} of {{demand_by_skill | country=All countries,role=all,skill_id=sql | ads | int}} data-job ads worldwide. Neither shows a clear gap in the survey: SQL {{survey_skill_gaps | skill_id=sql | gap | pct1}} ({{survey_skill_gaps | skill_id=sql | ci}}), Python {{survey_skill_gaps | skill_id=python | gap | pct1}} ({{survey_skill_gaps | skill_id=python | ci}}). Most people in the survey already use them, which leaves a small and unusual group to compare with.
 
-Job ads cover a wider range of work, and there both do: {{ad_skill_gaps | skill_id=python | gap | pct1}} for Python and {{ad_skill_gaps | skill_id=sql | gap | pct1}} for SQL in US ads. Excel goes with {{ad_skill_gaps | skill_id=excel | gap | pct1}} ({{ad_skill_gaps | skill_id=excel | ci}}), most likely because it marks less technical jobs, although that could not be tested.
+Job ads cover a wider range of work, and there both do. Python has the largest gap of all 25 skills in US ads, {{ad_skill_gaps | skill_id=python | gap | pct1}} ({{ad_skill_gaps | skill_id=python | ci}}), and SQL has {{ad_skill_gaps | skill_id=sql | gap | pct1}}. Excel goes with {{ad_skill_gaps | skill_id=excel | gap | pct1}} ({{ad_skill_gaps | skill_id=excel | ci}}), most likely because it marks less technical jobs, although that could not be tested.
 
 **Confidence.** High for demand in 2023. Low for the size of any Python or SQL gap, because the sources differ.
 

@@ -389,6 +389,7 @@ def ads_task() -> pd.DataFrame:
     variants = {
         "Main: US, yearly pay, employer figure": table,
         "US; one ad per company, title and pay": ad_gaps(once, skills),
+        "US; without ads filed under Sudan that name no place": ad_gaps(ads[~((ads["country_raw"] == "Sudan") & ads["location_unclear"])], skills),
         "US; hourly pay added at 2080 hours a year": ad_gaps(ads_frame(con, hourly=True), skills),
         "US; ads compared within the same company": ad_gaps_within_company(ads, skills),
         **{f"US; {role} ads only": ad_gaps(ads[ads["role"] == role], skills) for role in ROLES},
