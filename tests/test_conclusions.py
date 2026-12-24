@@ -1,0 +1,140 @@
+"""Conclusions written as sentences in the documents, checked against results/."""
+import pandas as pd
+import pytest
+
+from skillpay.decide import LEARN, SOME, classify
+from skillpay.models import compare_sources
+from skillpay.paths import DOCS, RESULTS
+
+
+def read(name):
+    return pd.read_csv(RESULTS / f"{name}.csv")
+
+
+def clear(frame):
+    return frame[(frame["low"] > 0) | (frame["high"] < 0)]
+
+
+def test_aws_spark_snowflake_are_best_supported_and_cannot_be_ranked():
+    guide = read("decision_guide")
+    assert set(guide.loc[guide["decision"] == LEARN, "skill_id"]) == {"aws", "spark", "snowflake"}
+    pairs = read("top_skill_differences")
+    assert ((pairs["low"] < 0) & (pairs["high"] > 0)).all()
+
+
+def test_aws_holds_in_12_countries_and_alone_only_in_three():
+    g = read("skill_gaps_by_group")
+    g = g[(g["skill_id"] == "aws") & (g["role"] == "all") & (g["experience"] == "all") & (g["country"] != "all")]
+    assert len(g) == 12 and (g["low"] > 0).all()
+    assert g.loc[g["gap"].idxmin(), "country"] == "Australia" and g.loc[g["gap"].idxmax(), "country"] == "Poland"
+    alone = read("skill_gaps_single_country").query("skill_id == 'aws'")
+    assert set(alone.loc[alone["low"] > 0, "country"]) == {"Germany", "United Kingdom", "United States"}
+    assert set(alone.loc[alone["p_holm_countries"] < 0.05, "country"]) == {"United States"}
+
+
+def test_four_skills_confirmed_higher_and_r_lower():
+    s = read("source_comparison").set_index("skill_id")["verdict"]
+    assert set(s[s == "confirmed higher"].index) == {"aws", "spark", "snowflake", "bigquery"}
+    assert set(s[s == "confirmed lower"].index) == {"r"}
+    assert set(s[s == "sources disagree"].index) == {"databricks"}
+
+
+def test_which_ad_gaps_survive_stricter_checks():
+    main = read("ad_skill_gaps").set_index("skill_id")
+    assert [s for s in ("aws", "spark", "snowflake", "bigquery") if main.loc[s, "p_holm"] < 0.05] == ["spark"]
+    v = read("ad_gap_variants")
+    company = v[v["variant"].str.contains("same company")].set_index("skill_id")
+    assert [s for s in ("aws", "spark", "snowflake", "bigquery") if company.loc[s, "low"] > 0] == ["aws"]
+    analyst = v[v["variant"].str.contains("analyst")].set_index("skill_id")
+    assert (analyst.loc[["python", "sql", "tableau"], "low"] > 0).all() and analyst.loc["aws", "low"] < 0
+    hourly = v[v["variant"].str.contains("hourly")].set_index("skill_id")
+    assert hourly.loc["aws", "low"] < 0 and hourly.loc["bigquery", "low"] < 0 < hourly.loc["spark", "low"]
+
+
+def test_ads_for_engineers_alone_show_no_clear_aws_gap():
+    v = read("ad_gap_variants")
+    row = v[v["variant"].str.contains("engineer") & (v["skill_id"] == "aws")].iloc[0]
+    assert row["low"] < 0 < row["high"]
+
+
+def test_aws_users_hide_pay_less_often():
+    d = read("audit_pay_missing_by_aws")
+    assert len(d) == 4 and (d["users_without_pay"] < d["others_without_pay"]).all()
+
+
+def test_gaps_for_analysts_alone():
+    d = read("skill_gaps_single_role").set_index(["role", "skill_id"])
+    assert d.loc[("analyst", "aws"), "low"] < 0 < d.loc[("analyst", "aws"), "high"]
+    assert d.loc[("analyst", "spark"), "low"] < 0 < d.loc[("analyst", "spark"), "high"]
+    clear_skills = d.loc["analyst"].query("low > 0 and skill_id in ['aws', 'spark', 'snowflake', 'bigquery', 'kubernetes']")
+    assert set(clear_skills.index) == {"snowflake", "bigquery"}
+    assert set(clear_skills.index[clear_skills["p_holm"] < 0.05]) == {"bigquery"}
+
+
+def test_which_robustness_checks_are_unclear():
+    d = read("robustness")
+    d["clear"] = (d["low"] > 0) | (d["high"] < 0)
+    unclear = {s: set(d.loc[(d["skill_id"] == s) & ~d["clear"], "variant"]) for s in ("aws", "spark", "snowflake", "bigquery", "kubernetes", "r")}
+    assert unclear["aws"] == set() and unclear["spark"] == set()
+    assert unclear["snowflake"] == {"2025 only", "Latest year only (2026)"}
+    assert unclear["bigquery"] == {"Full-time employees only", "2024 only", "Latest year only (2026)"}
+    assert unclear["kubernetes"] == {"Latest year only (2026)"}
+    assert unclear["r"] == {"2023 only", "Latest year only (2026)"}
+
+
+def test_demand_direction_and_published_models():
+    t = read("demand_trend").set_index("country")
+    assert t["direction_past_year"].to_dict() == {"AU": "lower", "CA": "slightly lower", "DE": "lower", "GB": "slightly lower", "US": "about the same"}
+    assert set(t.index[t["published_model"] != "last value"]) == {"DE"}
+
+
+def test_no_published_number_is_infinite():
+    for path in RESULTS.glob("*.csv"):
+        numbers = pd.read_csv(path).select_dtypes("number")
+        assert not numbers.isin([float("inf"), float("-inf")]).any().any(), path.name
+
+
+def test_low_analyst_demand_in_four_countries():
+    d = read("demand_by_skill")
+    d = d[(d["role"] == "analyst") & d["skill_id"].isin(["aws", "spark", "snowflake"]) & d["country"].isin(["France", "Italy", "Netherlands", "United Kingdom"])]
+    assert len(d) == 12 and (d["share"] < 0.05).all()
+
+
+def test_dashboard_quotes_the_us_ads_range():
+    main = read("ad_skill_gaps").set_index("skill_id")["gap"]
+    assert "about 2% to 3% for AWS, Spark and Snowflake" in (DOCS / "index.html").read_text(encoding="utf-8")
+    assert {round(main[s] * 100) for s in ("aws", "spark", "snowflake")} == {2, 3}
+
+
+def source_row(**change):
+    base = {"skill_id": "x", "label": "X", "skill_group": "g", "in_survey": True, "survey_share": .3, "ad_share": .2, "verdict": "confirmed higher",
+            "survey_gap": .10, "survey_low": .06, "survey_high": .14, "survey_users": 500, "survey_n": 5000, "survey_p_holm": .001,
+            "ads_gap": .03, "ads_low": .01, "ads_high": .05, "ads_users": 500, "ads_n": 9000}
+    return pd.DataFrame([{**base, **change}])
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({}, LEARN),
+    ({"survey_p_holm": 0.2, "ad_share": 0.01}, "Not enough evidence"),
+    ({"verdict": "sources disagree"}, "Not enough evidence"),
+    ({"verdict": "no clear gap in either", "survey_gap": .01, "survey_low": -.02, "survey_high": .04}, "Common requirement, no large pay advantage"),
+    ({"verdict": "no clear gap in either", "survey_gap": .01, "survey_low": -.02, "survey_high": .04, "ad_share": .05}, "No large pay advantage, less often required"),
+])
+def test_decision_rule(change, expected):
+    cells = pd.DataFrame(columns=["country", "role", "experience", "skill_id", "enough", "low", "gap"]).astype({"enough": bool})
+    demand = pd.DataFrame(columns=["country", "role", "skill_id", "share"])
+    assert classify(source_row(**change), cells, demand).iloc[0]["decision"] == expected
+
+
+def test_supported_class_needs_a_country():
+    cells = pd.DataFrame([{"country": "Spain", "role": "all", "experience": "all", "skill_id": "x", "enough": True, "low": .01, "gap": .08}])
+    demand = pd.DataFrame([{"country": "Spain", "role": "all", "skill_id": "x", "share": .06}])
+    assert classify(source_row(verdict="one source only"), cells, demand).iloc[0]["decision"] == SOME
+
+
+def test_verdict_rule():
+    skills = pd.DataFrame([{"skill_id": s, "label": s, "skill_group": "g", "in_survey": True, "survey_share": .1, "ad_share": .1} for s in "abcd"])
+    def gaps(values):
+        return pd.DataFrame([{"skill_id": s, "gap": g, "low": g - .02, "high": g + .02, "users": 1, "n": 2, "p_holm": 1} for s, g in zip("abcd", values)])
+    out = compare_sources(gaps([.1, -.1, .1, .01]), gaps([0, 0, 0, 0]), gaps([.1, -.1, -.1, .01]), skills)
+    assert out["verdict"].tolist() == ["confirmed higher", "confirmed lower", "sources disagree", "no clear gap in either"]

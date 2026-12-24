@@ -1,0 +1,239 @@
+[
+ {
+  "who": "Junior analyst in Poland",
+  "country": "Poland",
+  "role": "analyst",
+  "experience": "0-4",
+  "knows": [
+   "excel",
+   "sql"
+  ],
+  "ads_in_country_role": 3199,
+  "pay": {
+   "role": "all",
+   "experience": "all",
+   "n": 85,
+   "median": 53647.0,
+   "low": 50823.0,
+   "high": 65724.0
+  },
+  "paying": [
+   {
+    "skill_id": "aws",
+    "label": "AWS",
+    "gap": 0.11401,
+    "low": 0.021176,
+    "high": 0.21528,
+    "users_country": 50,
+    "n_country": 117,
+    "users_cell": 0,
+    "n_cell": 4,
+    "demand": 0.0744,
+    "decision": "Best supported for higher pay"
+   }
+  ],
+  "requested": [
+   {
+    "skill_id": "python",
+    "label": "Python",
+    "demand": 0.3329
+   },
+   {
+    "skill_id": "tableau",
+    "label": "Tableau",
+    "demand": 0.2585
+   },
+   {
+    "skill_id": "powerbi",
+    "label": "Power BI",
+    "demand": 0.2501
+   },
+   {
+    "skill_id": "r",
+    "label": "R",
+    "demand": 0.111
+   }
+  ]
+ },
+ {
+  "who": "Data engineer in Germany, 7 years",
+  "country": "Germany",
+  "role": "engineer",
+  "experience": "5-9",
+  "knows": [
+   "python",
+   "sql",
+   "docker"
+  ],
+  "ads_in_country_role": 5980,
+  "pay": {
+   "role": "engineer",
+   "experience": "5-9",
+   "n": 45,
+   "median": 88824.0,
+   "low": 82004.0,
+   "high": 93719.0
+  },
+  "paying": [
+   {
+    "skill_id": "aws",
+    "label": "AWS",
+    "gap": 0.095402,
+    "low": 0.022364,
+    "high": 0.17366,
+    "users_country": 149,
+    "n_country": 387,
+    "users_cell": 16,
+    "n_cell": 48,
+    "demand": 0.3217,
+    "decision": "Best supported for higher pay"
+   },
+   {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "gap": 0.10853,
+    "low": 0.022049,
+    "high": 0.20233,
+    "users_country": 65,
+    "n_country": 267,
+    "users_cell": 15,
+    "n_cell": 35,
+    "demand": 0.2995,
+    "decision": "Best supported for higher pay"
+   },
+   {
+    "skill_id": "snowflake",
+    "label": "Snowflake",
+    "gap": 0.11572,
+    "low": 0.025975,
+    "high": 0.21332,
+    "users_country": 33,
+    "n_country": 387,
+    "users_cell": 8,
+    "n_cell": 48,
+    "demand": 0.1309,
+    "decision": "Best supported for higher pay"
+   },
+   {
+    "skill_id": "bigquery",
+    "label": "BigQuery",
+    "gap": 0.09568,
+    "low": 0.0071186,
+    "high": 0.19203,
+    "users_country": 54,
+    "n_country": 387,
+    "users_cell": 11,
+    "n_cell": 48,
+    "demand": 0.0565,
+    "decision": "Supported in some countries or roles"
+   }
+  ],
+  "requested": [
+   {
+    "skill_id": "azure",
+    "label": "Microsoft Azure",
+    "demand": 0.3599
+   },
+   {
+    "skill_id": "aws",
+    "label": "AWS",
+    "demand": 0.3217
+   },
+   {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "demand": 0.2995
+   },
+   {
+    "skill_id": "java",
+    "label": "Java",
+    "demand": 0.2281
+   }
+  ]
+ },
+ {
+  "who": "Senior data scientist in the United States",
+  "country": "United States",
+  "role": "scientist",
+  "experience": "10+",
+  "knows": [
+   "python",
+   "sql",
+   "r",
+   "pandas",
+   "sklearn"
+  ],
+  "ads_in_country_role": 52078,
+  "pay": {
+   "role": "scientist",
+   "experience": "10+",
+   "n": 246,
+   "median": 196580.0,
+   "low": 183130.0,
+   "high": 206930.0
+  },
+  "paying": [
+   {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "gap": 0.093548,
+    "low": 0.023805,
+    "high": 0.16804,
+    "users_country": 223,
+    "n_country": 931,
+    "users_cell": 39,
+    "n_cell": 156,
+    "demand": 0.2286,
+    "decision": "Best supported for higher pay"
+   },
+   {
+    "skill_id": "aws",
+    "label": "AWS",
+    "gap": 0.1021,
+    "low": 0.046478,
+    "high": 0.16067,
+    "users_country": 746,
+    "n_country": 1389,
+    "users_cell": 164,
+    "n_cell": 277,
+    "demand": 0.2029,
+    "decision": "Best supported for higher pay"
+   },
+   {
+    "skill_id": "snowflake",
+    "label": "Snowflake",
+    "gap": 0.10381,
+    "low": 0.039322,
+    "high": 0.17231,
+    "users_country": 289,
+    "n_country": 1389,
+    "users_cell": 33,
+    "n_cell": 277,
+    "demand": 0.053,
+    "decision": "Best supported for higher pay"
+   }
+  ],
+  "requested": [
+   {
+    "skill_id": "tableau",
+    "label": "Tableau",
+    "demand": 0.2592
+   },
+   {
+    "skill_id": "spark",
+    "label": "Apache Spark",
+    "demand": 0.2286
+   },
+   {
+    "skill_id": "aws",
+    "label": "AWS",
+    "demand": 0.2029
+   },
+   {
+    "skill_id": "deeplearning",
+    "label": "PyTorch / TensorFlow / Keras",
+    "demand": 0.1693
+   }
+  ]
+ }
+]

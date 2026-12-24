@@ -1,0 +1,18 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  light:
+    # The raw data is not in git. The SQL runs on a small made-up sample (tests/test_sql_on_sample.py),
+    # and tests that need the full database are skipped.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q

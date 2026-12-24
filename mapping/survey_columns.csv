@@ -1,0 +1,73 @@
+concept,survey_year,column_name,note
+respondent_id,2023,ResponseId,
+respondent_id,2024,ResponseId,
+respondent_id,2025,ResponseId,
+respondent_id,2026,ResponseId,
+pay_local,2023,CompTotal,
+pay_local,2024,CompTotal,
+pay_local,2025,CompTotal,
+pay_local,2026,Compensation,
+pay_usd,2023,ConvertedCompYearly,Converted by Stack Overflow at one rate per currency and year.
+pay_usd,2024,ConvertedCompYearly,Converted by Stack Overflow at one rate per currency and year.
+pay_usd,2025,ConvertedCompYearly,Converted by Stack Overflow at one rate per currency and year.
+pay_usd,2026,ConvertedCompYearly,Converted by Stack Overflow at one rate per currency and year.
+country,2023,Country,
+country,2024,Country,
+country,2025,Country,
+country,2026,Country,
+currency,2023,Currency,
+currency,2024,Currency,
+currency,2025,Currency,
+currency,2026,Currency,
+role,2023,DevType,AI/ML engineer became a separate option in 2025; see survey_roles.csv.
+role,2024,DevType,AI/ML engineer became a separate option in 2025; see survey_roles.csv.
+role,2025,DevType,AI/ML engineer became a separate option in 2025; see survey_roles.csv.
+role,2026,Role,AI/ML engineer became a separate option in 2025; see survey_roles.csv.
+employment,2023,Employment,Multiple choice in 2023-2024 with full-time and part-time split; single choice without that split from 2025.
+employment,2024,Employment,Multiple choice in 2023-2024 with full-time and part-time split; single choice without that split from 2025.
+employment,2025,Employment,Multiple choice in 2023-2024 with full-time and part-time split; single choice without that split from 2025.
+employment,2026,Employment,Multiple choice in 2023-2024 with full-time and part-time split; single choice without that split from 2025.
+employment_extra,2023,not asked,
+employment_extra,2024,not asked,
+employment_extra,2025,EmploymentAddl,
+employment_extra,2026,EmploymentAddl,
+experience_total,2023,WorkExp,"Same wording every year, but only about half of 2023-2024 respondents saw it. Used first when present."
+experience_total,2024,WorkExp,"Same wording every year, but only about half of 2023-2024 respondents saw it. Used first when present."
+experience_total,2025,WorkExp,"Same wording every year, but only about half of 2023-2024 respondents saw it. Used first when present."
+experience_total,2026,WorkExp,"Same wording every year, but only about half of 2023-2024 respondents saw it. Used first when present."
+experience_coding,2023,YearsCodePro,Years coded professionally; removed from the 2025 survey. Used in 2023-2024 when experience_total is missing.
+experience_coding,2024,YearsCodePro,Years coded professionally; removed from the 2025 survey. Used in 2023-2024 when experience_total is missing.
+experience_coding,2025,not asked,Years coded professionally; removed from the 2025 survey. Used in 2023-2024 when experience_total is missing.
+experience_coding,2026,not asked,Years coded professionally; removed from the 2025 survey. Used in 2023-2024 when experience_total is missing.
+education,2023,EdLevel,2026 uses straight apostrophes; Other/please specify differs by year.
+education,2024,EdLevel,2026 uses straight apostrophes; Other/please specify differs by year.
+education,2025,EdLevel,2026 uses straight apostrophes; Other/please specify differs by year.
+education,2026,Education,2026 uses straight apostrophes; Other/please specify differs by year.
+company_size,2023,OrgSize,2025-2026 merge the two smallest bands into Less than 20 employees.
+company_size,2024,OrgSize,2025-2026 merge the two smallest bands into Less than 20 employees.
+company_size,2025,OrgSize,2025-2026 merge the two smallest bands into Less than 20 employees.
+company_size,2026,OrgSize,2025-2026 merge the two smallest bands into Less than 20 employees.
+work_setting,2023,RemoteWork,One Hybrid option in 2023-2024; three hybrid or flexible options from 2025.
+work_setting,2024,RemoteWork,One Hybrid option in 2023-2024; three hybrid or flexible options from 2025.
+work_setting,2025,RemoteWork,One Hybrid option in 2023-2024; three hybrid or flexible options from 2025.
+work_setting,2026,WorkSetting,One Hybrid option in 2023-2024; three hybrid or flexible options from 2025.
+languages,2023,LanguageHaveWorkedWith,
+languages,2024,LanguageHaveWorkedWith,
+languages,2025,LanguageHaveWorkedWith,
+languages,2026,LanguagesHaveWorkedWith,
+databases,2023,DatabaseHaveWorkedWith,
+databases,2024,DatabaseHaveWorkedWith,
+databases,2025,DatabaseHaveWorkedWith,
+databases,2026,DatabasesHaveWorkedWith,
+cloud,2023,PlatformHaveWorkedWith,
+cloud,2024,PlatformHaveWorkedWith,
+cloud,2025,PlatformHaveWorkedWith,
+cloud,2026,CloudPlatHaveWorkedWith,
+dev_tools,2023,ToolsTechHaveWorkedWith,Merged into the cloud platform question from 2025.
+dev_tools,2024,ToolsTechHaveWorkedWith,Merged into the cloud platform question from 2025.
+dev_tools,2025,PlatformHaveWorkedWith,Merged into the cloud platform question from 2025.
+dev_tools,2026,CloudPlatHaveWorkedWith,Merged into the cloud platform question from 2025.
+libraries,2023,MiscTechHaveWorkedWith,"Question removed from 2025: no pandas, Spark or PyTorch data for 2025-2026."
+libraries,2024,MiscTechHaveWorkedWith,"Question removed from 2025: no pandas, Spark or PyTorch data for 2025-2026."
+libraries,2025,not asked,"Question removed from 2025: no pandas, Spark or PyTorch data for 2025-2026."
+libraries,2026,not asked,"Question removed from 2025: no pandas, Spark or PyTorch data for 2025-2026."

@@ -1,0 +1,10 @@
+data/raw/
+data/*.duckdb*
+private/
+PROGRESS.md
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.log
+.env

@@ -1,0 +1,57 @@
+skill_id,label,skill_group,survey_share,survey_users,survey_asked,ad_share,mean_share,rank
+python,Python,Language,0.8712,4444,5101,0.57557,0.72338,1
+sql,SQL,Language,0.71143,3629,5101,0.59368,0.65255,2
+pandas,pandas / NumPy,Python library,0.68376,2333,3412,0.052262,0.36801,3
+aws,AWS,Cloud,0.46069,2350,5101,0.21154,0.33612,4
+docker,Docker,DevOps,0.52872,2697,5101,0.054275,0.2915,5
+postgresql,PostgreSQL,Database,0.48775,2488,5101,0.029202,0.25847,6
+azure,Microsoft Azure,Cloud,0.2872,1465,5101,0.1991,0.24315,7
+bash,Bash / shell,Language,0.43482,2218,5101,0.037545,0.23618,8
+spark,Apache Spark,Data platform,0.26055,889,3412,0.2049,0.23272,9
+sklearn,scikit-learn,Python library,0.40328,1376,3412,0.030983,0.21713,10
+deeplearning,PyTorch / TensorFlow / Keras,Python library,0.3687,1258,3412,0.060994,0.21485,11
+javascript,JavaScript / TypeScript,Language,0.38306,1954,5101,0.033569,0.20832,12
+r,R,Language,0.20663,1054,5101,0.2021,0.20436,13
+excel,Excel,Spreadsheets and BI,,,,0.19863,0.19863,14
+tableau,Tableau,Spreadsheets and BI,,,,0.19779,0.19779,15
+sqlserver,Microsoft SQL Server,Database,0.31327,1598,5101,0.062176,0.18772,16
+mysql,MySQL / MariaDB,Database,0.31327,1598,5101,0.037271,0.17527,17
+gcp,Google Cloud,Cloud,0.27152,1385,5101,0.074151,0.17283,18
+powerbi,Power BI,Spreadsheets and BI,,,,0.15592,0.15592,19
+java,Java,Language,0.18349,936,5101,0.11919,0.15134,20
+sqlite,SQLite,Database,0.27936,1425,5101,0.00048372,0.13992,
+databricks,Databricks,Data platform,0.17593,500,2842,0.083925,0.12993,21
+kubernetes,Kubernetes,DevOps,0.21349,1089,5101,0.046204,0.12985,22
+snowflake,Snowflake,Data platform,0.13801,704,5101,0.086157,0.11208,23
+hadoop,Hadoop,Data platform,0.1102,376,3412,0.099642,0.10492,24
+bigquery,BigQuery,Data platform,0.17055,870,5101,0.036762,0.10366,25
+kafka,Apache Kafka,Data platform,0.13159,449,3412,0.073359,0.10248,
+oracle,Oracle database,Database,0.1239,632,5101,0.068086,0.095992,
+mongodb,MongoDB,Database,0.15605,796,5101,0.031857,0.093952,
+terraform,Terraform,DevOps,0.16134,823,5101,0.02577,0.093556,
+scala,Scala,Language,0.092335,471,5101,0.086256,0.089295,
+powershell,PowerShell,Language,0.16154,824,5101,0.0091449,0.085341,
+cpp,C++,Language,0.13488,688,5101,0.02829,0.081583,
+csharp,C#,Language,0.12743,650,5101,0.021388,0.074407,
+go,Go,Language,0.089198,455,5101,0.05732,0.073259,
+redis,Redis,Database,0.13684,698,5101,0.0066482,0.071742,
+git,Git,DevOps,,,,0.071653,0.071653,
+airflow,Airflow,Data platform,,,,0.069649,0.069649,
+elasticsearch,Elasticsearch,Database,0.12331,629,5101,0.013392,0.06835,
+nosql,NoSQL (unspecified),Database,,,,0.067227,0.067227,
+sas,SAS,Language,,,,0.065142,0.065142,
+redshift,Amazon Redshift,Data platform,0.069272,117,1689,0.051719,0.060496,
+vba,VBA,Language,0.085473,436,5101,0.019809,0.052641,
+word,Word,Spreadsheets and BI,,,,0.047412,0.047412,
+sap,SAP,Spreadsheets and BI,,,,0.045153,0.045153,
+powerpoint,PowerPoint,Spreadsheets and BI,,,,0.045024,0.045024,
+duckdb,DuckDB,Database,0.089198,455,5101,0,0.044599,
+linux,Linux,DevOps,,,,0.03805,0.03805,
+jira,Jira,DevOps,,,,0.034458,0.034458,
+matlab,MATLAB,Language,0.046069,235,5101,0.017913,0.031991,
+looker,Looker,Spreadsheets and BI,,,,0.030354,0.030354,
+ssis,SSIS,Data platform,,,,0.029916,0.029916,
+qlik,Qlik,Spreadsheets and BI,,,,0.026124,0.026124,
+cassandra,Cassandra,Database,0.025877,132,5101,0.01837,0.022124,
+alteryx,Alteryx,Spreadsheets and BI,,,,0.019512,0.019512,
+spss,SPSS,Spreadsheets and BI,,,,0.016193,0.016193,

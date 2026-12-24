@@ -1,0 +1,240 @@
+skill_id,survey_year,survey_column,option_text
+python,2023,LanguageHaveWorkedWith,Python
+python,2024,LanguageHaveWorkedWith,Python
+python,2025,LanguageHaveWorkedWith,Python
+python,2026,LanguagesHaveWorkedWith,Python
+sql,2023,LanguageHaveWorkedWith,SQL
+sql,2024,LanguageHaveWorkedWith,SQL
+sql,2025,LanguageHaveWorkedWith,SQL
+sql,2026,LanguagesHaveWorkedWith,SQL
+r,2023,LanguageHaveWorkedWith,R
+r,2024,LanguageHaveWorkedWith,R
+r,2025,LanguageHaveWorkedWith,R
+r,2026,LanguagesHaveWorkedWith,R
+java,2023,LanguageHaveWorkedWith,Java
+java,2024,LanguageHaveWorkedWith,Java
+java,2025,LanguageHaveWorkedWith,Java
+java,2026,LanguagesHaveWorkedWith,Java
+scala,2023,LanguageHaveWorkedWith,Scala
+scala,2024,LanguageHaveWorkedWith,Scala
+scala,2025,LanguageHaveWorkedWith,Scala
+scala,2026,LanguagesHaveWorkedWith,Scala
+go,2023,LanguageHaveWorkedWith,Go
+go,2024,LanguageHaveWorkedWith,Go
+go,2025,LanguageHaveWorkedWith,Go
+go,2026,LanguagesHaveWorkedWith,Go
+bash,2023,LanguageHaveWorkedWith,Bash/Shell (all shells)
+bash,2024,LanguageHaveWorkedWith,Bash/Shell (all shells)
+bash,2025,LanguageHaveWorkedWith,Bash/Shell (all shells)
+bash,2026,LanguagesHaveWorkedWith,Bash/Shell (all shells)
+powershell,2023,LanguageHaveWorkedWith,PowerShell
+powershell,2024,LanguageHaveWorkedWith,PowerShell
+powershell,2025,LanguageHaveWorkedWith,PowerShell
+powershell,2026,LanguagesHaveWorkedWith,PowerShell
+javascript,2023,LanguageHaveWorkedWith,JavaScript
+javascript,2023,LanguageHaveWorkedWith,TypeScript
+javascript,2024,LanguageHaveWorkedWith,JavaScript
+javascript,2024,LanguageHaveWorkedWith,TypeScript
+javascript,2025,LanguageHaveWorkedWith,JavaScript
+javascript,2025,LanguageHaveWorkedWith,TypeScript
+javascript,2026,LanguagesHaveWorkedWith,JavaScript
+javascript,2026,LanguagesHaveWorkedWith,TypeScript
+cpp,2023,LanguageHaveWorkedWith,C++
+cpp,2024,LanguageHaveWorkedWith,C++
+cpp,2025,LanguageHaveWorkedWith,C++
+cpp,2026,LanguagesHaveWorkedWith,C++
+csharp,2023,LanguageHaveWorkedWith,C#
+csharp,2024,LanguageHaveWorkedWith,C#
+csharp,2025,LanguageHaveWorkedWith,C#
+csharp,2026,LanguagesHaveWorkedWith,C#
+vba,2023,LanguageHaveWorkedWith,VBA
+vba,2024,LanguageHaveWorkedWith,VBA
+vba,2025,LanguageHaveWorkedWith,VBA
+vba,2026,LanguagesHaveWorkedWith,VBA
+matlab,2023,LanguageHaveWorkedWith,MATLAB
+matlab,2024,LanguageHaveWorkedWith,MATLAB
+matlab,2025,LanguageHaveWorkedWith,MATLAB
+matlab,2026,LanguagesHaveWorkedWith,MATLAB
+postgresql,2023,DatabaseHaveWorkedWith,PostgreSQL
+postgresql,2024,DatabaseHaveWorkedWith,PostgreSQL
+postgresql,2025,DatabaseHaveWorkedWith,PostgreSQL
+postgresql,2026,DatabasesHaveWorkedWith,PostgreSQL
+mysql,2023,DatabaseHaveWorkedWith,MySQL
+mysql,2023,DatabaseHaveWorkedWith,MariaDB
+mysql,2024,DatabaseHaveWorkedWith,MySQL
+mysql,2024,DatabaseHaveWorkedWith,MariaDB
+mysql,2025,DatabaseHaveWorkedWith,MySQL
+mysql,2025,DatabaseHaveWorkedWith,MariaDB
+mysql,2026,DatabasesHaveWorkedWith,MySQL
+mysql,2026,DatabasesHaveWorkedWith,MariaDB
+sqlserver,2023,DatabaseHaveWorkedWith,Microsoft SQL Server
+sqlserver,2024,DatabaseHaveWorkedWith,Microsoft SQL Server
+sqlserver,2025,DatabaseHaveWorkedWith,Microsoft SQL Server
+sqlserver,2026,DatabasesHaveWorkedWith,Microsoft SQL Server
+oracle,2023,DatabaseHaveWorkedWith,Oracle
+oracle,2024,DatabaseHaveWorkedWith,Oracle
+oracle,2025,DatabaseHaveWorkedWith,Oracle
+oracle,2026,DatabasesHaveWorkedWith,Oracle
+sqlite,2023,DatabaseHaveWorkedWith,SQLite
+sqlite,2024,DatabaseHaveWorkedWith,SQLite
+sqlite,2025,DatabaseHaveWorkedWith,SQLite
+sqlite,2026,DatabasesHaveWorkedWith,SQLite
+mongodb,2023,DatabaseHaveWorkedWith,MongoDB
+mongodb,2024,DatabaseHaveWorkedWith,MongoDB
+mongodb,2025,DatabaseHaveWorkedWith,MongoDB
+mongodb,2026,DatabasesHaveWorkedWith,MongoDB
+redis,2023,DatabaseHaveWorkedWith,Redis
+redis,2024,DatabaseHaveWorkedWith,Redis
+redis,2025,DatabaseHaveWorkedWith,Redis
+redis,2026,DatabasesHaveWorkedWith,Redis
+elasticsearch,2023,DatabaseHaveWorkedWith,Elasticsearch
+elasticsearch,2024,DatabaseHaveWorkedWith,Elasticsearch
+elasticsearch,2025,DatabaseHaveWorkedWith,Elasticsearch
+elasticsearch,2026,DatabasesHaveWorkedWith,Elasticsearch
+cassandra,2023,DatabaseHaveWorkedWith,Cassandra
+cassandra,2024,DatabaseHaveWorkedWith,Cassandra
+cassandra,2025,DatabaseHaveWorkedWith,Cassandra
+cassandra,2026,DatabasesHaveWorkedWith,Cassandra
+snowflake,2023,DatabaseHaveWorkedWith,Snowflake
+snowflake,2024,DatabaseHaveWorkedWith,Snowflake
+snowflake,2025,DatabaseHaveWorkedWith,Snowflake
+snowflake,2026,DatabasesHaveWorkedWith,Snowflake
+bigquery,2023,DatabaseHaveWorkedWith,BigQuery
+bigquery,2024,DatabaseHaveWorkedWith,BigQuery
+bigquery,2025,DatabaseHaveWorkedWith,BigQuery
+bigquery,2026,DatabasesHaveWorkedWith,BigQuery
+redshift,2023,not asked,
+redshift,2024,not asked,
+redshift,2025,DatabaseHaveWorkedWith,Amazon Redshift
+redshift,2026,DatabasesHaveWorkedWith,Amazon Redshift
+databricks,2023,not asked,
+databricks,2024,DatabaseHaveWorkedWith,Databricks SQL
+databricks,2024,PlatformHaveWorkedWith,Databricks
+databricks,2025,DatabaseHaveWorkedWith,Databricks SQL
+databricks,2026,DatabasesHaveWorkedWith,Databricks SQL
+duckdb,2023,DatabaseHaveWorkedWith,DuckDB
+duckdb,2024,DatabaseHaveWorkedWith,DuckDB
+duckdb,2025,DatabaseHaveWorkedWith,DuckDB
+duckdb,2026,DatabasesHaveWorkedWith,DuckDB
+aws,2023,PlatformHaveWorkedWith,Amazon Web Services (AWS)
+aws,2024,PlatformHaveWorkedWith,Amazon Web Services (AWS)
+aws,2025,PlatformHaveWorkedWith,Amazon Web Services (AWS)
+aws,2026,CloudPlatHaveWorkedWith,Amazon Web Services (AWS)
+azure,2023,PlatformHaveWorkedWith,Microsoft Azure
+azure,2024,PlatformHaveWorkedWith,Microsoft Azure
+azure,2025,PlatformHaveWorkedWith,Microsoft Azure
+azure,2026,CloudPlatHaveWorkedWith,Microsoft Azure
+gcp,2023,PlatformHaveWorkedWith,Google Cloud
+gcp,2024,PlatformHaveWorkedWith,Google Cloud
+gcp,2025,PlatformHaveWorkedWith,Google Cloud
+gcp,2026,CloudPlatHaveWorkedWith,Google Cloud
+docker,2023,ToolsTechHaveWorkedWith,Docker
+docker,2024,ToolsTechHaveWorkedWith,Docker
+docker,2025,PlatformHaveWorkedWith,Docker
+docker,2026,CloudPlatHaveWorkedWith,Docker / Docker Compose
+kubernetes,2023,ToolsTechHaveWorkedWith,Kubernetes
+kubernetes,2024,ToolsTechHaveWorkedWith,Kubernetes
+kubernetes,2025,PlatformHaveWorkedWith,Kubernetes
+kubernetes,2026,CloudPlatHaveWorkedWith,Kubernetes
+terraform,2023,ToolsTechHaveWorkedWith,Terraform
+terraform,2024,ToolsTechHaveWorkedWith,Terraform
+terraform,2025,PlatformHaveWorkedWith,Terraform
+terraform,2026,CloudPlatHaveWorkedWith,Terraform
+pandas,2023,MiscTechHaveWorkedWith,Pandas
+pandas,2023,MiscTechHaveWorkedWith,NumPy
+pandas,2024,MiscTechHaveWorkedWith,Pandas
+pandas,2024,MiscTechHaveWorkedWith,NumPy
+pandas,2025,not asked,
+pandas,2026,not asked,
+sklearn,2023,MiscTechHaveWorkedWith,Scikit-Learn
+sklearn,2024,MiscTechHaveWorkedWith,Scikit-Learn
+sklearn,2025,not asked,
+sklearn,2026,not asked,
+deeplearning,2023,MiscTechHaveWorkedWith,Torch/PyTorch
+deeplearning,2023,MiscTechHaveWorkedWith,TensorFlow
+deeplearning,2023,MiscTechHaveWorkedWith,Keras
+deeplearning,2024,MiscTechHaveWorkedWith,Torch/PyTorch
+deeplearning,2024,MiscTechHaveWorkedWith,TensorFlow
+deeplearning,2024,MiscTechHaveWorkedWith,Keras
+deeplearning,2025,not asked,
+deeplearning,2026,not asked,
+spark,2023,MiscTechHaveWorkedWith,Apache Spark
+spark,2024,MiscTechHaveWorkedWith,Apache Spark
+spark,2025,not asked,
+spark,2026,not asked,
+kafka,2023,MiscTechHaveWorkedWith,Apache Kafka
+kafka,2024,MiscTechHaveWorkedWith,Apache Kafka
+kafka,2025,not asked,
+kafka,2026,not asked,
+hadoop,2023,MiscTechHaveWorkedWith,Hadoop
+hadoop,2024,MiscTechHaveWorkedWith,Hadoop
+hadoop,2025,not asked,
+hadoop,2026,not asked,
+excel,2023,not asked,
+excel,2024,not asked,
+excel,2025,not asked,
+excel,2026,not asked,
+powerbi,2023,not asked,
+powerbi,2024,not asked,
+powerbi,2025,not asked,
+powerbi,2026,not asked,
+tableau,2023,not asked,
+tableau,2024,not asked,
+tableau,2025,not asked,
+tableau,2026,not asked,
+looker,2023,not asked,
+looker,2024,not asked,
+looker,2025,not asked,
+looker,2026,not asked,
+qlik,2023,not asked,
+qlik,2024,not asked,
+qlik,2025,not asked,
+qlik,2026,not asked,
+sas,2023,not asked,
+sas,2024,not asked,
+sas,2025,not asked,
+sas,2026,not asked,
+spss,2023,not asked,
+spss,2024,not asked,
+spss,2025,not asked,
+spss,2026,not asked,
+airflow,2023,not asked,
+airflow,2024,not asked,
+airflow,2025,not asked,
+airflow,2026,not asked,
+git,2023,not asked,
+git,2024,not asked,
+git,2025,not asked,
+git,2026,not asked,
+ssis,2023,not asked,
+ssis,2024,not asked,
+ssis,2025,not asked,
+ssis,2026,not asked,
+sap,2023,not asked,
+sap,2024,not asked,
+sap,2025,not asked,
+sap,2026,not asked,
+alteryx,2023,not asked,
+alteryx,2024,not asked,
+alteryx,2025,not asked,
+alteryx,2026,not asked,
+nosql,2023,not asked,
+nosql,2024,not asked,
+nosql,2025,not asked,
+nosql,2026,not asked,
+linux,2023,not asked,
+linux,2024,not asked,
+linux,2025,not asked,
+linux,2026,not asked,
+jira,2023,not asked,
+jira,2024,not asked,
+jira,2025,not asked,
+jira,2026,not asked,
+powerpoint,2023,not asked,
+powerpoint,2024,not asked,
+powerpoint,2025,not asked,
+powerpoint,2026,not asked,
+word,2023,not asked,
+word,2024,not asked,
+word,2025,not asked,
+word,2026,not asked,

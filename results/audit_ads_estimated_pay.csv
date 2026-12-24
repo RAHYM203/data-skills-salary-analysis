@@ -1,0 +1,5 @@
+area,estimated_pay_site,ads_with_yearly_pay,distinct_pay_values,share_in_10_most_common_values
+All other countries,False,660,202,0.421
+All other countries,True,3954,249,0.537
+United States,False,16368,2466,0.296
+United States,True,1021,323,0.376

@@ -1,0 +1,50 @@
+survey_name,country,iso2,iso3,currency,eurostat_geo
+United States of America,United States,US,USA,USD,US
+United Kingdom of Great Britain and Northern Ireland,United Kingdom,GB,GBR,GBP,UK
+Germany,Germany,DE,DEU,EUR,DE
+France,France,FR,FRA,EUR,FR
+India,India,IN,IND,INR,
+Canada,Canada,CA,CAN,CAD,
+Spain,Spain,ES,ESP,EUR,ES
+Brazil,Brazil,BR,BRA,BRL,
+Australia,Australia,AU,AUS,AUD,
+Netherlands,Netherlands,NL,NLD,EUR,NL
+Ukraine,Ukraine,UA,UKR,UAH,
+Poland,Poland,PL,POL,PLN,PL
+Italy,Italy,IT,ITA,EUR,IT
+Switzerland,Switzerland,CH,CHE,CHF,CH
+Denmark,Denmark,DK,DNK,DKK,DK
+Sweden,Sweden,SE,SWE,SEK,SE
+Belgium,Belgium,BE,BEL,EUR,BE
+Austria,Austria,AT,AUT,EUR,AT
+Israel,Israel,IL,ISR,ILS,
+New Zealand,New Zealand,NZ,NZL,NZD,
+Czech Republic,Czechia,CZ,CZE,CZK,CZ
+Mexico,Mexico,MX,MEX,MXN,
+Norway,Norway,NO,NOR,NOK,NO
+Greece,Greece,GR,GRC,EUR,EL
+Finland,Finland,FI,FIN,EUR,FI
+South Africa,South Africa,ZA,ZAF,ZAR,
+Portugal,Portugal,PT,PRT,EUR,PT
+Colombia,Colombia,CO,COL,COP,
+Ireland,Ireland,IE,IRL,EUR,IE
+Hungary,Hungary,HU,HUN,HUF,HU
+Turkey,Turkey,TR,TUR,TRY,TR
+Argentina,Argentina,AR,ARG,ARS,
+Nigeria,Nigeria,NG,NGA,NGN,
+Romania,Romania,RO,ROU,RON,RO
+Philippines,Philippines,PH,PHL,PHP,
+Viet Nam,Vietnam,VN,VNM,VND,
+Chile,Chile,CL,CHL,CLP,
+Kenya,Kenya,KE,KEN,KES,
+China,China,CN,CHN,CNY,
+Japan,Japan,JP,JPN,JPY,
+Slovakia,Slovakia,SK,SVK,EUR,SK
+Lithuania,Lithuania,LT,LTU,EUR,LT
+Pakistan,Pakistan,PK,PAK,PKR,
+Singapore,Singapore,SG,SGP,SGD,
+Slovenia,Slovenia,SI,SVN,EUR,SI
+Indonesia,Indonesia,ID,IDN,IDR,
+Thailand,Thailand,TH,THA,THB,
+Serbia,Serbia,RS,SRB,RSD,RS
+Malaysia,Malaysia,MY,MYS,MYR,

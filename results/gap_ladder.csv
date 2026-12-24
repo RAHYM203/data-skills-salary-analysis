@@ -1,0 +1,111 @@
+step,skill_id,gap,low,high
+1 raw,python,0.015469,-0.049728,0.085139
+1 raw,sql,-0.0050636,-0.055063,0.047581
+1 raw,aws,0.3038,0.24564,0.36468
+1 raw,docker,0.14104,0.089558,0.19496
+1 raw,postgresql,0.000734,-0.044337,0.047931
+1 raw,azure,0.0056825,-0.04226,0.056025
+1 raw,bash,0.20113,0.14756,0.2572
+1 raw,javascript,-0.012876,-0.058949,0.035453
+1 raw,r,0.0087697,-0.045869,0.066537
+1 raw,sqlserver,-0.068856,-0.11321,-0.022286
+1 raw,mysql,-0.21854,-0.2581,-0.17687
+1 raw,gcp,0.034445,-0.018612,0.09037
+1 raw,java,-0.024834,-0.08499,0.039277
+1 raw,kubernetes,0.2586,0.19228,0.32861
+1 raw,snowflake,0.44907,0.36379,0.53969
+1 raw,bigquery,0.070023,0.0069807,0.13701
+1 raw,databricks,0.21221,0.11912,0.31304
+1 raw,pandas,-0.031461,-0.086573,0.026977
+1 raw,spark,0.16447,0.092811,0.24082
+1 raw,sklearn,-0.053636,-0.10613,0.0019443
+1 raw,deeplearning,-0.10583,-0.1572,-0.051333
+1 raw,hadoop,-0.026369,-0.11517,0.071344
+2 + country and year,python,0.052761,0.0028141,0.1052
+2 + country and year,sql,-0.027694,-0.062265,0.0081514
+2 + country and year,aws,0.23624,0.1976,0.27613
+2 + country and year,docker,0.17862,0.14155,0.2169
+2 + country and year,postgresql,0.10015,0.065849,0.13555
+2 + country and year,azure,0.00058474,-0.032538,0.034841
+2 + country and year,bash,0.096954,0.062473,0.13255
+2 + country and year,javascript,-0.010471,-0.042986,0.023149
+2 + country and year,r,-0.081074,-0.11566,-0.045138
+2 + country and year,sqlserver,-0.093744,-0.12377,-0.062686
+2 + country and year,mysql,-0.079849,-0.11225,-0.046264
+2 + country and year,gcp,0.11079,0.071542,0.15147
+2 + country and year,java,0.076323,0.02944,0.12534
+2 + country and year,kubernetes,0.27068,0.22382,0.31934
+2 + country and year,snowflake,0.19601,0.14537,0.24888
+2 + country and year,bigquery,0.16007,0.11295,0.20918
+2 + country and year,databricks,0.18211,0.12189,0.24556
+2 + country and year,pandas,0.018639,-0.022916,0.061961
+2 + country and year,spark,0.2639,0.21046,0.31971
+2 + country and year,sklearn,0.029158,-0.010945,0.070887
+2 + country and year,deeplearning,0.022764,-0.017937,0.065153
+2 + country and year,hadoop,0.19952,0.124,0.2801
+"3 + experience, role and job",python,0.010766,-0.033531,0.057093
+"3 + experience, role and job",sql,-0.014638,-0.045208,0.016911
+"3 + experience, role and job",aws,0.15068,0.11841,0.18388
+"3 + experience, role and job",docker,0.094763,0.064162,0.12624
+"3 + experience, role and job",postgresql,0.056925,0.028166,0.086488
+"3 + experience, role and job",azure,-0.03369,-0.061169,-0.0054076
+"3 + experience, role and job",bash,0.047922,0.019498,0.077138
+"3 + experience, role and job",javascript,0.023241,-0.0057313,0.053058
+"3 + experience, role and job",r,-0.087803,-0.11849,-0.056051
+"3 + experience, role and job",sqlserver,-0.078605,-0.1051,-0.051326
+"3 + experience, role and job",mysql,-0.054734,-0.083046,-0.025548
+"3 + experience, role and job",gcp,0.080604,0.047403,0.11486
+"3 + experience, role and job",java,0.052763,0.013426,0.093627
+"3 + experience, role and job",kubernetes,0.15363,0.11618,0.19233
+"3 + experience, role and job",snowflake,0.12978,0.088738,0.17236
+"3 + experience, role and job",bigquery,0.10266,0.06313,0.14367
+"3 + experience, role and job",databricks,0.080769,0.031214,0.13271
+"3 + experience, role and job",pandas,0.001755,-0.035505,0.040455
+"3 + experience, role and job",spark,0.1345,0.092149,0.17849
+"3 + experience, role and job",sklearn,0.0076888,-0.030054,0.046901
+"3 + experience, role and job",deeplearning,-0.01191,-0.051064,0.028859
+"3 + experience, role and job",hadoop,0.099836,0.039586,0.16358
+4 + other studied skills,python,-0.035028,-0.07764,0.0095533
+4 + other studied skills,sql,-0.016941,-0.048608,0.015779
+4 + other studied skills,aws,0.11293,0.079413,0.14748
+4 + other studied skills,docker,0.024026,-0.0077348,0.056803
+4 + other studied skills,postgresql,0.017136,-0.012374,0.047528
+4 + other studied skills,azure,-0.011093,-0.040974,0.01972
+4 + other studied skills,bash,0.021518,-0.0069405,0.050792
+4 + other studied skills,javascript,0.0063259,-0.022643,0.036154
+4 + other studied skills,r,-0.070703,-0.10166,-0.038682
+4 + other studied skills,sqlserver,-0.038765,-0.069245,-0.0072874
+4 + other studied skills,mysql,-0.074733,-0.10296,-0.045616
+4 + other studied skills,gcp,0.0078328,-0.03062,0.047811
+4 + other studied skills,java,0.021318,-0.017616,0.061794
+4 + other studied skills,kubernetes,0.094843,0.057149,0.13388
+4 + other studied skills,snowflake,0.097419,0.057008,0.13938
+4 + other studied skills,bigquery,0.083024,0.03467,0.13364
+4 + other studied skills,databricks,0.08082,0.02969,0.13449
+4 + other studied skills,pandas,-0.016262,-0.060648,0.030222
+4 + other studied skills,spark,0.10356,0.05932,0.14966
+4 + other studied skills,sklearn,0.013067,-0.031909,0.060134
+4 + other studied skills,deeplearning,-0.033475,-0.07598,0.010986
+4 + other studied skills,hadoop,0.034976,-0.025149,0.098809
+5 + number of other tools,python,-0.03767,-0.080007,0.0066152
+5 + number of other tools,sql,-0.016798,-0.048427,0.015882
+5 + number of other tools,aws,0.10835,0.074866,0.14288
+5 + number of other tools,docker,0.011178,-0.021746,0.04521
+5 + number of other tools,postgresql,0.012314,-0.017124,0.042634
+5 + number of other tools,azure,-0.013222,-0.04306,0.017547
+5 + number of other tools,bash,0.013043,-0.015333,0.042238
+5 + number of other tools,javascript,-0.0091242,-0.03929,0.021988
+5 + number of other tools,r,-0.073335,-0.10423,-0.041378
+5 + number of other tools,sqlserver,-0.042279,-0.072602,-0.010964
+5 + number of other tools,mysql,-0.080922,-0.10932,-0.051623
+5 + number of other tools,gcp,0.0033463,-0.034987,0.043202
+5 + number of other tools,java,0.0097758,-0.029314,0.05044
+5 + number of other tools,kubernetes,0.086258,0.048529,0.12534
+5 + number of other tools,snowflake,0.10018,0.059498,0.14243
+5 + number of other tools,bigquery,0.085749,0.037339,0.13642
+5 + number of other tools,databricks,0.081757,0.030906,0.13512
+5 + number of other tools,pandas,-0.017366,-0.061747,0.029114
+5 + number of other tools,spark,0.10276,0.058645,0.14871
+5 + number of other tools,sklearn,0.012285,-0.032633,0.059288
+5 + number of other tools,deeplearning,-0.038722,-0.081566,0.0061202
+5 + number of other tools,hadoop,0.033234,-0.026858,0.097037

@@ -1,0 +1,241 @@
+country,model,horizon,mae,coverage_80,coverage_95
+AU,autoregressive,1,2.5712,0.78689,0.90984
+AU,autoregressive,2,4.2808,0.77869,0.89344
+AU,autoregressive,3,5.6241,0.77049,0.90984
+AU,autoregressive,4,6.5942,0.77049,0.90164
+AU,autoregressive,5,7.4587,0.7623,0.90984
+AU,autoregressive,6,8.7372,0.79508,0.91803
+AU,autoregressive,7,9.3203,0.77869,0.90984
+AU,autoregressive,8,10.337,0.7541,0.93443
+AU,autoregressive,9,11.236,0.77049,0.90164
+AU,autoregressive,10,12.357,0.78689,0.88525
+AU,autoregressive,11,13.374,0.77869,0.90164
+AU,autoregressive,12,14.523,0.7459,0.89344
+AU,damped smoothing,1,2.6804,0.79508,0.90164
+AU,damped smoothing,2,4.4101,0.79508,0.92623
+AU,damped smoothing,3,5.5825,0.81148,0.90164
+AU,damped smoothing,4,6.3293,0.80328,0.92623
+AU,damped smoothing,5,6.9135,0.79508,0.92623
+AU,damped smoothing,6,7.8066,0.81967,0.92623
+AU,damped smoothing,7,8.2184,0.82787,0.94262
+AU,damped smoothing,8,8.7879,0.79508,0.95902
+AU,damped smoothing,9,9.5167,0.81148,0.93443
+AU,damped smoothing,10,9.9121,0.81148,0.94262
+AU,damped smoothing,11,10.516,0.81967,0.94262
+AU,damped smoothing,12,11.254,0.81967,0.96721
+AU,last value,1,2.6033,0.79508,0.90164
+AU,last value,2,4.3312,0.81148,0.93443
+AU,last value,3,5.4115,0.78689,0.90984
+AU,last value,4,6.0946,0.7623,0.94262
+AU,last value,5,6.66,0.78689,0.93443
+AU,last value,6,7.5302,0.82787,0.95082
+AU,last value,7,8.0058,0.80328,0.94262
+AU,last value,8,8.6182,0.7541,0.94262
+AU,last value,9,9.0803,0.7541,0.93443
+AU,last value,10,9.7513,0.78689,0.93443
+AU,last value,11,10.271,0.79508,0.92623
+AU,last value,12,10.981,0.77869,0.95082
+AU,recent trend,1,2.6303,0.7623,0.90164
+AU,recent trend,2,4.3488,0.77049,0.91803
+AU,recent trend,3,5.6768,0.78689,0.90984
+AU,recent trend,4,6.6734,0.78689,0.92623
+AU,recent trend,5,7.3429,0.81148,0.91803
+AU,recent trend,6,8.0086,0.78689,0.90164
+AU,recent trend,7,8.7876,0.78689,0.90984
+AU,recent trend,8,9.7761,0.79508,0.93443
+AU,recent trend,9,10.595,0.77869,0.92623
+AU,recent trend,10,11.209,0.78689,0.91803
+AU,recent trend,11,11.604,0.80328,0.91803
+AU,recent trend,12,12.226,0.77049,0.91803
+CA,autoregressive,1,1.5963,0.82787,0.97541
+CA,autoregressive,2,2.6892,0.82787,0.94262
+CA,autoregressive,3,3.3639,0.87705,0.92623
+CA,autoregressive,4,4.1735,0.88525,0.95082
+CA,autoregressive,5,5.1193,0.84426,0.93443
+CA,autoregressive,6,6.2028,0.86066,0.95082
+CA,autoregressive,7,6.9939,0.84426,0.94262
+CA,autoregressive,8,7.8264,0.85246,0.94262
+CA,autoregressive,9,8.6693,0.84426,0.95082
+CA,autoregressive,10,9.5528,0.82787,0.95902
+CA,autoregressive,11,10.407,0.83607,0.95082
+CA,autoregressive,12,11.405,0.86066,0.96721
+CA,damped smoothing,1,1.6808,0.80328,0.97541
+CA,damped smoothing,2,2.7395,0.86066,0.95082
+CA,damped smoothing,3,3.3928,0.89344,0.96721
+CA,damped smoothing,4,4.1897,0.92623,0.97541
+CA,damped smoothing,5,4.9689,0.89344,0.96721
+CA,damped smoothing,6,5.7274,0.90164,0.9918
+CA,damped smoothing,7,6.3986,0.90984,0.95902
+CA,damped smoothing,8,6.9312,0.91803,0.96721
+CA,damped smoothing,9,7.4109,0.90164,0.97541
+CA,damped smoothing,10,7.9677,0.91803,0.97541
+CA,damped smoothing,11,8.599,0.92623,0.9918
+CA,damped smoothing,12,9.3366,0.94262,0.98361
+CA,last value,1,1.7754,0.80328,0.98361
+CA,last value,2,2.9467,0.85246,0.96721
+CA,last value,3,3.9015,0.86066,0.96721
+CA,last value,4,4.7994,0.90164,0.98361
+CA,last value,5,5.7503,0.90164,0.96721
+CA,last value,6,6.5958,0.90984,1
+CA,last value,7,7.4211,0.91803,0.95902
+CA,last value,8,8.2079,0.93443,0.97541
+CA,last value,9,8.8227,0.92623,0.97541
+CA,last value,10,9.54,0.89344,0.98361
+CA,last value,11,10.132,0.92623,0.9918
+CA,last value,12,10.784,0.95902,0.98361
+CA,recent trend,1,1.5625,0.81148,0.95082
+CA,recent trend,2,2.6778,0.80328,0.94262
+CA,recent trend,3,3.3372,0.85246,0.93443
+CA,recent trend,4,4.1795,0.88525,0.95082
+CA,recent trend,5,4.8963,0.85246,0.92623
+CA,recent trend,6,5.6358,0.85246,0.92623
+CA,recent trend,7,6.324,0.83607,0.91803
+CA,recent trend,8,7.0001,0.81967,0.91803
+CA,recent trend,9,7.5333,0.84426,0.93443
+CA,recent trend,10,8.2303,0.85246,0.90984
+CA,recent trend,11,8.8017,0.84426,0.93443
+CA,recent trend,12,9.3194,0.86885,0.94262
+DE,autoregressive,1,0.86129,0.81967,0.95082
+DE,autoregressive,2,1.4355,0.83607,0.95082
+DE,autoregressive,3,1.8972,0.81148,0.95902
+DE,autoregressive,4,2.3838,0.86066,0.92623
+DE,autoregressive,5,2.6668,0.86066,0.94262
+DE,autoregressive,6,3.1515,0.90984,0.93443
+DE,autoregressive,7,3.6444,0.90984,0.96721
+DE,autoregressive,8,4.1661,0.90164,0.97541
+DE,autoregressive,9,4.5779,0.90984,0.95902
+DE,autoregressive,10,5.0249,0.90984,0.96721
+DE,autoregressive,11,5.5576,0.92623,0.95082
+DE,autoregressive,12,6.2038,0.93443,0.95902
+DE,damped smoothing,1,0.90325,0.81967,0.95082
+DE,damped smoothing,2,1.4671,0.84426,0.94262
+DE,damped smoothing,3,1.8507,0.84426,0.95902
+DE,damped smoothing,4,2.2065,0.86885,0.97541
+DE,damped smoothing,5,2.4283,0.92623,0.96721
+DE,damped smoothing,6,2.7321,0.92623,0.96721
+DE,damped smoothing,7,3.1267,0.94262,0.96721
+DE,damped smoothing,8,3.4252,0.94262,0.97541
+DE,damped smoothing,9,3.539,0.95082,0.98361
+DE,damped smoothing,10,3.7918,0.96721,0.98361
+DE,damped smoothing,11,4.0329,0.95902,0.98361
+DE,damped smoothing,12,4.4589,0.96721,0.97541
+DE,last value,1,0.99941,0.72951,0.94262
+DE,last value,2,1.5866,0.81967,0.94262
+DE,last value,3,2.0763,0.86885,0.95082
+DE,last value,4,2.6215,0.86066,0.96721
+DE,last value,5,3.0166,0.87705,0.95902
+DE,last value,6,3.5342,0.90984,0.96721
+DE,last value,7,3.9799,0.88525,0.98361
+DE,last value,8,4.4377,0.90984,0.96721
+DE,last value,9,4.8728,0.92623,0.97541
+DE,last value,10,5.3683,0.94262,0.97541
+DE,last value,11,5.8156,0.94262,0.97541
+DE,last value,12,6.3176,0.92623,0.97541
+DE,recent trend,1,0.94569,0.81148,0.93443
+DE,recent trend,2,1.4612,0.82787,0.95082
+DE,recent trend,3,1.7834,0.86066,0.96721
+DE,recent trend,4,2.1421,0.89344,0.95902
+DE,recent trend,5,2.4299,0.89344,0.94262
+DE,recent trend,6,2.7447,0.89344,0.94262
+DE,recent trend,7,3.0475,0.90984,0.95902
+DE,recent trend,8,3.2881,0.89344,0.95082
+DE,recent trend,9,3.5138,0.90984,0.95082
+DE,recent trend,10,3.7686,0.92623,0.94262
+DE,recent trend,11,3.9684,0.93443,0.95082
+DE,recent trend,12,4.4357,0.92623,0.95902
+GB,autoregressive,1,1.059,0.84426,0.95082
+GB,autoregressive,2,1.8923,0.88525,0.93443
+GB,autoregressive,3,2.2304,0.90164,0.95902
+GB,autoregressive,4,3.0167,0.88525,0.95082
+GB,autoregressive,5,3.6341,0.86066,0.96721
+GB,autoregressive,6,4.1829,0.86885,0.95082
+GB,autoregressive,7,4.6574,0.90164,0.96721
+GB,autoregressive,8,5.2134,0.89344,0.95902
+GB,autoregressive,9,5.7982,0.90164,0.96721
+GB,autoregressive,10,6.64,0.88525,0.94262
+GB,autoregressive,11,7.3279,0.88525,0.95082
+GB,autoregressive,12,8.1457,0.86885,0.93443
+GB,damped smoothing,1,1.0076,0.85246,0.94262
+GB,damped smoothing,2,1.7635,0.87705,0.96721
+GB,damped smoothing,3,1.9766,0.91803,0.97541
+GB,damped smoothing,4,2.5194,0.91803,0.96721
+GB,damped smoothing,5,2.996,0.95082,0.98361
+GB,damped smoothing,6,3.296,0.92623,0.9918
+GB,damped smoothing,7,3.5869,0.94262,0.9918
+GB,damped smoothing,8,3.9127,0.94262,0.9918
+GB,damped smoothing,9,4.3077,0.95082,0.9918
+GB,damped smoothing,10,4.7354,0.94262,0.98361
+GB,damped smoothing,11,5.0601,0.95902,0.98361
+GB,damped smoothing,12,5.4534,0.95902,0.98361
+GB,last value,1,1.0511,0.84426,0.93443
+GB,last value,2,1.8583,0.86066,0.95082
+GB,last value,3,2.4497,0.91803,0.96721
+GB,last value,4,3.0448,0.89344,0.96721
+GB,last value,5,3.6383,0.93443,0.98361
+GB,last value,6,4.1929,0.91803,0.98361
+GB,last value,7,4.722,0.93443,0.9918
+GB,last value,8,5.2658,0.95082,0.9918
+GB,last value,9,5.8274,0.93443,0.9918
+GB,last value,10,6.3659,0.95082,0.98361
+GB,last value,11,6.9222,0.95082,0.98361
+GB,last value,12,7.469,0.95082,0.97541
+GB,recent trend,1,0.95061,0.83607,0.95082
+GB,recent trend,2,1.5672,0.87705,0.97541
+GB,recent trend,3,1.7987,0.94262,0.96721
+GB,recent trend,4,2.2454,0.93443,0.96721
+GB,recent trend,5,2.5749,0.94262,0.98361
+GB,recent trend,6,2.8486,0.91803,0.97541
+GB,recent trend,7,3.0326,0.95082,0.98361
+GB,recent trend,8,3.4067,0.93443,0.98361
+GB,recent trend,9,3.7762,0.93443,0.97541
+GB,recent trend,10,4.0821,0.91803,0.98361
+GB,recent trend,11,4.471,0.91803,0.97541
+GB,recent trend,12,4.7161,0.91803,0.97541
+US,autoregressive,1,0.73413,0.92623,0.95082
+US,autoregressive,2,1.2504,0.85246,0.95902
+US,autoregressive,3,1.613,0.92623,0.96721
+US,autoregressive,4,2.0612,0.89344,0.96721
+US,autoregressive,5,2.4202,0.91803,0.95902
+US,autoregressive,6,2.8998,0.90984,0.95902
+US,autoregressive,7,3.3753,0.90984,0.95082
+US,autoregressive,8,3.9681,0.90164,0.94262
+US,autoregressive,9,4.5802,0.89344,0.95902
+US,autoregressive,10,5.265,0.89344,0.96721
+US,autoregressive,11,5.9716,0.89344,0.96721
+US,autoregressive,12,6.7222,0.90164,0.97541
+US,damped smoothing,1,0.74325,0.90984,0.95902
+US,damped smoothing,2,1.2016,0.89344,0.98361
+US,damped smoothing,3,1.509,0.90984,0.97541
+US,damped smoothing,4,1.9288,0.93443,0.97541
+US,damped smoothing,5,2.2127,0.92623,0.98361
+US,damped smoothing,6,2.6146,0.94262,0.97541
+US,damped smoothing,7,2.9225,0.94262,0.97541
+US,damped smoothing,8,3.276,0.93443,0.98361
+US,damped smoothing,9,3.728,0.95082,0.98361
+US,damped smoothing,10,4.157,0.95902,0.97541
+US,damped smoothing,11,4.6619,0.95902,0.9918
+US,damped smoothing,12,5.2019,0.96721,0.9918
+US,last value,1,0.94342,0.85246,0.94262
+US,last value,2,1.731,0.86885,0.98361
+US,last value,3,2.357,0.86885,0.96721
+US,last value,4,2.9653,0.90164,0.96721
+US,last value,5,3.5886,0.88525,0.97541
+US,last value,6,4.1963,0.90984,0.96721
+US,last value,7,4.7935,0.89344,0.95902
+US,last value,8,5.3177,0.91803,0.96721
+US,last value,9,5.8939,0.90984,0.96721
+US,last value,10,6.4455,0.91803,0.96721
+US,last value,11,6.9781,0.91803,0.98361
+US,last value,12,7.5299,0.93443,0.9918
+US,recent trend,1,0.65712,0.90984,0.95082
+US,recent trend,2,1.0793,0.86885,0.98361
+US,recent trend,3,1.3209,0.89344,0.96721
+US,recent trend,4,1.7322,0.91803,0.95902
+US,recent trend,5,2.0692,0.86885,0.98361
+US,recent trend,6,2.431,0.89344,0.95902
+US,recent trend,7,2.7296,0.88525,0.92623
+US,recent trend,8,3.1207,0.90164,0.94262
+US,recent trend,9,3.4715,0.88525,0.95082
+US,recent trend,10,3.8968,0.90984,0.95082
+US,recent trend,11,4.3231,0.90984,0.95902
+US,recent trend,12,4.816,0.92623,0.95902

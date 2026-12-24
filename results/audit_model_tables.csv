@@ -1,0 +1,11 @@
+position,table_name,one_row_per,key,rows
+1,stg.survey,"survey answer, all roles and years","survey_year, response_id",234715
+2,stg.worker,"person who works for pay, any role",respondent_id,194008
+3,clean.respondent,"worker with usable pay, experience and tools",respondent_id,96561
+4,clean.respondent_skill,person and skill used,"respondent_id, skill_id",760736
+5,clean.skill_years,"skill and survey year, with a flag if it was asked","skill_id, survey_year",224
+6,stg.ads,"job ad as published, country repaired",raw_row,785741
+7,clean.ad,data-job ad without repeats,ad_id,617144
+8,clean.ad_skill,ad and skill named,"ad_id, skill_id",2425552
+9,clean.demand_week,"country, sector and full week","country_code, sector, week_start",3916
+10,clean.skill_selected,studied skill,skill_id,25

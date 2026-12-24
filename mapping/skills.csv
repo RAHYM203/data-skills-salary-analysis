@@ -1,0 +1,57 @@
+skill_id,label,skill_group
+python,Python,Language
+sql,SQL,Language
+r,R,Language
+java,Java,Language
+scala,Scala,Language
+go,Go,Language
+bash,Bash / shell,Language
+powershell,PowerShell,Language
+javascript,JavaScript / TypeScript,Language
+cpp,C++,Language
+csharp,C#,Language
+vba,VBA,Language
+matlab,MATLAB,Language
+postgresql,PostgreSQL,Database
+mysql,MySQL / MariaDB,Database
+sqlserver,Microsoft SQL Server,Database
+oracle,Oracle database,Database
+sqlite,SQLite,Database
+mongodb,MongoDB,Database
+redis,Redis,Database
+elasticsearch,Elasticsearch,Database
+cassandra,Cassandra,Database
+snowflake,Snowflake,Data platform
+bigquery,BigQuery,Data platform
+redshift,Amazon Redshift,Data platform
+databricks,Databricks,Data platform
+duckdb,DuckDB,Database
+aws,AWS,Cloud
+azure,Microsoft Azure,Cloud
+gcp,Google Cloud,Cloud
+docker,Docker,DevOps
+kubernetes,Kubernetes,DevOps
+terraform,Terraform,DevOps
+pandas,pandas / NumPy,Python library
+sklearn,scikit-learn,Python library
+deeplearning,PyTorch / TensorFlow / Keras,Python library
+spark,Apache Spark,Data platform
+kafka,Apache Kafka,Data platform
+hadoop,Hadoop,Data platform
+excel,Excel,Spreadsheets and BI
+powerbi,Power BI,Spreadsheets and BI
+tableau,Tableau,Spreadsheets and BI
+looker,Looker,Spreadsheets and BI
+qlik,Qlik,Spreadsheets and BI
+sas,SAS,Language
+spss,SPSS,Spreadsheets and BI
+airflow,Airflow,Data platform
+git,Git,DevOps
+ssis,SSIS,Data platform
+sap,SAP,Spreadsheets and BI
+alteryx,Alteryx,Spreadsheets and BI
+nosql,NoSQL (unspecified),Database
+linux,Linux,DevOps
+jira,Jira,DevOps
+powerpoint,PowerPoint,Spreadsheets and BI
+word,Word,Spreadsheets and BI

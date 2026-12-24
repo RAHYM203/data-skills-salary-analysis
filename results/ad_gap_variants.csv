@@ -1,0 +1,176 @@
+variant,skill_id,gap,low,high,users,n
+"Main: US, yearly pay, employer figure",python,0.06365,0.047233,0.080325,9020,13903
+"Main: US, yearly pay, employer figure",sql,0.019854,0.0031004,0.036888,9422,13903
+"Main: US, yearly pay, employer figure",pandas,0.0073418,-0.022967,0.038591,716,13903
+"Main: US, yearly pay, employer figure",aws,0.023179,0.0016026,0.04522,3301,13903
+"Main: US, yearly pay, employer figure",docker,-0.033558,-0.063887,-0.002246,577,13903
+"Main: US, yearly pay, employer figure",postgresql,-0.024907,-0.056408,0.0076456,382,13903
+"Main: US, yearly pay, employer figure",azure,-0.0040799,-0.019336,0.011413,2342,13903
+"Main: US, yearly pay, employer figure",bash,0.021331,-0.018199,0.062453,657,13903
+"Main: US, yearly pay, employer figure",spark,0.032616,0.013219,0.052385,2926,13903
+"Main: US, yearly pay, employer figure",sklearn,-0.02359,-0.056789,0.010778,440,13903
+"Main: US, yearly pay, employer figure",deeplearning,0.034182,0.010308,0.058619,893,13903
+"Main: US, yearly pay, employer figure",javascript,-0.029919,-0.057525,-0.0015055,529,13903
+"Main: US, yearly pay, employer figure",r,-0.034167,-0.050567,-0.017485,3989,13903
+"Main: US, yearly pay, employer figure",excel,-0.083842,-0.10011,-0.067279,2884,13903
+"Main: US, yearly pay, employer figure",tableau,0.0071233,-0.0082356,0.02272,3590,13903
+"Main: US, yearly pay, employer figure",sqlserver,-0.020558,-0.042945,0.0023525,1007,13903
+"Main: US, yearly pay, employer figure",mysql,-0.018224,-0.053057,0.01789,649,13903
+"Main: US, yearly pay, employer figure",gcp,-0.019846,-0.047608,0.0087246,702,13903
+"Main: US, yearly pay, employer figure",powerbi,-0.017592,-0.034456,-0.00043357,1892,13903
+"Main: US, yearly pay, employer figure",java,0.014801,-0.0063924,0.036446,1804,13903
+"Main: US, yearly pay, employer figure",databricks,-0.028409,-0.054129,-0.0019899,1034,13903
+"Main: US, yearly pay, employer figure",kubernetes,0.03329,-0.00096304,0.068718,492,13903
+"Main: US, yearly pay, employer figure",snowflake,0.019794,0.0028439,0.037031,1822,13903
+"Main: US, yearly pay, employer figure",hadoop,0.0077271,-0.015292,0.031284,1548,13903
+"Main: US, yearly pay, employer figure",bigquery,0.039562,0.0074826,0.072664,422,13903
+US; hourly pay added at 2080 hours a year,python,0.054994,0.03788,0.072391,13435,22497
+US; hourly pay added at 2080 hours a year,sql,0.057199,0.035282,0.079581,14555,22497
+US; hourly pay added at 2080 hours a year,pandas,0.0064569,-0.023073,0.03688,1024,22497
+US; hourly pay added at 2080 hours a year,aws,0.017949,-0.0020124,0.038309,5043,22497
+US; hourly pay added at 2080 hours a year,docker,-0.020216,-0.055844,0.016755,886,22497
+US; hourly pay added at 2080 hours a year,postgresql,-0.018674,-0.045738,0.0091586,541,22497
+US; hourly pay added at 2080 hours a year,azure,-0.015948,-0.032225,0.00060243,3531,22497
+US; hourly pay added at 2080 hours a year,bash,-0.0062701,-0.030444,0.018506,1038,22497
+US; hourly pay added at 2080 hours a year,spark,0.024388,0.0061391,0.042969,4340,22497
+US; hourly pay added at 2080 hours a year,sklearn,-0.019438,-0.056898,0.019511,620,22497
+US; hourly pay added at 2080 hours a year,deeplearning,0.029326,-0.0024919,0.062158,1267,22497
+US; hourly pay added at 2080 hours a year,javascript,-0.025461,-0.078699,0.030853,884,22497
+US; hourly pay added at 2080 hours a year,r,-0.037189,-0.054926,-0.019119,5681,22497
+US; hourly pay added at 2080 hours a year,excel,-0.10274,-0.1205,-0.084624,5136,22497
+US; hourly pay added at 2080 hours a year,tableau,0.01907,0.0038904,0.03448,5645,22497
+US; hourly pay added at 2080 hours a year,sqlserver,-0.0027349,-0.023544,0.018518,1621,22497
+US; hourly pay added at 2080 hours a year,mysql,-0.030311,-0.05612,-0.0037969,968,22497
+US; hourly pay added at 2080 hours a year,gcp,-0.0087889,-0.044769,0.028546,1013,22497
+US; hourly pay added at 2080 hours a year,powerbi,-0.010067,-0.026274,0.0064098,3018,22497
+US; hourly pay added at 2080 hours a year,java,0.020597,-0.00048596,0.042125,2782,22497
+US; hourly pay added at 2080 hours a year,databricks,0.0052639,-0.018335,0.02943,1679,22497
+US; hourly pay added at 2080 hours a year,kubernetes,0.056521,0.019643,0.094732,689,22497
+US; hourly pay added at 2080 hours a year,snowflake,0.029138,0.0056635,0.05316,2776,22497
+US; hourly pay added at 2080 hours a year,hadoop,0.0034939,-0.017823,0.025274,2360,22497
+US; hourly pay added at 2080 hours a year,bigquery,0.020715,-0.0068899,0.049086,600,22497
+US; ads compared within the same company,python,0.026314,0.011366,0.041484,6910,10284
+US; ads compared within the same company,sql,-0.011621,-0.026422,0.0034045,7065,10284
+US; ads compared within the same company,pandas,0.019462,-0.0092927,0.049052,499,10284
+US; ads compared within the same company,aws,0.021071,0.0030542,0.039411,2556,10284
+US; ads compared within the same company,docker,-0.030477,-0.063279,0.0034731,445,10284
+US; ads compared within the same company,postgresql,0.01305,-0.017418,0.044463,270,10284
+US; ads compared within the same company,azure,-0.010087,-0.032968,0.013335,1789,10284
+US; ads compared within the same company,bash,0.011105,-0.027923,0.051701,557,10284
+US; ads compared within the same company,spark,0.010645,-0.0077708,0.029403,2353,10284
+US; ads compared within the same company,sklearn,-0.035671,-0.068219,-0.0019861,320,10284
+US; ads compared within the same company,deeplearning,0.025455,0.00015258,0.051398,689,10284
+US; ads compared within the same company,javascript,-0.018154,-0.046943,0.011506,371,10284
+US; ads compared within the same company,r,-0.0069489,-0.023583,0.0099682,3035,10284
+US; ads compared within the same company,excel,-0.043637,-0.064488,-0.022321,1837,10284
+US; ads compared within the same company,tableau,0.0020151,-0.015134,0.019463,2631,10284
+US; ads compared within the same company,sqlserver,0.014802,-0.0074501,0.037553,697,10284
+US; ads compared within the same company,mysql,-0.031678,-0.05376,-0.0090811,528,10284
+US; ads compared within the same company,gcp,0.023363,-0.0039968,0.051474,517,10284
+US; ads compared within the same company,powerbi,-0.0013409,-0.019527,0.017183,1280,10284
+US; ads compared within the same company,java,0.0057359,-0.011483,0.023254,1437,10284
+US; ads compared within the same company,databricks,-0.010753,-0.035087,0.014195,806,10284
+US; ads compared within the same company,kubernetes,0.014783,-0.017911,0.048565,377,10284
+US; ads compared within the same company,snowflake,0.0060959,-0.015518,0.028184,1436,10284
+US; ads compared within the same company,hadoop,-0.00036559,-0.023655,0.023479,1297,10284
+US; ads compared within the same company,bigquery,0.011659,-0.019569,0.043883,303,10284
+US; analyst ads only,python,0.064712,0.038215,0.091886,1751,4707
+US; analyst ads only,sql,0.051704,0.027746,0.076221,3162,4707
+US; analyst ads only,pandas,0.12571,0.027588,0.23321,73,4707
+US; analyst ads only,aws,0.021604,-0.01979,0.064746,274,4707
+US; analyst ads only,docker,-0.04108,-0.17789,0.1185,18,4707
+US; analyst ads only,postgresql,0.044732,-0.035469,0.1316,39,4707
+US; analyst ads only,azure,0.045561,0.010062,0.082307,262,4707
+US; analyst ads only,bash,0.041371,-0.057028,0.15004,59,4707
+US; analyst ads only,spark,0.069707,0.014072,0.12839,152,4707
+US; analyst ads only,sklearn,-0.15385,-0.2495,-0.04601,30,4707
+US; analyst ads only,deeplearning,0.24325,0.094684,0.41197,26,4707
+US; analyst ads only,javascript,-0.029695,-0.075223,0.018075,143,4707
+US; analyst ads only,r,-0.016604,-0.042407,0.0098937,1086,4707
+US; analyst ads only,excel,-0.083976,-0.10238,-0.065193,2125,4707
+US; analyst ads only,tableau,0.036765,0.017118,0.056791,1791,4707
+US; analyst ads only,sqlserver,0.025686,-0.0092076,0.061808,366,4707
+US; analyst ads only,mysql,-0.05485,-0.11398,0.008225,71,4707
+US; analyst ads only,gcp,0.08005,-0.0012111,0.16792,49,4707
+US; analyst ads only,powerbi,-0.0029046,-0.024151,0.018805,1067,4707
+US; analyst ads only,java,0.013302,-0.059495,0.091735,120,4707
+US; analyst ads only,databricks,0.049071,-0.012055,0.11398,90,4707
+US; analyst ads only,kubernetes,-0.080299,-0.19958,0.056761,21,4707
+US; analyst ads only,snowflake,0.032481,-0.0020802,0.068239,305,4707
+US; analyst ads only,hadoop,0.061572,0.0078094,0.1182,132,4707
+US; analyst ads only,bigquery,0.076977,0.0077512,0.15096,65,4707
+US; scientist ads only,python,0.067023,0.034486,0.10058,4326,5168
+US; scientist ads only,sql,0.01368,-0.010386,0.038332,3224,5168
+US; scientist ads only,pandas,-0.011281,-0.045872,0.024564,493,5168
+US; scientist ads only,aws,0.035272,0.0059293,0.065471,1037,5168
+US; scientist ads only,docker,-0.032169,-0.075896,0.013628,228,5168
+US; scientist ads only,postgresql,-0.029954,-0.084469,0.027807,89,5168
+US; scientist ads only,azure,-0.01973,-0.051839,0.013466,634,5168
+US; scientist ads only,bash,-0.013347,-0.076099,0.053667,89,5168
+US; scientist ads only,spark,0.040416,0.0080318,0.07384,1108,5168
+US; scientist ads only,sklearn,-0.005531,-0.041889,0.032206,377,5168
+US; scientist ads only,deeplearning,0.02443,-0.00030897,0.049781,801,5168
+US; scientist ads only,javascript,-0.031479,-0.081301,0.021046,189,5168
+US; scientist ads only,r,-0.039374,-0.063069,-0.01508,2583,5168
+US; scientist ads only,excel,-0.045197,-0.076394,-0.012947,574,5168
+US; scientist ads only,tableau,0.0035281,-0.024144,0.031985,1217,5168
+US; scientist ads only,sqlserver,-0.053448,-0.10459,0.00061443,141,5168
+US; scientist ads only,mysql,-0.026719,-0.089752,0.04068,125,5168
+US; scientist ads only,gcp,-0.022999,-0.064981,0.020868,265,5168
+US; scientist ads only,powerbi,-0.052469,-0.087949,-0.015608,449,5168
+US; scientist ads only,java,0.014828,-0.017058,0.047748,561,5168
+US; scientist ads only,databricks,-0.0014934,-0.047096,0.046292,312,5168
+US; scientist ads only,kubernetes,0.020269,-0.034081,0.077677,147,5168
+US; scientist ads only,snowflake,-0.0027525,-0.038287,0.034095,331,5168
+US; scientist ads only,hadoop,0.012866,-0.028589,0.05609,588,5168
+US; scientist ads only,bigquery,0.10186,0.032462,0.17592,119,5168
+US; engineer ads only,python,0.014103,-0.012127,0.041028,2943,4028
+US; engineer ads only,sql,-0.029456,-0.055652,-0.0025328,3036,4028
+US; engineer ads only,pandas,0.022538,-0.024831,0.072208,150,4028
+US; engineer ads only,aws,0.014463,-0.011655,0.041271,1990,4028
+US; engineer ads only,docker,-0.0099071,-0.048806,0.030582,331,4028
+US; engineer ads only,postgresql,-0.024992,-0.065311,0.017066,254,4028
+US; engineer ads only,azure,-0.0070444,-0.025932,0.01221,1446,4028
+US; engineer ads only,bash,0.021497,-0.02384,0.06894,509,4028
+US; engineer ads only,spark,0.022716,-0.00075765,0.046742,1666,4028
+US; engineer ads only,sklearn,-0.067219,-0.15939,0.035059,33,4028
+US; engineer ads only,deeplearning,-0.0013629,-0.088602,0.094226,66,4028
+US; engineer ads only,javascript,-0.03147,-0.068629,0.0071726,197,4028
+US; engineer ads only,r,-0.059222,-0.092876,-0.024319,320,4028
+US; engineer ads only,excel,-0.053232,-0.10031,-0.0036883,185,4028
+US; engineer ads only,tableau,-0.051677,-0.074353,-0.028446,582,4028
+US; engineer ads only,sqlserver,-0.049633,-0.07475,-0.023834,500,4028
+US; engineer ads only,mysql,0.0047646,-0.035973,0.047223,453,4028
+US; engineer ads only,gcp,-0.019654,-0.050913,0.012634,388,4028
+US; engineer ads only,powerbi,-0.013889,-0.043756,0.016911,376,4028
+US; engineer ads only,java,0.031512,0.0023424,0.061531,1123,4028
+US; engineer ads only,databricks,-0.042926,-0.072355,-0.012564,632,4028
+US; engineer ads only,kubernetes,0.046107,0.00016839,0.094155,324,4028
+US; engineer ads only,snowflake,0.030297,0.0099009,0.051106,1186,4028
+US; engineer ads only,hadoop,-0.0077838,-0.03333,0.018438,828,4028
+US; engineer ads only,bigquery,-0.0035609,-0.036455,0.030456,238,4028
+"All countries, country control",python,0.07517,0.056851,0.093806,9339,14390
+"All countries, country control",sql,0.022296,0.002668,0.042308,9717,14390
+"All countries, country control",pandas,0.013411,-0.017531,0.045328,745,14390
+"All countries, country control",aws,0.024168,0.00027919,0.048627,3481,14390
+"All countries, country control",docker,-0.027855,-0.058929,0.0042453,624,14390
+"All countries, country control",postgresql,-0.038574,-0.074262,-0.0015094,407,14390
+"All countries, country control",azure,-0.0082554,-0.025573,0.0093703,2461,14390
+"All countries, country control",bash,0.019078,-0.023223,0.063211,686,14390
+"All countries, country control",spark,0.037149,0.015039,0.059739,3080,14390
+"All countries, country control",sklearn,-0.022951,-0.057438,0.012798,460,14390
+"All countries, country control",deeplearning,0.03427,0.0084911,0.060708,931,14390
+"All countries, country control",javascript,-0.040024,-0.067692,-0.011534,565,14390
+"All countries, country control",r,-0.033443,-0.050676,-0.015898,4048,14390
+"All countries, country control",excel,-0.083501,-0.10115,-0.06551,2938,14390
+"All countries, country control",tableau,0.010767,-0.0053566,0.027151,3666,14390
+"All countries, country control",sqlserver,-0.032697,-0.056399,-0.0084002,1044,14390
+"All countries, country control",mysql,-0.011371,-0.04973,0.028537,682,14390
+"All countries, country control",gcp,-0.029824,-0.059906,0.0012218,759,14390
+"All countries, country control",powerbi,-0.029243,-0.046394,-0.011783,1947,14390
+"All countries, country control",java,0.0071394,-0.016327,0.031165,1903,14390
+"All countries, country control",databricks,-0.028917,-0.057023,2.6556e-05,1087,14390
+"All countries, country control",kubernetes,0.026777,-0.010273,0.065213,528,14390
+"All countries, country control",snowflake,0.022992,0.0044794,0.041845,1898,14390
+"All countries, country control",hadoop,-0.00813,-0.032441,0.016792,1624,14390
+"All countries, country control",bigquery,0.037184,0.0053122,0.070066,456,14390

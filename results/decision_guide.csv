@@ -1,0 +1,26 @@
+skill_id,label,skill_group,decision,evidence,gap,low,high,users,n,ads_gap,ads_low,ads_high,ads_n,ads_users,demand_share,countries_tested,countries_where_it_holds
+aws,AWS,Cloud,Best supported for higher pay,Two sources agree,0.10835,0.074866,0.14288,2350,5101,0.023179,0.0016026,0.04522,13903,3301,0.21154,12,United States; United Kingdom; Germany; France; India; Canada; Spain; Brazil; Australia; Netherlands; Poland; Italy
+spark,Apache Spark,Data platform,Best supported for higher pay,Two sources agree,0.10276,0.058645,0.14871,889,3412,0.032616,0.013219,0.052385,13903,2926,0.2049,7,United States; United Kingdom; Germany; India; Spain; Netherlands
+snowflake,Snowflake,Data platform,Best supported for higher pay,Two sources agree,0.10018,0.059498,0.14243,704,5101,0.019794,0.0028439,0.037031,13903,1822,0.086157,3,United States; United Kingdom; Germany
+kubernetes,Kubernetes,DevOps,Supported in some countries or roles,Clear in one source only,0.086258,0.048529,0.12534,1089,5101,0.03329,-0.00096304,0.068718,13903,492,0.046204,8,France; India; Spain
+bigquery,BigQuery,Data platform,Supported in some countries or roles,Two sources agree,0.085749,0.037339,0.13642,870,5101,0.039562,0.0074826,0.072664,13903,422,0.036762,7,France
+azure,Microsoft Azure,Cloud,"Common requirement, no large pay advantage",No clear gap in either source,-0.013222,-0.04306,0.017547,1465,5101,-0.0040799,-0.019336,0.011413,13903,2342,0.1991,11,
+sql,SQL,Language,"Common requirement, no large pay advantage",Clear in one source only,-0.016798,-0.048427,0.015882,3629,5101,0.019854,0.0031004,0.036888,13903,9422,0.59368,11,
+python,Python,Language,"Common requirement, no large pay advantage",Clear in one source only,-0.03767,-0.080007,0.0066152,4444,5101,0.06365,0.047233,0.080325,13903,9020,0.57557,4,
+r,R,Language,"Common requirement, no large pay advantage",Two sources agree,-0.073335,-0.10423,-0.041378,1054,5101,-0.034167,-0.050567,-0.017485,13903,3989,0.2021,8,
+excel,Excel,Spreadsheets and BI,"Common requirement, no large pay advantage",One source (US job ads),,,,,,-0.083842,-0.10011,-0.067279,13903,2884,0.19863,0,
+tableau,Tableau,Spreadsheets and BI,"Common requirement, no large pay advantage",One source (US job ads),,,,,,0.0071233,-0.0082356,0.02272,13903,3590,0.19779,0,
+powerbi,Power BI,Spreadsheets and BI,"Common requirement, no large pay advantage",One source (US job ads),,,,,,-0.017592,-0.034456,-0.00043357,13903,1892,0.15592,0,
+hadoop,Hadoop,Data platform,"No large pay advantage, less often required",No clear gap in either source,0.033234,-0.026858,0.097037,376,3412,0.0077271,-0.015292,0.031284,13903,1548,0.099642,3,
+bash,Bash / shell,Language,"No large pay advantage, less often required",No clear gap in either source,0.013043,-0.015333,0.042238,2218,5101,0.021331,-0.018199,0.062453,13903,657,0.037545,12,
+postgresql,PostgreSQL,Database,"No large pay advantage, less often required",No clear gap in either source,0.012314,-0.017124,0.042634,2488,5101,-0.024907,-0.056408,0.0076456,13903,382,0.029202,12,
+sklearn,scikit-learn,Python library,"No large pay advantage, less often required",No clear gap in either source,0.012285,-0.032633,0.059288,1376,3412,-0.02359,-0.056789,0.010778,13903,440,0.030983,11,
+docker,Docker,DevOps,"No large pay advantage, less often required",Clear in one source only,0.011178,-0.021746,0.04521,2697,5101,-0.033558,-0.063887,-0.002246,13903,577,0.054275,12,
+java,Java,Language,"No large pay advantage, less often required",No clear gap in either source,0.0097758,-0.029314,0.05044,936,5101,0.014801,-0.0063924,0.036446,13903,1804,0.11919,6,
+gcp,Google Cloud,Cloud,"No large pay advantage, less often required",No clear gap in either source,0.0033463,-0.034987,0.043202,1385,5101,-0.019846,-0.047608,0.0087246,13903,702,0.074151,10,
+javascript,JavaScript / TypeScript,Language,"No large pay advantage, less often required",Clear in one source only,-0.0091242,-0.03929,0.021988,1954,5101,-0.029919,-0.057525,-0.0015055,13903,529,0.033569,12,
+pandas,pandas / NumPy,Python library,"No large pay advantage, less often required",No clear gap in either source,-0.017366,-0.061747,0.029114,2333,3412,0.0073418,-0.022967,0.038591,13903,716,0.052262,8,
+deeplearning,PyTorch / TensorFlow / Keras,Python library,"No large pay advantage, less often required",Clear in one source only,-0.038722,-0.081566,0.0061202,1258,3412,0.034182,0.010308,0.058619,13903,893,0.060994,10,
+sqlserver,Microsoft SQL Server,Database,"No large pay advantage, less often required",Clear in one source only,-0.042279,-0.072602,-0.010964,1598,5101,-0.020558,-0.042945,0.0023525,13903,1007,0.062176,12,
+mysql,MySQL / MariaDB,Database,"No large pay advantage, less often required",Clear in one source only,-0.080922,-0.10932,-0.051623,1598,5101,-0.018224,-0.053057,0.01789,13903,649,0.037271,12,
+databricks,Databricks,Data platform,Not enough evidence,Sources disagree,0.081757,0.030906,0.13512,500,2842,-0.028409,-0.054129,-0.0019899,13903,1034,0.083925,4,United States; United Kingdom; Germany; India
