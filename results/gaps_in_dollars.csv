@@ -1,4 +1,4 @@
-skill_id,label,gap,us_median,survey_usd
-aws,AWS,0.099686,1.552e+05,15471
-snowflake,Snowflake,0.095531,1.552e+05,14826
-spark,Apache Spark,0.084703,1.552e+05,13146
+skill_id,label,gap,low,high,us_median,survey_usd,survey_usd_low,survey_usd_high
+aws,AWS,0.099686,0.056906,0.1442,1.552e+05,15471,8831.8,22380
+snowflake,Snowflake,0.095531,0.047006,0.1463,1.552e+05,14826,7295.3,22706
+spark,Apache Spark,0.084703,0.028965,0.14346,1.552e+05,13146,4495.4,22265

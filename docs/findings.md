@@ -20,7 +20,7 @@ Five findings, each with one chart. "Gap" always means an average difference bet
 | Apache Spark (asked 2023-2024) | +16.4% | +10.3% | +5.9% to +14.9% | 889 | 3,412 |
 | Snowflake | +44.9% | +10.0% | +5.9% to +14.2% | 704 | 5,101 |
 
-What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. For AWS no single thing dominates: country, role and employer, experience and the other skills each take off a few points. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
+What sits behind the raw gap differs by skill. For Snowflake it is mostly country: the tool is common in the United States, where pay is highest. Inside the United States its raw gap is 15%, not 45%. For AWS no single thing dominates: country, role and employer, experience and the other skills each take off a few points. Spark is the other way round, because many of its users live in lower-paid countries, which hides part of the gap. [Method](method.md#from-raw-to-adjusted) shows the steps.
 
 All three gaps survive the correction for testing 22 skills. None is clearly larger than another: AWS minus Snowflake is +0.7% (-4.4% to +6.2%).
 
@@ -34,7 +34,9 @@ The size moves, the direction does not. Matched groups give the largest figures 
 
 Snowflake does fail in two smaller samples: 2025 alone (-0.6% to +20.4%) and 2026 alone (-2.4% to +28.2%). AWS is clear in each of the four years.
 
-All checks for every skill are in [robustness.csv](../results/robustness.csv). Two of them matter for reading the size. Without the controls for role, company size and work setting the AWS gap rises to +13.6%: if a tool helps people into better-paid roles or companies, the main figure leaves that part out. And adding industry and management role lowers it to +8.9%.
+All checks for every skill are in [robustness.csv](../results/robustness.csv). Pay levels may move differently in each country, so I also gave every country its own level per year (+10.9% for AWS) and per role (+10.8%). Grouping the errors by country widens the AWS range a little (+6.6% to +15.2%). None of this changes the picture for AWS, Spark or Snowflake.
+
+Two other checks matter for reading the size. Without the controls for role, company size and work setting the AWS gap rises to +13.6%: if a tool helps people into better-paid roles or companies, the main figure leaves that part out. And adding industry and management role lowers it to +8.9%.
 
 **Confidence.** High that a gap exists among survey respondents for AWS, and for Spark in 2023-2024; medium for Snowflake. Medium for the size of all three.
 

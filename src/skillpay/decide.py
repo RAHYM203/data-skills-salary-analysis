@@ -9,9 +9,10 @@ from scipy.stats import norm
 
 from .build import connect
 from .config import DEMAND_CLOSE, DEMAND_COMMON, DEMAND_USEFUL, GAP_LITTLE, GAP_WORTHWHILE, MIN_ROLE_CELL, Z95
+from .frames import survey_frame
 from .paths import RESULTS
 from .results import read, save
-from .stats import holm
+from .stats import holm, ols, tidy
 
 LEARN = "Best supported for higher pay"
 SOME = "Supported in some countries or roles"
@@ -143,9 +144,21 @@ def gaps_in_dollars(cells: pd.DataFrame, sources: pd.DataFrame, levels: pd.DataF
     everyone = (levels["role"] == "all") & (levels["experience"] == "all")
     median = levels.loc[everyone & (levels["country"] == "United States"), "median_usd"].iloc[0]
     usa = cells[(cells["country"] == "United States") & (cells["role"] == "all") & (cells["experience"] == "all")]
-    out = usa.merge(sources[["skill_id", "label"]])[["skill_id", "label", "gap"]]
+    out = usa.merge(sources[["skill_id", "label"]])[["skill_id", "label", "gap", "low", "high"]]
     out = out[out["skill_id"].isin(["aws", "spark", "snowflake"])].assign(us_median=median)
-    return out.assign(survey_usd=out["gap"] * median)
+    return out.assign(survey_usd=out["gap"] * median, survey_usd_low=out["low"] * median, survey_usd_high=out["high"] * median)
+
+
+def offer_example(people: pd.DataFrame, ads: pd.DataFrame, levels: pd.DataFrame) -> pd.DataFrame:
+    """Snowflake on the median pay of a US data engineer: the raw gap among US engineers against the gap in their ads.
+    The worldwide raw gap would be the wrong comparison, because a US manager looks at US salaries."""
+    group = (levels["country"] == "United States") & (levels["role"] == "engineer") & (levels["experience"] == "all")
+    median = levels.loc[group, "median_usd"].iloc[0]
+    usa = people[people["country"] == "United States"]
+    raw_us, raw = (tidy(ols(part, ["snowflake"], []), ["snowflake"])["gap"].iloc[0] for part in (usa, usa[usa["data_role"] == "engineer"]))
+    ad = ads[(ads["variant"] == "US; engineer ads only") & (ads["skill_id"] == "snowflake")].iloc[0]
+    return pd.DataFrame([{"skill_id": "snowflake", "median": median, "raw_gap_us": raw_us, "raw_gap_us_engineers": raw, "raw_usd": raw * median,
+                          "ads_usd": ad["gap"] * median, "ads_usd_low": ad["low"] * median, "ads_usd_high": ad["high"] * median}])
 
 
 def agreement(shared: pd.DataFrame, shuffles: int = 100_000) -> pd.DataFrame:
@@ -165,6 +178,7 @@ def main() -> None:
     cells, sources, demand, levels = read("skill_gaps_by_group"), read("source_comparison"), read("demand_by_skill"), read("pay_levels")
     decisions = save(classify(sources, cells, demand), "decision_guide")
     save(gaps_in_dollars(cells, sources, levels), "gaps_in_dollars")
+    save(offer_example(survey_frame(con), read("ad_gap_variants"), levels), "offer_example")
     single = read("skill_gaps_single_role")
     advice = save(advice_by_role(decisions, single, demand), "role_advice")
     save(advice_by_cutoff(advice), "role_advice_by_cutoff")

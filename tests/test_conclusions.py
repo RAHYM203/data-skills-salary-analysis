@@ -81,6 +81,24 @@ def test_which_robustness_checks_are_unclear():
     assert unclear["r"] == {"2023 only", "2026 only"}
 
 
+def test_country_specific_pay_levels_do_not_change_the_result():
+    d = read("robustness").set_index(["variant", "skill_id"])
+    for name in ("Own pay level for each country and year", "Own pay level for each country and role", "Errors grouped by country"):
+        for skill in ("aws", "spark", "snowflake"):
+            assert d.loc[(name, skill), "low"] > 0.05 and abs(d.loc[(name, skill), "gap"] - d.loc[("Main result", skill), "gap"]) < 0.005
+
+
+def test_only_spark_of_the_three_survives_the_correction_in_ads():
+    ads = read("ad_skill_gaps").set_index("skill_id")["p_holm"]
+    assert ads["spark"] < 0.05 < min(ads["aws"], ads["snowflake"])
+
+
+def test_offer_example_compares_us_engineers_with_us_engineers():
+    row = read("offer_example").iloc[0]
+    assert row["raw_gap_us_engineers"] < row["raw_gap_us"] < 0.2          # far below the worldwide raw gap
+    assert 0 < row["ads_usd_low"] and row["ads_usd_high"] < row["raw_usd"]
+
+
 def test_matched_groups_and_median_agree_on_the_direction():
     matched = read("matched_gap").set_index("skill_id")
     assert (matched.loc[["aws", "spark", "snowflake"], "low"] > 0.10).all() and matched.loc["r", "high"] < 0

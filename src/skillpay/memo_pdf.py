@@ -56,7 +56,7 @@ def build(source: Path, target: Path) -> None:
             story.append(Paragraph(inline(paragraph), BODY))
     story.append(Paragraph(f'Dashboard, decision guide, pay ranges, data and code: <link href="https://{REPO}"><u>{REPO}</u></link>', NOTE))
     pdf = SimpleDocTemplate(str(target), pagesize=A4, leftMargin=22 * mm, rightMargin=22 * mm, topMargin=15 * mm, bottomMargin=12 * mm,
-                            title="AWS, Spark and Snowflake go with about 10% higher pay", author="Rahym", invariant=1)
+                            title="Which data skill goes with higher pay? One-page memo", author="Rahym", invariant=1)
     pdf.build(story)
     if pdf.page != 1:
         raise SystemExit(f"The memo has {pdf.page} pages; it must fit on one.")

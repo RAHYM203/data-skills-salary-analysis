@@ -37,6 +37,9 @@ def ols(frame: pd.DataFrame, numeric: list[str], categorical: list[str], cluster
         q, _ = np.linalg.qr(x.to_numpy())
         keep = (q ** 2).sum(axis=1) < 1 - 1e-8
         if keep.all():
+            # Dropping rows can empty a reference level, so that the other levels add up to the constant.
+            repeated = [c for c, d in zip(x.columns, np.abs(np.diag(np.linalg.qr(x.to_numpy())[1]))) if d < 1e-8]
+            x = x.drop(columns=repeated)
             return sm.OLS(y, x).fit(cov_type="HC3")
         x, y = x[keep], y[keep]
         x = x.loc[:, (x != 0).any()]

@@ -88,15 +88,15 @@
       title = `Look at ${list(tied.map(short), 'or')} next`;
       lines = [esc(payLine)];
     } else if (first.length) {
-      title = `Start with ${list(first.map(short), 'or')}`;
-      lines = [`No skill you are missing goes with higher pay in both sources and is also common in these ads. So start with what ${esc(s.ads)} ask for: ${esc(names(first))}.`];
+      title = `${first[0].share >= 0.25 ? 'Start with' : 'Consider'} ${list(first.map(short), 'or')}`;
+      lines = [`None of the skills you are missing is both linked to higher pay in the two sources and common in these ads. So this follows demand: ${esc(s.ads)} most often ask for ${esc(names(first))}.`];
     } else {
       title = 'You have the skills that ads ask for most';
-      lines = ['Look at depth, projects or a new role rather than another tool.'];
+      lines = ['Going deeper, a project or a new role may do more for you than another tool.'];
     }
 
     const lower = first.filter(k => D.us_ads[s.role][k.id][2] < 0);
-    if (lower.length) lines.splice(1, 0, esc(`US ${ADS[s.role]} ads that name ${list(lower.map(k => `${short(k)} (${pct(D.us_ads[s.role][k.id][0])})`), 'or')} offer less than similar ads. Treat ${lower.length > 1 ? 'them as basics' : 'it as a basic'}, not as a step to higher pay.`));
+    if (lower.length) lines.splice(1, 0, esc(`US ${ADS[s.role]} ads that name ${list(lower.map(k => `${short(k)} (${pct(D.us_ads[s.role][k.id][0])})`), 'or')} offer less than similar ads. ${lower.length > 1 ? 'They help' : 'It helps'} you qualify, not earn more.`));
 
     // How sure is it?
     let sure = 'Medium for demand, low for pay', evidence = [];
@@ -162,7 +162,7 @@
     if (!hit) { $('pay').innerHTML = `<p>Not enough data. At least ${D.rules.min_pay} employees are needed; ${esc(the(s.country))} has ${get('all', 'all')[0]}.</p>`; return; }
     const [n, , median, low, high, p25, p75, ppp] = get(...hit), group = `${ROLES[hit[0]]}${hit[1] === 'all' ? '' : ` with ${hit[1]} years`}${where}`;
     $('pay').innerHTML = `<p class="figure">${money(median)} a year</p><p>is the middle value for ${n.toLocaleString('en-US')} ${esc(group)}. Half earn between ${money(p25)} and ${money(p75)}.</p>`
-      + (hit[0] === s.role && hit[1] === s.exp ? '' : '<p class="small">Your exact group is too small, so this is the closest larger one.</p>')
+      + (hit[0] === s.role && hit[1] === s.exp ? '' : '<p class="small">Too few people match your exact profile, so this is the closest larger group.</p>')
       + (ppp && s.country !== 'all' && s.country !== 'United States' ? `<p>Prices differ too: it buys about what ${money(ppp)} buys in the United States.</p>` : '')
       + `<p class="small">Likely range of the middle value: ${money(low)} to ${money(high)}. Employees only, yearly pay before tax in June 2026 US dollars.</p>`;
   }
@@ -187,7 +187,7 @@
     g += `<path d="${path(band)}Z" fill="${colour}" opacity=".3"/><path d="${path(t.values.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="${colour}" stroke-width="2.5"/>`
       + `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--ink2)" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
     const monthly = t.weeks.map((w, i) => [w, t.values[i]]).filter((r, i, a) => i === a.length - 1 || r[0].slice(0, 7) !== a[i + 1][0].slice(0, 7)).slice(-13);
-    $('trend').innerHTML = `<p class="figure ${kind}-text">${pct(t.year)}</p><p>${upper(words)} in ${esc(the(s.country))}. No model predicted this reliably, so the best guess for the next 12 weeks is no change: ${Math.round(t.forecast[end])}, likely ${Math.round(t.low[end])} to ${Math.round(t.high[end])}.</p>`
+    $('trend').innerHTML = `<p class="figure ${kind}-text">${pct(t.year)}</p><p>${upper(words)} in ${esc(the(s.country))}. None of the models I tested could predict this reliably, so the best guess for the next 12 weeks is no change: ${Math.round(t.forecast[end])}, likely ${Math.round(t.low[end])} to ${Math.round(t.high[end])}.</p>`
       + `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly index of data-job ads in ${esc(the(s.country))} since 2023, now ${Math.round(now)}">${g}</svg>`
       + `<p class="small">Indeed job ads for data and analytics, 100 = February 2020. Shaded: likely range of the next 12 weeks. It covers all data jobs, not one skill.</p>`
       + `<details><summary>Show the last 13 months as a table</summary><div class="scroll"><table><tr><th>Week starting</th><th>Index</th></tr>${monthly.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></details>${context}`;

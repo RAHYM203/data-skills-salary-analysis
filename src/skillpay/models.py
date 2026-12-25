@@ -318,6 +318,12 @@ def robustness(con, frame: pd.DataFrame, blocks) -> pd.DataFrame:
     weighted = frame.assign(weight=frame["respondent_id"].map(response_weights(con, in_survey)))
     libraries = next(available for years, available, _ in blocks if years == (2023, 2024))
     year = frame["survey_year"]
+
+    def cells(column: str) -> pd.Series:
+        """One pay level per country and `column`, where a cell has 10 people; smaller cells keep the country's level."""
+        joined = frame["country_fe"] + " / " + frame[column].astype(str)
+        return joined.where(joined.map(joined.value_counts()) >= 10, frame["country_fe"])
+
     variants = {
         "Main result": (frame, {}),
         "Median instead of average": (frame, {"fit": median_regression}),
@@ -337,6 +343,11 @@ def robustness(con, frame: pd.DataFrame, blocks) -> pd.DataFrame:
         "Full-time employees only": (frame[frame["full_time_employee"]], {}),
         "Without AI/ML engineers (2025-2026)": (frame[frame["role_raw"] != "AI/ML engineer"], {}),
         "Without people listing more than 60 tools": (frame[frame["tools_listed"] <= 60], {}),
+        "Own pay level for each country and year": (
+            frame.assign(country_year=cells("survey_year")), {"controls": ["country_year"] + [c for c in CONTROLS if c != "country_fe"]}),
+        "Own pay level for each country and role": (
+            frame.assign(country_role=cells("role_fe")), {"controls": ["country_role"] + [c for c in CONTROLS if c != "country_fe"]}),
+        "Errors grouped by country": (frame, {"cluster": "country_fe"}),
         "Without the control for number of other tools": (frame, {"breadth": False}),
         "Without controls for role; company size and work setting": (
             frame, {"controls": [c for c in CONTROLS if c not in ("role_fe", "company_size", "work_setting")]}),
