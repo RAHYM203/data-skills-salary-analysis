@@ -10,6 +10,7 @@ How the raw files become the figures in the README, from data model to forecast.
 - [Job ads](#job-ads)
 - [Who does not state pay](#who-does-not-state-pay)
 - [Forecast](#forecast)
+- [Tests](#tests)
 - [Definitions](#definitions)
 
 ## Data model
@@ -104,6 +105,10 @@ Four models forecast the Indeed index 12 weeks ahead: no change, the trend of th
 Choosing the best of several models on the same dates that measure it makes the winner look better than it is. So the models are chosen on forecasts that end before 2025 and judged on forecasts made from 2025 on. The winner is published only if its error is at least 5% lower there and a bootstrap interval for the difference excludes zero. None passed, so the forecast is "no change" everywhere. The numbers are in [findings](findings.md#5-demand-is-lower-than-a-year-ago-outside-the-us).
 
 The ranges come from the size of past changes in the two years before each forecast. In Australia the 95% range held slightly less often than it should. Backtests use today's revised history, so real errors would have been somewhat larger, and no model here can foresee a sudden break such as a recession.
+
+## Tests
+
+Keys, joins, simulated data with known answers, and five headline numbers calculated again from the raw files without the SQL or model code. Tests that need the raw files run in the rebuild, not in the GitHub check. Estimates in the documents are filled in from [results/](../results), and the tests check that conclusions written in words still hold.
 
 ## Definitions
 

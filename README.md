@@ -31,9 +31,7 @@ In four years of survey data, Snowflake users earn 45% more than everyone else i
 
 I suggest a tool when it goes with higher pay in both sources for all data roles together, and at least 15% of the ads for that role name it.
 
-- **Why not Kubernetes, BigQuery or Databricks?** Their survey gaps are similar (+9%, +9% and +8%). But few ads ask for the first two, and US ads that name Databricks offer less, not more.
-- **Analysts are different.** Only 6% of analyst ads name AWS. They ask for SQL, Excel (42%), Python, Tableau (29%) and Power BI (25%). Excel helps you qualify, but US analyst ads that name it offer 8% less than similar ads.
-- **The 15% line is my judgement.** AWS and Spark stay the advice for engineers anywhere from 5% to 25%. At 20%, Snowflake drops out and scientists keep only Spark. At 25%, scientists keep nothing. The [decision guide](docs/decision_guide.md#what-if-the-15-rule-were-different) shows every cut-off, all 25 skills and three worked examples.
+Kubernetes, BigQuery and Databricks have similar survey gaps. I leave them out because few ads ask for the first two, and US ads that name Databricks offer less. Analysts are different: only 6% of their ads name AWS. The 15% line is my judgement, and moving it changes the advice for Snowflake and for scientists. The [decision guide](docs/decision_guide.md) shows other cut-offs, all 25 skills and three worked examples.
 
 **Try it for your own profile.** Download the repository and open `docs/index.html`. It runs in the browser without a server.
 
@@ -41,41 +39,29 @@ I suggest a tool when it goes with higher pay in both sources for all data roles
 
 ## How far can you trust it?
 
-I tried to break the main result. [Findings](docs/findings.md) has the details.
+- **The survey gap holds up.** It runs from 7% to 16% depending on tool and method. AWS is clear in all four years, Snowflake in only two. Spark was last asked about in 2024.
+- **The job ads are weak support.** After correcting for testing 25 skills, only Spark of the three is still clear. AWS fails four of five stricter checks. Usable pay exists only for US ads from 2023, and 12% of US ads state any pay. Those ads may differ from the rest.
+- **Countries need help from each other.** Alone, only the United States shows the AWS gap firmly.
+- **The people are volunteers.** They are Stack Overflow users, and 2,259 of the 5,101 answers are from 2023. The survey says that someone uses a tool, not how well. It does not record ability, employer quality or city, and each could explain part of the gap.
+- **Three analyst tools are missing from the survey.** For Excel, Power BI and Tableau there is only the US ads figure.
 
-- **Other methods.** The survey gap runs from 7% (Snowflake, median) to 16% (AWS, a plain SQL comparison of matched groups).
-- **Job ads.** The support is weak. After correcting for testing 25 skills, Spark is the only one of the three that is still clear. Of five stricter checks, AWS fails four, Snowflake three and Spark one. Five of 22 skills are clear in the same direction in both sources, which luck alone would give about 5% of the time.
-- **Countries.** The AWS gap is above zero in all 12 countries with enough answers, but only after they borrow information from each other. Alone, only the United States shows it firmly.
-- **Years.** AWS is clear in all four survey years, Snowflake in two. Spark was last asked about in 2024 (3,412 people), so its gap today is unknown.
-
-What the data cannot tell:
-
-- The survey is made up of Stack Overflow users who volunteered. 2,259 of the 5,101 usable answers are from 2023.
-- It records that someone uses a tool, not how well. Ability, employer quality and city are missing, and each could explain part of the gap.
-- Usable pay in ads exists only for the United States in 2023, and only 12% of US ads state any pay. Those ads may differ from the rest.
-- Excel, Power BI and Tableau are not in the survey, so for them there is only the US ads figure.
+[Findings](docs/findings.md) has every check.
 
 ## Three traps in the data
 
-1. **21,781 ads are filed under Sudan.** 17,815 of them name a place in the United States, the rest name no place, and none names Sudan. I count them as US ads. Left alone, Sudan would look like a leading data market.
-2. **Most advertised pay outside the US looks calculated.** 86% of it comes from one website and repeats the same dollar amounts in many countries. The dataset does not explain why. I left it out.
-3. **The best forecast on past data stopped working.** For job-ad demand, a trend model cut the error by 48% in the United States on forecasts before 2025. From 2025 on it did worse than "no change" in all five countries. The published 12-week forecast is therefore "no change", with a range.
+1. **21,781 ads are filed under Sudan.** Most name a US place and none names Sudan, so I count them as US ads.
+2. **Most advertised pay outside the US looks calculated.** 86% comes from one website that repeats the same dollar amounts in many countries. I left it out.
+3. **The best demand forecast stopped working.** A trend model beat "no change" before 2025 in most countries and lost in all five afterwards. I publish "no change", with a range.
 
-[Data quality](docs/data_quality.md) lists every problem, its size and what I did about it.
+[Data quality](docs/data_quality.md) lists every problem and what I did about it.
 
-## How it works
+## Where to look in the code
 
-| Step | What it does | Where |
-| --- | --- | --- |
-| SQL | Twelve DuckDB files turn the raw files into tested tables with one row per person, ad and skill | [sql/](sql), start with [04_survey_workers.sql](sql/04_survey_workers.sql) and [12_matched_groups.sql](sql/12_matched_groups.sql) |
-| Skills | Picks 25 skills by how common they are, before looking at pay | [09_skill_selection.sql](sql/09_skill_selection.sql) |
-| Models | Regression of log pay with robust errors, a correction for testing many skills, and partial pooling for small countries | [models.py](src/skillpay/models.py), [stats.py](src/skillpay/stats.py) |
-| Demand | Four forecast models, chosen on one period and tested on a later one | [forecast.py](src/skillpay/forecast.py) |
-| Tests | Keys, joins, simulated data with known answers, and five headline numbers calculated again from the raw files without the SQL or model code. Tests that need the raw files run in the rebuild, not in the GitHub check | [tests/](tests) |
+- **SQL:** [04_survey_workers.sql](sql/04_survey_workers.sql) cleans the survey, and [12_matched_groups.sql](sql/12_matched_groups.sql) checks the main result without a model.
+- **Python:** [models.py](src/skillpay/models.py) for the regressions, [forecast.py](src/skillpay/forecast.py) for demand, [tests/](tests) for the checks.
+- **Reading:** the [one-page memo](docs/executive_memo.md), the [method](docs/method.md), and the [decisions](docs/decisions.md) that could have gone another way.
 
-[Method](docs/method.md) explains the statistics and every definition. [Decisions](docs/decisions.md) lists the choices that could have gone another way. The [one-page memo](docs/executive_memo.md) is the short version for a manager.
-
-**What I would do next:** follow the same people over time. That is the best way to see whether pay changes after someone learns a tool. I would also replace the 2023 job ads with newer ones that state pay.
+**Next, I would** follow the same people over time. That is the best way to see whether pay changes after someone learns a tool.
 
 ## Rebuild it
 
@@ -88,7 +74,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This downloads the pinned files, checks their checksums, builds the database, runs the models and tests, and writes the charts, documents and dashboard. It takes about three minutes after the download. Estimates in the text are filled in from [results/](results), and the tests check that conclusions written in words still hold.
+This downloads the pinned files, checks their checksums, builds the database, runs the models and tests, and writes the charts, documents and dashboard. It takes about three minutes after the download.
 
 ## Data and licences
 
