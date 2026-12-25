@@ -18,16 +18,18 @@ In four years of survey data, Snowflake users earn 45% more than everyone else i
 
 ## What I would look at in each role
 
-| Role | Tool | Named in ads (worldwide, 2023) | Pay gap, survey | Pay gap, US ads | Clear in |
-| --- | --- | ---: | ---: | ---: | --- |
-| Data engineer | AWS | 38% | +12% (+7% to +18%) | +1% (-1% to +4%) | survey only |
-| | or Spark | 38% | +13% (+7% to +20%) | +2% (0% to +5%) | survey only |
-| | then Snowflake | 17% | +6% (+1% to +11%) | +3% (+1% to +5%) | both |
-| Data scientist or ML engineer | AWS | 20% | +11% (+6% to +16%) | +4% (+1% to +7%) | both |
-| | or Spark | 21% | +6% (-1% to +14%) | +4% (+1% to +7%) | ads only |
-| Data analyst | SQL and Python | 57%, 34% | not clear | SQL +5%, Python +6% | ads only |
+| Role | Tool | Named in ads (worldwide, 2023) | Pay gap, survey | Pay gap, US ads |
+| --- | --- | ---: | ---: | ---: |
+| Data engineer | AWS | 38% | +12% | +1% (not clear) |
+| | or Spark | 38% | +13% | +2% (not clear) |
+| | then Snowflake | 17% | +6% | +3% |
+| Data scientist or ML engineer | AWS | 20% | +11% | +4% |
+| | or Spark | 21% | +6% (not clear) | +4% |
+| Data analyst | SQL and Python | 57%, 34% | not clear | SQL +5%, Python +6% |
 
-I suggest a tool when it goes with higher pay in both sources for all data roles together, and at least 15% of the ads for that role name it. "Clear in" then looks at the role alone: the 95% interval stays above zero, before any correction for testing many skills.
+"Not clear" means that the 95% interval for that role includes zero. The intervals are in the [decision guide](docs/decision_guide.md#which-tool-for-which-role), and they are not corrected for testing many skills.
+
+I suggest a tool when it goes with higher pay in both sources for all data roles together, and at least 15% of the ads for that role name it.
 
 - **Why not Kubernetes, BigQuery or Databricks?** Their survey gaps are similar (+9%, +9% and +8%). But few ads ask for the first two, and US ads that name Databricks offer less, not more.
 - **Analysts are different.** Only 6% of analyst ads name AWS. They ask for SQL, Excel (42%), Python, Tableau (29%) and Power BI (25%). Excel helps you qualify, but US analyst ads that name it offer 8% less than similar ads.
